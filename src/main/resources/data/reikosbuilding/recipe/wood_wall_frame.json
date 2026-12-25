@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "LLL",
+    "L L",
+    "LLL"
+  ],
+  "key": {
+    "L": {
+      "item": "reikosbuilding:lumber"
+    }
+  },
+  "result": {
+    "id": "reikosbuilding:wood_wall_frame",
+    "count": 4
+  }
+}

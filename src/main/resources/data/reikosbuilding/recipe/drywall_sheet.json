@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PPP",
+    "QQQ",
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "minecraft:paper"
+    },
+    "Q": {
+      "item": "minecraft:calcite"
+    }
+  },
+  "result": {
+    "id": "reikosbuilding:drywall_sheet",
+    "count": 8
+  }
+}

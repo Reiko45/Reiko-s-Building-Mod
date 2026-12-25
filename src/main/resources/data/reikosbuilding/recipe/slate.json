@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "DD",
+    "DD"
+  ],
+  "key": {
+    "D": {
+      "item": "minecraft:deepslate_tiles"
+    }
+  },
+  "result": {
+    "id": "reikosbuilding:slate",
+    "count": 8
+  }
+}

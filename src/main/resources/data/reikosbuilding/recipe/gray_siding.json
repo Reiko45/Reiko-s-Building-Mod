@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "LLL",
+    " D ",
+    "LLL"
+  ],
+  "key": {
+    "L": {
+      "item": "reikosbuilding:lumber"
+    },
+    "D": {
+      "tag": "c:dyes/gray"
+    }
+  },
+  "result": {
+    "id": "reikosbuilding:gray_siding",
+    "count": 8
+  }
+}

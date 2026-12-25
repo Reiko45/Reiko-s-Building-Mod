@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "LLL",
+    "LWL",
+    "LLL"
+  ],
+  "key": {
+    "L": {
+      "item": "reikosbuilding:lumber"
+    },
+    "W": {
+      "tag": "c:dyes/white"
+    }
+  },
+  "result": {
+    "id": "reikosbuilding:shiplap",
+    "count": 8
+  }
+}

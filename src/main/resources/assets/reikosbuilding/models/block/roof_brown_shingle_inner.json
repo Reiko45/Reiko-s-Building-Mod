@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "top": "reikosbuilding:block/brown_shingle",
+    "side": "reikosbuilding:block/brown_shingle",
+    "bottom": "reikosbuilding:block/roof_underside"
+  }
+}

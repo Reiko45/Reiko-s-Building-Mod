@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "sealed=false": {
+      "model": "reikosbuilding:block/reinforced_concrete"
+    },
+    "sealed=true": {
+      "model": "reikosbuilding:block/damp_proofed"
+    }
+  }
+}

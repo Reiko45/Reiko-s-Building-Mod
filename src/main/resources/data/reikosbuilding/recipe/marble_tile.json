@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BB",
+    "BB"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:polished_diorite"
+    }
+  },
+  "result": {
+    "id": "reikosbuilding:marble_tile",
+    "count": 8
+  }
+}

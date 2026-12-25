@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "LLL"
+  ],
+  "key": {
+    "L": {
+      "item": "reikosbuilding:lumber"
+    }
+  },
+  "result": {
+    "id": "reikosbuilding:baseboard",
+    "count": 8
+  }
+}

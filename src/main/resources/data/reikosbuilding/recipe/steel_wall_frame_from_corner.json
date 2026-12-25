@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "reikosbuilding:steel_inside_corner"
+    }
+  ],
+  "result": {
+    "id": "reikosbuilding:steel_wall_frame",
+    "count": 1
+  }
+}

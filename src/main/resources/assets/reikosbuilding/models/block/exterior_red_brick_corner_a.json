@@ -1,0 +1,44 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "front": "reikosbuilding:block/red_brick",
+    "core": "reikosbuilding:block/sheathing",
+    "back": "reikosbuilding:block/sheathing",
+    "particle": "reikosbuilding:block/red_brick"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#front",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#back"
+        },
+        "west": {
+          "texture": "#core",
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#core",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#core",
+          "cullface": "down"
+        }
+      }
+    }
+  ]
+}

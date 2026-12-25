@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "GGG",
+    "PCP"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:gravel"
+    },
+    "P": {
+      "item": "minecraft:paper"
+    },
+    "C": {
+      "tag": "c:dyes/brown"
+    }
+  },
+  "result": {
+    "id": "reikosbuilding:brown_shingle",
+    "count": 8
+  }
+}

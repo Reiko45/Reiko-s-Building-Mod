@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "reikosbuilding:wood_partition_frame"
+    }
+  ],
+  "result": {
+    "id": "reikosbuilding:wood_outside_corner",
+    "count": 1
+  }
+}

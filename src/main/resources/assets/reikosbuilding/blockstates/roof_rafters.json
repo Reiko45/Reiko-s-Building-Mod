@@ -1,0 +1,1849 @@
+{
+  "variants": {
+    "cover=rafters,facing=east,half=bottom,shape=straight": {
+      "model": "reikosbuilding:block/roof_rafters"
+    },
+    "cover=rafters,facing=east,half=bottom,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_rafters_inner",
+      "y": 270,
+      "uvlock": true
+    },
+    "cover=rafters,facing=east,half=bottom,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_rafters_inner"
+    },
+    "cover=rafters,facing=east,half=bottom,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_rafters_outer",
+      "y": 270,
+      "uvlock": true
+    },
+    "cover=rafters,facing=east,half=bottom,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_rafters_outer"
+    },
+    "cover=rafters,facing=east,half=top,shape=straight": {
+      "model": "reikosbuilding:block/roof_rafters",
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=rafters,facing=east,half=top,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_rafters_inner",
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=rafters,facing=east,half=top,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_rafters_inner",
+      "y": 90,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=rafters,facing=east,half=top,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_rafters_outer",
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=rafters,facing=east,half=top,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_rafters_outer",
+      "y": 90,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=rafters,facing=south,half=bottom,shape=straight": {
+      "model": "reikosbuilding:block/roof_rafters",
+      "y": 90,
+      "uvlock": true
+    },
+    "cover=rafters,facing=south,half=bottom,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_rafters_inner"
+    },
+    "cover=rafters,facing=south,half=bottom,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_rafters_inner",
+      "y": 90,
+      "uvlock": true
+    },
+    "cover=rafters,facing=south,half=bottom,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_rafters_outer"
+    },
+    "cover=rafters,facing=south,half=bottom,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_rafters_outer",
+      "y": 90,
+      "uvlock": true
+    },
+    "cover=rafters,facing=south,half=top,shape=straight": {
+      "model": "reikosbuilding:block/roof_rafters",
+      "y": 90,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=rafters,facing=south,half=top,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_rafters_inner",
+      "y": 90,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=rafters,facing=south,half=top,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_rafters_inner",
+      "y": 180,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=rafters,facing=south,half=top,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_rafters_outer",
+      "y": 90,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=rafters,facing=south,half=top,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_rafters_outer",
+      "y": 180,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=rafters,facing=west,half=bottom,shape=straight": {
+      "model": "reikosbuilding:block/roof_rafters",
+      "y": 180,
+      "uvlock": true
+    },
+    "cover=rafters,facing=west,half=bottom,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_rafters_inner",
+      "y": 90,
+      "uvlock": true
+    },
+    "cover=rafters,facing=west,half=bottom,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_rafters_inner",
+      "y": 180,
+      "uvlock": true
+    },
+    "cover=rafters,facing=west,half=bottom,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_rafters_outer",
+      "y": 90,
+      "uvlock": true
+    },
+    "cover=rafters,facing=west,half=bottom,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_rafters_outer",
+      "y": 180,
+      "uvlock": true
+    },
+    "cover=rafters,facing=west,half=top,shape=straight": {
+      "model": "reikosbuilding:block/roof_rafters",
+      "y": 180,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=rafters,facing=west,half=top,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_rafters_inner",
+      "y": 180,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=rafters,facing=west,half=top,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_rafters_inner",
+      "y": 270,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=rafters,facing=west,half=top,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_rafters_outer",
+      "y": 180,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=rafters,facing=west,half=top,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_rafters_outer",
+      "y": 270,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=rafters,facing=north,half=bottom,shape=straight": {
+      "model": "reikosbuilding:block/roof_rafters",
+      "y": 270,
+      "uvlock": true
+    },
+    "cover=rafters,facing=north,half=bottom,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_rafters_inner",
+      "y": 180,
+      "uvlock": true
+    },
+    "cover=rafters,facing=north,half=bottom,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_rafters_inner",
+      "y": 270,
+      "uvlock": true
+    },
+    "cover=rafters,facing=north,half=bottom,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_rafters_outer",
+      "y": 180,
+      "uvlock": true
+    },
+    "cover=rafters,facing=north,half=bottom,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_rafters_outer",
+      "y": 270,
+      "uvlock": true
+    },
+    "cover=rafters,facing=north,half=top,shape=straight": {
+      "model": "reikosbuilding:block/roof_rafters",
+      "y": 270,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=rafters,facing=north,half=top,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_rafters_inner",
+      "y": 270,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=rafters,facing=north,half=top,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_rafters_inner",
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=rafters,facing=north,half=top,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_rafters_outer",
+      "y": 270,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=rafters,facing=north,half=top,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_rafters_outer",
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=decking,facing=east,half=bottom,shape=straight": {
+      "model": "reikosbuilding:block/roof_decking"
+    },
+    "cover=decking,facing=east,half=bottom,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_decking_inner",
+      "y": 270,
+      "uvlock": true
+    },
+    "cover=decking,facing=east,half=bottom,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_decking_inner"
+    },
+    "cover=decking,facing=east,half=bottom,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_decking_outer",
+      "y": 270,
+      "uvlock": true
+    },
+    "cover=decking,facing=east,half=bottom,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_decking_outer"
+    },
+    "cover=decking,facing=east,half=top,shape=straight": {
+      "model": "reikosbuilding:block/roof_decking",
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=decking,facing=east,half=top,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_decking_inner",
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=decking,facing=east,half=top,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_decking_inner",
+      "y": 90,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=decking,facing=east,half=top,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_decking_outer",
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=decking,facing=east,half=top,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_decking_outer",
+      "y": 90,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=decking,facing=south,half=bottom,shape=straight": {
+      "model": "reikosbuilding:block/roof_decking",
+      "y": 90,
+      "uvlock": true
+    },
+    "cover=decking,facing=south,half=bottom,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_decking_inner"
+    },
+    "cover=decking,facing=south,half=bottom,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_decking_inner",
+      "y": 90,
+      "uvlock": true
+    },
+    "cover=decking,facing=south,half=bottom,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_decking_outer"
+    },
+    "cover=decking,facing=south,half=bottom,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_decking_outer",
+      "y": 90,
+      "uvlock": true
+    },
+    "cover=decking,facing=south,half=top,shape=straight": {
+      "model": "reikosbuilding:block/roof_decking",
+      "y": 90,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=decking,facing=south,half=top,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_decking_inner",
+      "y": 90,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=decking,facing=south,half=top,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_decking_inner",
+      "y": 180,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=decking,facing=south,half=top,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_decking_outer",
+      "y": 90,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=decking,facing=south,half=top,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_decking_outer",
+      "y": 180,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=decking,facing=west,half=bottom,shape=straight": {
+      "model": "reikosbuilding:block/roof_decking",
+      "y": 180,
+      "uvlock": true
+    },
+    "cover=decking,facing=west,half=bottom,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_decking_inner",
+      "y": 90,
+      "uvlock": true
+    },
+    "cover=decking,facing=west,half=bottom,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_decking_inner",
+      "y": 180,
+      "uvlock": true
+    },
+    "cover=decking,facing=west,half=bottom,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_decking_outer",
+      "y": 90,
+      "uvlock": true
+    },
+    "cover=decking,facing=west,half=bottom,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_decking_outer",
+      "y": 180,
+      "uvlock": true
+    },
+    "cover=decking,facing=west,half=top,shape=straight": {
+      "model": "reikosbuilding:block/roof_decking",
+      "y": 180,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=decking,facing=west,half=top,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_decking_inner",
+      "y": 180,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=decking,facing=west,half=top,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_decking_inner",
+      "y": 270,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=decking,facing=west,half=top,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_decking_outer",
+      "y": 180,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=decking,facing=west,half=top,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_decking_outer",
+      "y": 270,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=decking,facing=north,half=bottom,shape=straight": {
+      "model": "reikosbuilding:block/roof_decking",
+      "y": 270,
+      "uvlock": true
+    },
+    "cover=decking,facing=north,half=bottom,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_decking_inner",
+      "y": 180,
+      "uvlock": true
+    },
+    "cover=decking,facing=north,half=bottom,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_decking_inner",
+      "y": 270,
+      "uvlock": true
+    },
+    "cover=decking,facing=north,half=bottom,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_decking_outer",
+      "y": 180,
+      "uvlock": true
+    },
+    "cover=decking,facing=north,half=bottom,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_decking_outer",
+      "y": 270,
+      "uvlock": true
+    },
+    "cover=decking,facing=north,half=top,shape=straight": {
+      "model": "reikosbuilding:block/roof_decking",
+      "y": 270,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=decking,facing=north,half=top,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_decking_inner",
+      "y": 270,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=decking,facing=north,half=top,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_decking_inner",
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=decking,facing=north,half=top,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_decking_outer",
+      "y": 270,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=decking,facing=north,half=top,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_decking_outer",
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=underlayment,facing=east,half=bottom,shape=straight": {
+      "model": "reikosbuilding:block/roof_underlayment"
+    },
+    "cover=underlayment,facing=east,half=bottom,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_underlayment_inner",
+      "y": 270,
+      "uvlock": true
+    },
+    "cover=underlayment,facing=east,half=bottom,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_underlayment_inner"
+    },
+    "cover=underlayment,facing=east,half=bottom,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_underlayment_outer",
+      "y": 270,
+      "uvlock": true
+    },
+    "cover=underlayment,facing=east,half=bottom,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_underlayment_outer"
+    },
+    "cover=underlayment,facing=east,half=top,shape=straight": {
+      "model": "reikosbuilding:block/roof_underlayment",
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=underlayment,facing=east,half=top,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_underlayment_inner",
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=underlayment,facing=east,half=top,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_underlayment_inner",
+      "y": 90,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=underlayment,facing=east,half=top,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_underlayment_outer",
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=underlayment,facing=east,half=top,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_underlayment_outer",
+      "y": 90,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=underlayment,facing=south,half=bottom,shape=straight": {
+      "model": "reikosbuilding:block/roof_underlayment",
+      "y": 90,
+      "uvlock": true
+    },
+    "cover=underlayment,facing=south,half=bottom,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_underlayment_inner"
+    },
+    "cover=underlayment,facing=south,half=bottom,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_underlayment_inner",
+      "y": 90,
+      "uvlock": true
+    },
+    "cover=underlayment,facing=south,half=bottom,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_underlayment_outer"
+    },
+    "cover=underlayment,facing=south,half=bottom,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_underlayment_outer",
+      "y": 90,
+      "uvlock": true
+    },
+    "cover=underlayment,facing=south,half=top,shape=straight": {
+      "model": "reikosbuilding:block/roof_underlayment",
+      "y": 90,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=underlayment,facing=south,half=top,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_underlayment_inner",
+      "y": 90,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=underlayment,facing=south,half=top,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_underlayment_inner",
+      "y": 180,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=underlayment,facing=south,half=top,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_underlayment_outer",
+      "y": 90,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=underlayment,facing=south,half=top,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_underlayment_outer",
+      "y": 180,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=underlayment,facing=west,half=bottom,shape=straight": {
+      "model": "reikosbuilding:block/roof_underlayment",
+      "y": 180,
+      "uvlock": true
+    },
+    "cover=underlayment,facing=west,half=bottom,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_underlayment_inner",
+      "y": 90,
+      "uvlock": true
+    },
+    "cover=underlayment,facing=west,half=bottom,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_underlayment_inner",
+      "y": 180,
+      "uvlock": true
+    },
+    "cover=underlayment,facing=west,half=bottom,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_underlayment_outer",
+      "y": 90,
+      "uvlock": true
+    },
+    "cover=underlayment,facing=west,half=bottom,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_underlayment_outer",
+      "y": 180,
+      "uvlock": true
+    },
+    "cover=underlayment,facing=west,half=top,shape=straight": {
+      "model": "reikosbuilding:block/roof_underlayment",
+      "y": 180,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=underlayment,facing=west,half=top,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_underlayment_inner",
+      "y": 180,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=underlayment,facing=west,half=top,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_underlayment_inner",
+      "y": 270,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=underlayment,facing=west,half=top,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_underlayment_outer",
+      "y": 180,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=underlayment,facing=west,half=top,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_underlayment_outer",
+      "y": 270,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=underlayment,facing=north,half=bottom,shape=straight": {
+      "model": "reikosbuilding:block/roof_underlayment",
+      "y": 270,
+      "uvlock": true
+    },
+    "cover=underlayment,facing=north,half=bottom,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_underlayment_inner",
+      "y": 180,
+      "uvlock": true
+    },
+    "cover=underlayment,facing=north,half=bottom,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_underlayment_inner",
+      "y": 270,
+      "uvlock": true
+    },
+    "cover=underlayment,facing=north,half=bottom,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_underlayment_outer",
+      "y": 180,
+      "uvlock": true
+    },
+    "cover=underlayment,facing=north,half=bottom,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_underlayment_outer",
+      "y": 270,
+      "uvlock": true
+    },
+    "cover=underlayment,facing=north,half=top,shape=straight": {
+      "model": "reikosbuilding:block/roof_underlayment",
+      "y": 270,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=underlayment,facing=north,half=top,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_underlayment_inner",
+      "y": 270,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=underlayment,facing=north,half=top,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_underlayment_inner",
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=underlayment,facing=north,half=top,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_underlayment_outer",
+      "y": 270,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=underlayment,facing=north,half=top,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_underlayment_outer",
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=charcoal_shingle,facing=east,half=bottom,shape=straight": {
+      "model": "reikosbuilding:block/roof_charcoal_shingle"
+    },
+    "cover=charcoal_shingle,facing=east,half=bottom,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_charcoal_shingle_inner",
+      "y": 270,
+      "uvlock": true
+    },
+    "cover=charcoal_shingle,facing=east,half=bottom,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_charcoal_shingle_inner"
+    },
+    "cover=charcoal_shingle,facing=east,half=bottom,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_charcoal_shingle_outer",
+      "y": 270,
+      "uvlock": true
+    },
+    "cover=charcoal_shingle,facing=east,half=bottom,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_charcoal_shingle_outer"
+    },
+    "cover=charcoal_shingle,facing=east,half=top,shape=straight": {
+      "model": "reikosbuilding:block/roof_charcoal_shingle",
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=charcoal_shingle,facing=east,half=top,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_charcoal_shingle_inner",
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=charcoal_shingle,facing=east,half=top,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_charcoal_shingle_inner",
+      "y": 90,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=charcoal_shingle,facing=east,half=top,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_charcoal_shingle_outer",
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=charcoal_shingle,facing=east,half=top,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_charcoal_shingle_outer",
+      "y": 90,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=charcoal_shingle,facing=south,half=bottom,shape=straight": {
+      "model": "reikosbuilding:block/roof_charcoal_shingle",
+      "y": 90,
+      "uvlock": true
+    },
+    "cover=charcoal_shingle,facing=south,half=bottom,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_charcoal_shingle_inner"
+    },
+    "cover=charcoal_shingle,facing=south,half=bottom,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_charcoal_shingle_inner",
+      "y": 90,
+      "uvlock": true
+    },
+    "cover=charcoal_shingle,facing=south,half=bottom,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_charcoal_shingle_outer"
+    },
+    "cover=charcoal_shingle,facing=south,half=bottom,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_charcoal_shingle_outer",
+      "y": 90,
+      "uvlock": true
+    },
+    "cover=charcoal_shingle,facing=south,half=top,shape=straight": {
+      "model": "reikosbuilding:block/roof_charcoal_shingle",
+      "y": 90,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=charcoal_shingle,facing=south,half=top,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_charcoal_shingle_inner",
+      "y": 90,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=charcoal_shingle,facing=south,half=top,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_charcoal_shingle_inner",
+      "y": 180,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=charcoal_shingle,facing=south,half=top,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_charcoal_shingle_outer",
+      "y": 90,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=charcoal_shingle,facing=south,half=top,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_charcoal_shingle_outer",
+      "y": 180,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=charcoal_shingle,facing=west,half=bottom,shape=straight": {
+      "model": "reikosbuilding:block/roof_charcoal_shingle",
+      "y": 180,
+      "uvlock": true
+    },
+    "cover=charcoal_shingle,facing=west,half=bottom,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_charcoal_shingle_inner",
+      "y": 90,
+      "uvlock": true
+    },
+    "cover=charcoal_shingle,facing=west,half=bottom,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_charcoal_shingle_inner",
+      "y": 180,
+      "uvlock": true
+    },
+    "cover=charcoal_shingle,facing=west,half=bottom,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_charcoal_shingle_outer",
+      "y": 90,
+      "uvlock": true
+    },
+    "cover=charcoal_shingle,facing=west,half=bottom,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_charcoal_shingle_outer",
+      "y": 180,
+      "uvlock": true
+    },
+    "cover=charcoal_shingle,facing=west,half=top,shape=straight": {
+      "model": "reikosbuilding:block/roof_charcoal_shingle",
+      "y": 180,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=charcoal_shingle,facing=west,half=top,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_charcoal_shingle_inner",
+      "y": 180,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=charcoal_shingle,facing=west,half=top,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_charcoal_shingle_inner",
+      "y": 270,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=charcoal_shingle,facing=west,half=top,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_charcoal_shingle_outer",
+      "y": 180,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=charcoal_shingle,facing=west,half=top,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_charcoal_shingle_outer",
+      "y": 270,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=charcoal_shingle,facing=north,half=bottom,shape=straight": {
+      "model": "reikosbuilding:block/roof_charcoal_shingle",
+      "y": 270,
+      "uvlock": true
+    },
+    "cover=charcoal_shingle,facing=north,half=bottom,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_charcoal_shingle_inner",
+      "y": 180,
+      "uvlock": true
+    },
+    "cover=charcoal_shingle,facing=north,half=bottom,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_charcoal_shingle_inner",
+      "y": 270,
+      "uvlock": true
+    },
+    "cover=charcoal_shingle,facing=north,half=bottom,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_charcoal_shingle_outer",
+      "y": 180,
+      "uvlock": true
+    },
+    "cover=charcoal_shingle,facing=north,half=bottom,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_charcoal_shingle_outer",
+      "y": 270,
+      "uvlock": true
+    },
+    "cover=charcoal_shingle,facing=north,half=top,shape=straight": {
+      "model": "reikosbuilding:block/roof_charcoal_shingle",
+      "y": 270,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=charcoal_shingle,facing=north,half=top,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_charcoal_shingle_inner",
+      "y": 270,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=charcoal_shingle,facing=north,half=top,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_charcoal_shingle_inner",
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=charcoal_shingle,facing=north,half=top,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_charcoal_shingle_outer",
+      "y": 270,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=charcoal_shingle,facing=north,half=top,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_charcoal_shingle_outer",
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=brown_shingle,facing=east,half=bottom,shape=straight": {
+      "model": "reikosbuilding:block/roof_brown_shingle"
+    },
+    "cover=brown_shingle,facing=east,half=bottom,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_brown_shingle_inner",
+      "y": 270,
+      "uvlock": true
+    },
+    "cover=brown_shingle,facing=east,half=bottom,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_brown_shingle_inner"
+    },
+    "cover=brown_shingle,facing=east,half=bottom,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_brown_shingle_outer",
+      "y": 270,
+      "uvlock": true
+    },
+    "cover=brown_shingle,facing=east,half=bottom,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_brown_shingle_outer"
+    },
+    "cover=brown_shingle,facing=east,half=top,shape=straight": {
+      "model": "reikosbuilding:block/roof_brown_shingle",
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=brown_shingle,facing=east,half=top,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_brown_shingle_inner",
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=brown_shingle,facing=east,half=top,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_brown_shingle_inner",
+      "y": 90,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=brown_shingle,facing=east,half=top,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_brown_shingle_outer",
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=brown_shingle,facing=east,half=top,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_brown_shingle_outer",
+      "y": 90,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=brown_shingle,facing=south,half=bottom,shape=straight": {
+      "model": "reikosbuilding:block/roof_brown_shingle",
+      "y": 90,
+      "uvlock": true
+    },
+    "cover=brown_shingle,facing=south,half=bottom,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_brown_shingle_inner"
+    },
+    "cover=brown_shingle,facing=south,half=bottom,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_brown_shingle_inner",
+      "y": 90,
+      "uvlock": true
+    },
+    "cover=brown_shingle,facing=south,half=bottom,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_brown_shingle_outer"
+    },
+    "cover=brown_shingle,facing=south,half=bottom,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_brown_shingle_outer",
+      "y": 90,
+      "uvlock": true
+    },
+    "cover=brown_shingle,facing=south,half=top,shape=straight": {
+      "model": "reikosbuilding:block/roof_brown_shingle",
+      "y": 90,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=brown_shingle,facing=south,half=top,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_brown_shingle_inner",
+      "y": 90,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=brown_shingle,facing=south,half=top,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_brown_shingle_inner",
+      "y": 180,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=brown_shingle,facing=south,half=top,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_brown_shingle_outer",
+      "y": 90,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=brown_shingle,facing=south,half=top,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_brown_shingle_outer",
+      "y": 180,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=brown_shingle,facing=west,half=bottom,shape=straight": {
+      "model": "reikosbuilding:block/roof_brown_shingle",
+      "y": 180,
+      "uvlock": true
+    },
+    "cover=brown_shingle,facing=west,half=bottom,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_brown_shingle_inner",
+      "y": 90,
+      "uvlock": true
+    },
+    "cover=brown_shingle,facing=west,half=bottom,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_brown_shingle_inner",
+      "y": 180,
+      "uvlock": true
+    },
+    "cover=brown_shingle,facing=west,half=bottom,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_brown_shingle_outer",
+      "y": 90,
+      "uvlock": true
+    },
+    "cover=brown_shingle,facing=west,half=bottom,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_brown_shingle_outer",
+      "y": 180,
+      "uvlock": true
+    },
+    "cover=brown_shingle,facing=west,half=top,shape=straight": {
+      "model": "reikosbuilding:block/roof_brown_shingle",
+      "y": 180,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=brown_shingle,facing=west,half=top,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_brown_shingle_inner",
+      "y": 180,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=brown_shingle,facing=west,half=top,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_brown_shingle_inner",
+      "y": 270,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=brown_shingle,facing=west,half=top,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_brown_shingle_outer",
+      "y": 180,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=brown_shingle,facing=west,half=top,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_brown_shingle_outer",
+      "y": 270,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=brown_shingle,facing=north,half=bottom,shape=straight": {
+      "model": "reikosbuilding:block/roof_brown_shingle",
+      "y": 270,
+      "uvlock": true
+    },
+    "cover=brown_shingle,facing=north,half=bottom,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_brown_shingle_inner",
+      "y": 180,
+      "uvlock": true
+    },
+    "cover=brown_shingle,facing=north,half=bottom,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_brown_shingle_inner",
+      "y": 270,
+      "uvlock": true
+    },
+    "cover=brown_shingle,facing=north,half=bottom,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_brown_shingle_outer",
+      "y": 180,
+      "uvlock": true
+    },
+    "cover=brown_shingle,facing=north,half=bottom,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_brown_shingle_outer",
+      "y": 270,
+      "uvlock": true
+    },
+    "cover=brown_shingle,facing=north,half=top,shape=straight": {
+      "model": "reikosbuilding:block/roof_brown_shingle",
+      "y": 270,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=brown_shingle,facing=north,half=top,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_brown_shingle_inner",
+      "y": 270,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=brown_shingle,facing=north,half=top,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_brown_shingle_inner",
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=brown_shingle,facing=north,half=top,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_brown_shingle_outer",
+      "y": 270,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=brown_shingle,facing=north,half=top,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_brown_shingle_outer",
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=standing_seam,facing=east,half=bottom,shape=straight": {
+      "model": "reikosbuilding:block/roof_standing_seam"
+    },
+    "cover=standing_seam,facing=east,half=bottom,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_standing_seam_inner",
+      "y": 270,
+      "uvlock": true
+    },
+    "cover=standing_seam,facing=east,half=bottom,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_standing_seam_inner"
+    },
+    "cover=standing_seam,facing=east,half=bottom,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_standing_seam_outer",
+      "y": 270,
+      "uvlock": true
+    },
+    "cover=standing_seam,facing=east,half=bottom,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_standing_seam_outer"
+    },
+    "cover=standing_seam,facing=east,half=top,shape=straight": {
+      "model": "reikosbuilding:block/roof_standing_seam",
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=standing_seam,facing=east,half=top,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_standing_seam_inner",
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=standing_seam,facing=east,half=top,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_standing_seam_inner",
+      "y": 90,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=standing_seam,facing=east,half=top,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_standing_seam_outer",
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=standing_seam,facing=east,half=top,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_standing_seam_outer",
+      "y": 90,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=standing_seam,facing=south,half=bottom,shape=straight": {
+      "model": "reikosbuilding:block/roof_standing_seam",
+      "y": 90,
+      "uvlock": true
+    },
+    "cover=standing_seam,facing=south,half=bottom,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_standing_seam_inner"
+    },
+    "cover=standing_seam,facing=south,half=bottom,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_standing_seam_inner",
+      "y": 90,
+      "uvlock": true
+    },
+    "cover=standing_seam,facing=south,half=bottom,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_standing_seam_outer"
+    },
+    "cover=standing_seam,facing=south,half=bottom,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_standing_seam_outer",
+      "y": 90,
+      "uvlock": true
+    },
+    "cover=standing_seam,facing=south,half=top,shape=straight": {
+      "model": "reikosbuilding:block/roof_standing_seam",
+      "y": 90,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=standing_seam,facing=south,half=top,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_standing_seam_inner",
+      "y": 90,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=standing_seam,facing=south,half=top,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_standing_seam_inner",
+      "y": 180,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=standing_seam,facing=south,half=top,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_standing_seam_outer",
+      "y": 90,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=standing_seam,facing=south,half=top,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_standing_seam_outer",
+      "y": 180,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=standing_seam,facing=west,half=bottom,shape=straight": {
+      "model": "reikosbuilding:block/roof_standing_seam",
+      "y": 180,
+      "uvlock": true
+    },
+    "cover=standing_seam,facing=west,half=bottom,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_standing_seam_inner",
+      "y": 90,
+      "uvlock": true
+    },
+    "cover=standing_seam,facing=west,half=bottom,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_standing_seam_inner",
+      "y": 180,
+      "uvlock": true
+    },
+    "cover=standing_seam,facing=west,half=bottom,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_standing_seam_outer",
+      "y": 90,
+      "uvlock": true
+    },
+    "cover=standing_seam,facing=west,half=bottom,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_standing_seam_outer",
+      "y": 180,
+      "uvlock": true
+    },
+    "cover=standing_seam,facing=west,half=top,shape=straight": {
+      "model": "reikosbuilding:block/roof_standing_seam",
+      "y": 180,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=standing_seam,facing=west,half=top,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_standing_seam_inner",
+      "y": 180,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=standing_seam,facing=west,half=top,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_standing_seam_inner",
+      "y": 270,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=standing_seam,facing=west,half=top,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_standing_seam_outer",
+      "y": 180,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=standing_seam,facing=west,half=top,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_standing_seam_outer",
+      "y": 270,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=standing_seam,facing=north,half=bottom,shape=straight": {
+      "model": "reikosbuilding:block/roof_standing_seam",
+      "y": 270,
+      "uvlock": true
+    },
+    "cover=standing_seam,facing=north,half=bottom,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_standing_seam_inner",
+      "y": 180,
+      "uvlock": true
+    },
+    "cover=standing_seam,facing=north,half=bottom,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_standing_seam_inner",
+      "y": 270,
+      "uvlock": true
+    },
+    "cover=standing_seam,facing=north,half=bottom,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_standing_seam_outer",
+      "y": 180,
+      "uvlock": true
+    },
+    "cover=standing_seam,facing=north,half=bottom,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_standing_seam_outer",
+      "y": 270,
+      "uvlock": true
+    },
+    "cover=standing_seam,facing=north,half=top,shape=straight": {
+      "model": "reikosbuilding:block/roof_standing_seam",
+      "y": 270,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=standing_seam,facing=north,half=top,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_standing_seam_inner",
+      "y": 270,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=standing_seam,facing=north,half=top,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_standing_seam_inner",
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=standing_seam,facing=north,half=top,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_standing_seam_outer",
+      "y": 270,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=standing_seam,facing=north,half=top,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_standing_seam_outer",
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=clay_tile,facing=east,half=bottom,shape=straight": {
+      "model": "reikosbuilding:block/roof_clay_tile"
+    },
+    "cover=clay_tile,facing=east,half=bottom,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_clay_tile_inner",
+      "y": 270,
+      "uvlock": true
+    },
+    "cover=clay_tile,facing=east,half=bottom,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_clay_tile_inner"
+    },
+    "cover=clay_tile,facing=east,half=bottom,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_clay_tile_outer",
+      "y": 270,
+      "uvlock": true
+    },
+    "cover=clay_tile,facing=east,half=bottom,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_clay_tile_outer"
+    },
+    "cover=clay_tile,facing=east,half=top,shape=straight": {
+      "model": "reikosbuilding:block/roof_clay_tile",
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=clay_tile,facing=east,half=top,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_clay_tile_inner",
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=clay_tile,facing=east,half=top,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_clay_tile_inner",
+      "y": 90,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=clay_tile,facing=east,half=top,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_clay_tile_outer",
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=clay_tile,facing=east,half=top,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_clay_tile_outer",
+      "y": 90,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=clay_tile,facing=south,half=bottom,shape=straight": {
+      "model": "reikosbuilding:block/roof_clay_tile",
+      "y": 90,
+      "uvlock": true
+    },
+    "cover=clay_tile,facing=south,half=bottom,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_clay_tile_inner"
+    },
+    "cover=clay_tile,facing=south,half=bottom,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_clay_tile_inner",
+      "y": 90,
+      "uvlock": true
+    },
+    "cover=clay_tile,facing=south,half=bottom,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_clay_tile_outer"
+    },
+    "cover=clay_tile,facing=south,half=bottom,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_clay_tile_outer",
+      "y": 90,
+      "uvlock": true
+    },
+    "cover=clay_tile,facing=south,half=top,shape=straight": {
+      "model": "reikosbuilding:block/roof_clay_tile",
+      "y": 90,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=clay_tile,facing=south,half=top,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_clay_tile_inner",
+      "y": 90,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=clay_tile,facing=south,half=top,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_clay_tile_inner",
+      "y": 180,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=clay_tile,facing=south,half=top,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_clay_tile_outer",
+      "y": 90,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=clay_tile,facing=south,half=top,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_clay_tile_outer",
+      "y": 180,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=clay_tile,facing=west,half=bottom,shape=straight": {
+      "model": "reikosbuilding:block/roof_clay_tile",
+      "y": 180,
+      "uvlock": true
+    },
+    "cover=clay_tile,facing=west,half=bottom,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_clay_tile_inner",
+      "y": 90,
+      "uvlock": true
+    },
+    "cover=clay_tile,facing=west,half=bottom,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_clay_tile_inner",
+      "y": 180,
+      "uvlock": true
+    },
+    "cover=clay_tile,facing=west,half=bottom,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_clay_tile_outer",
+      "y": 90,
+      "uvlock": true
+    },
+    "cover=clay_tile,facing=west,half=bottom,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_clay_tile_outer",
+      "y": 180,
+      "uvlock": true
+    },
+    "cover=clay_tile,facing=west,half=top,shape=straight": {
+      "model": "reikosbuilding:block/roof_clay_tile",
+      "y": 180,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=clay_tile,facing=west,half=top,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_clay_tile_inner",
+      "y": 180,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=clay_tile,facing=west,half=top,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_clay_tile_inner",
+      "y": 270,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=clay_tile,facing=west,half=top,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_clay_tile_outer",
+      "y": 180,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=clay_tile,facing=west,half=top,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_clay_tile_outer",
+      "y": 270,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=clay_tile,facing=north,half=bottom,shape=straight": {
+      "model": "reikosbuilding:block/roof_clay_tile",
+      "y": 270,
+      "uvlock": true
+    },
+    "cover=clay_tile,facing=north,half=bottom,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_clay_tile_inner",
+      "y": 180,
+      "uvlock": true
+    },
+    "cover=clay_tile,facing=north,half=bottom,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_clay_tile_inner",
+      "y": 270,
+      "uvlock": true
+    },
+    "cover=clay_tile,facing=north,half=bottom,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_clay_tile_outer",
+      "y": 180,
+      "uvlock": true
+    },
+    "cover=clay_tile,facing=north,half=bottom,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_clay_tile_outer",
+      "y": 270,
+      "uvlock": true
+    },
+    "cover=clay_tile,facing=north,half=top,shape=straight": {
+      "model": "reikosbuilding:block/roof_clay_tile",
+      "y": 270,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=clay_tile,facing=north,half=top,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_clay_tile_inner",
+      "y": 270,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=clay_tile,facing=north,half=top,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_clay_tile_inner",
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=clay_tile,facing=north,half=top,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_clay_tile_outer",
+      "y": 270,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=clay_tile,facing=north,half=top,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_clay_tile_outer",
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=slate,facing=east,half=bottom,shape=straight": {
+      "model": "reikosbuilding:block/roof_slate"
+    },
+    "cover=slate,facing=east,half=bottom,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_slate_inner",
+      "y": 270,
+      "uvlock": true
+    },
+    "cover=slate,facing=east,half=bottom,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_slate_inner"
+    },
+    "cover=slate,facing=east,half=bottom,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_slate_outer",
+      "y": 270,
+      "uvlock": true
+    },
+    "cover=slate,facing=east,half=bottom,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_slate_outer"
+    },
+    "cover=slate,facing=east,half=top,shape=straight": {
+      "model": "reikosbuilding:block/roof_slate",
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=slate,facing=east,half=top,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_slate_inner",
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=slate,facing=east,half=top,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_slate_inner",
+      "y": 90,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=slate,facing=east,half=top,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_slate_outer",
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=slate,facing=east,half=top,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_slate_outer",
+      "y": 90,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=slate,facing=south,half=bottom,shape=straight": {
+      "model": "reikosbuilding:block/roof_slate",
+      "y": 90,
+      "uvlock": true
+    },
+    "cover=slate,facing=south,half=bottom,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_slate_inner"
+    },
+    "cover=slate,facing=south,half=bottom,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_slate_inner",
+      "y": 90,
+      "uvlock": true
+    },
+    "cover=slate,facing=south,half=bottom,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_slate_outer"
+    },
+    "cover=slate,facing=south,half=bottom,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_slate_outer",
+      "y": 90,
+      "uvlock": true
+    },
+    "cover=slate,facing=south,half=top,shape=straight": {
+      "model": "reikosbuilding:block/roof_slate",
+      "y": 90,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=slate,facing=south,half=top,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_slate_inner",
+      "y": 90,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=slate,facing=south,half=top,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_slate_inner",
+      "y": 180,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=slate,facing=south,half=top,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_slate_outer",
+      "y": 90,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=slate,facing=south,half=top,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_slate_outer",
+      "y": 180,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=slate,facing=west,half=bottom,shape=straight": {
+      "model": "reikosbuilding:block/roof_slate",
+      "y": 180,
+      "uvlock": true
+    },
+    "cover=slate,facing=west,half=bottom,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_slate_inner",
+      "y": 90,
+      "uvlock": true
+    },
+    "cover=slate,facing=west,half=bottom,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_slate_inner",
+      "y": 180,
+      "uvlock": true
+    },
+    "cover=slate,facing=west,half=bottom,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_slate_outer",
+      "y": 90,
+      "uvlock": true
+    },
+    "cover=slate,facing=west,half=bottom,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_slate_outer",
+      "y": 180,
+      "uvlock": true
+    },
+    "cover=slate,facing=west,half=top,shape=straight": {
+      "model": "reikosbuilding:block/roof_slate",
+      "y": 180,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=slate,facing=west,half=top,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_slate_inner",
+      "y": 180,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=slate,facing=west,half=top,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_slate_inner",
+      "y": 270,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=slate,facing=west,half=top,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_slate_outer",
+      "y": 180,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=slate,facing=west,half=top,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_slate_outer",
+      "y": 270,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=slate,facing=north,half=bottom,shape=straight": {
+      "model": "reikosbuilding:block/roof_slate",
+      "y": 270,
+      "uvlock": true
+    },
+    "cover=slate,facing=north,half=bottom,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_slate_inner",
+      "y": 180,
+      "uvlock": true
+    },
+    "cover=slate,facing=north,half=bottom,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_slate_inner",
+      "y": 270,
+      "uvlock": true
+    },
+    "cover=slate,facing=north,half=bottom,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_slate_outer",
+      "y": 180,
+      "uvlock": true
+    },
+    "cover=slate,facing=north,half=bottom,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_slate_outer",
+      "y": 270,
+      "uvlock": true
+    },
+    "cover=slate,facing=north,half=top,shape=straight": {
+      "model": "reikosbuilding:block/roof_slate",
+      "y": 270,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=slate,facing=north,half=top,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_slate_inner",
+      "y": 270,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=slate,facing=north,half=top,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_slate_inner",
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=slate,facing=north,half=top,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_slate_outer",
+      "y": 270,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=slate,facing=north,half=top,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_slate_outer",
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=cedar_shake,facing=east,half=bottom,shape=straight": {
+      "model": "reikosbuilding:block/roof_cedar_shake"
+    },
+    "cover=cedar_shake,facing=east,half=bottom,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_cedar_shake_inner",
+      "y": 270,
+      "uvlock": true
+    },
+    "cover=cedar_shake,facing=east,half=bottom,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_cedar_shake_inner"
+    },
+    "cover=cedar_shake,facing=east,half=bottom,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_cedar_shake_outer",
+      "y": 270,
+      "uvlock": true
+    },
+    "cover=cedar_shake,facing=east,half=bottom,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_cedar_shake_outer"
+    },
+    "cover=cedar_shake,facing=east,half=top,shape=straight": {
+      "model": "reikosbuilding:block/roof_cedar_shake",
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=cedar_shake,facing=east,half=top,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_cedar_shake_inner",
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=cedar_shake,facing=east,half=top,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_cedar_shake_inner",
+      "y": 90,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=cedar_shake,facing=east,half=top,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_cedar_shake_outer",
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=cedar_shake,facing=east,half=top,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_cedar_shake_outer",
+      "y": 90,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=cedar_shake,facing=south,half=bottom,shape=straight": {
+      "model": "reikosbuilding:block/roof_cedar_shake",
+      "y": 90,
+      "uvlock": true
+    },
+    "cover=cedar_shake,facing=south,half=bottom,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_cedar_shake_inner"
+    },
+    "cover=cedar_shake,facing=south,half=bottom,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_cedar_shake_inner",
+      "y": 90,
+      "uvlock": true
+    },
+    "cover=cedar_shake,facing=south,half=bottom,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_cedar_shake_outer"
+    },
+    "cover=cedar_shake,facing=south,half=bottom,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_cedar_shake_outer",
+      "y": 90,
+      "uvlock": true
+    },
+    "cover=cedar_shake,facing=south,half=top,shape=straight": {
+      "model": "reikosbuilding:block/roof_cedar_shake",
+      "y": 90,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=cedar_shake,facing=south,half=top,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_cedar_shake_inner",
+      "y": 90,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=cedar_shake,facing=south,half=top,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_cedar_shake_inner",
+      "y": 180,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=cedar_shake,facing=south,half=top,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_cedar_shake_outer",
+      "y": 90,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=cedar_shake,facing=south,half=top,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_cedar_shake_outer",
+      "y": 180,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=cedar_shake,facing=west,half=bottom,shape=straight": {
+      "model": "reikosbuilding:block/roof_cedar_shake",
+      "y": 180,
+      "uvlock": true
+    },
+    "cover=cedar_shake,facing=west,half=bottom,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_cedar_shake_inner",
+      "y": 90,
+      "uvlock": true
+    },
+    "cover=cedar_shake,facing=west,half=bottom,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_cedar_shake_inner",
+      "y": 180,
+      "uvlock": true
+    },
+    "cover=cedar_shake,facing=west,half=bottom,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_cedar_shake_outer",
+      "y": 90,
+      "uvlock": true
+    },
+    "cover=cedar_shake,facing=west,half=bottom,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_cedar_shake_outer",
+      "y": 180,
+      "uvlock": true
+    },
+    "cover=cedar_shake,facing=west,half=top,shape=straight": {
+      "model": "reikosbuilding:block/roof_cedar_shake",
+      "y": 180,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=cedar_shake,facing=west,half=top,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_cedar_shake_inner",
+      "y": 180,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=cedar_shake,facing=west,half=top,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_cedar_shake_inner",
+      "y": 270,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=cedar_shake,facing=west,half=top,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_cedar_shake_outer",
+      "y": 180,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=cedar_shake,facing=west,half=top,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_cedar_shake_outer",
+      "y": 270,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=cedar_shake,facing=north,half=bottom,shape=straight": {
+      "model": "reikosbuilding:block/roof_cedar_shake",
+      "y": 270,
+      "uvlock": true
+    },
+    "cover=cedar_shake,facing=north,half=bottom,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_cedar_shake_inner",
+      "y": 180,
+      "uvlock": true
+    },
+    "cover=cedar_shake,facing=north,half=bottom,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_cedar_shake_inner",
+      "y": 270,
+      "uvlock": true
+    },
+    "cover=cedar_shake,facing=north,half=bottom,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_cedar_shake_outer",
+      "y": 180,
+      "uvlock": true
+    },
+    "cover=cedar_shake,facing=north,half=bottom,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_cedar_shake_outer",
+      "y": 270,
+      "uvlock": true
+    },
+    "cover=cedar_shake,facing=north,half=top,shape=straight": {
+      "model": "reikosbuilding:block/roof_cedar_shake",
+      "y": 270,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=cedar_shake,facing=north,half=top,shape=inner_left": {
+      "model": "reikosbuilding:block/roof_cedar_shake_inner",
+      "y": 270,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=cedar_shake,facing=north,half=top,shape=inner_right": {
+      "model": "reikosbuilding:block/roof_cedar_shake_inner",
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=cedar_shake,facing=north,half=top,shape=outer_left": {
+      "model": "reikosbuilding:block/roof_cedar_shake_outer",
+      "y": 270,
+      "x": 180,
+      "uvlock": true
+    },
+    "cover=cedar_shake,facing=north,half=top,shape=outer_right": {
+      "model": "reikosbuilding:block/roof_cedar_shake_outer",
+      "x": 180,
+      "uvlock": true
+    }
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "joist": "reikosbuilding:block/lumber",
+    "particle": "reikosbuilding:block/lumber"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        2,
+        0
+      ],
+      "to": [
+        5,
+        14,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#joist"
+        },
+        "south": {
+          "texture": "#joist"
+        },
+        "west": {
+          "texture": "#joist"
+        },
+        "east": {
+          "texture": "#joist"
+        },
+        "up": {
+          "texture": "#joist"
+        },
+        "down": {
+          "texture": "#joist"
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        2,
+        0
+      ],
+      "to": [
+        13,
+        14,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#joist"
+        },
+        "south": {
+          "texture": "#joist"
+        },
+        "west": {
+          "texture": "#joist"
+        },
+        "east": {
+          "texture": "#joist"
+        },
+        "up": {
+          "texture": "#joist"
+        },
+        "down": {
+          "texture": "#joist"
+        }
+      }
+    }
+  ]
+}

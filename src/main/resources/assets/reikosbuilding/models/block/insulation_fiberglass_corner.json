@@ -1,0 +1,58 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "batt": "reikosbuilding:block/fiberglass",
+    "particle": "reikosbuilding:block/fiberglass"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        2,
+        3
+      ],
+      "to": [
+        13,
+        14,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#batt"
+        },
+        "south": {
+          "texture": "#batt"
+        },
+        "west": {
+          "texture": "#batt"
+        },
+        "east": {
+          "texture": "#batt"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        2,
+        13
+      ],
+      "to": [
+        13,
+        14,
+        16
+      ],
+      "faces": {
+        "south": {
+          "texture": "#batt"
+        },
+        "west": {
+          "texture": "#batt"
+        },
+        "east": {
+          "texture": "#batt"
+        }
+      }
+    }
+  ]
+}

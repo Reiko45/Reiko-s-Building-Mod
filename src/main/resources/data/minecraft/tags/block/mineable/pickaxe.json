@@ -1,0 +1,12 @@
+{
+  "values": [
+    "reikosbuilding:poured_concrete",
+    "reikosbuilding:reinforced_concrete",
+    "reikosbuilding:cinder_block",
+    "reikosbuilding:steel_beam",
+    "reikosbuilding:steel_wall_frame",
+    "reikosbuilding:steel_partition_frame",
+    "reikosbuilding:steel_outside_corner",
+    "reikosbuilding:steel_inside_corner"
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "batt": "reikosbuilding:block/spray_foam",
+    "particle": "reikosbuilding:block/spray_foam"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        3,
+        0
+      ],
+      "to": [
+        16,
+        13,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#batt"
+        },
+        "south": {
+          "texture": "#batt"
+        },
+        "west": {
+          "texture": "#batt"
+        },
+        "east": {
+          "texture": "#batt"
+        },
+        "up": {
+          "texture": "#batt"
+        },
+        "down": {
+          "texture": "#batt"
+        }
+      }
+    }
+  ]
+}

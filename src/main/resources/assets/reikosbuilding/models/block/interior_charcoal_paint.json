@@ -1,0 +1,48 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "front": "reikosbuilding:block/charcoal_paint",
+    "core": "reikosbuilding:block/drywall",
+    "back": "reikosbuilding:block/drywall_back",
+    "particle": "reikosbuilding:block/charcoal_paint"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#front",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#back"
+        },
+        "west": {
+          "texture": "#core",
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#core",
+          "cullface": "east"
+        },
+        "up": {
+          "texture": "#core",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#core",
+          "cullface": "down"
+        }
+      }
+    }
+  ]
+}

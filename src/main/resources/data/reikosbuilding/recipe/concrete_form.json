@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PLP",
+    "L L",
+    "PLP"
+  ],
+  "key": {
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "L": {
+      "item": "reikosbuilding:lumber"
+    }
+  },
+  "result": {
+    "id": "reikosbuilding:concrete_form",
+    "count": 4
+  }
+}

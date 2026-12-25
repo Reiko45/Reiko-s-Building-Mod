@@ -1,0 +1,141 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "axis": "z"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/floor_joists"
+      }
+    },
+    {
+      "when": {
+        "axis": "x"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/floor_joists",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "insulation": "fiberglass"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/insulation_fiberglass_floor"
+      }
+    },
+    {
+      "when": {
+        "insulation": "mineral_wool"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/insulation_mineral_wool_floor"
+      }
+    },
+    {
+      "when": {
+        "insulation": "spray_foam"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/insulation_spray_foam_floor"
+      }
+    },
+    {
+      "when": {
+        "floor": "subfloor"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/floor_subfloor"
+      }
+    },
+    {
+      "when": {
+        "floor": "oak_hardwood"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/floor_oak_hardwood"
+      }
+    },
+    {
+      "when": {
+        "floor": "walnut_hardwood"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/floor_walnut_hardwood"
+      }
+    },
+    {
+      "when": {
+        "floor": "gray_carpet"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/floor_gray_carpet"
+      }
+    },
+    {
+      "when": {
+        "floor": "beige_carpet"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/floor_beige_carpet"
+      }
+    },
+    {
+      "when": {
+        "floor": "ceramic_tile"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/floor_ceramic_tile"
+      }
+    },
+    {
+      "when": {
+        "floor": "marble_tile"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/floor_marble_tile"
+      }
+    },
+    {
+      "when": {
+        "ceiling": "drywall"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/ceiling_drywall"
+      }
+    },
+    {
+      "when": {
+        "ceiling": "taped"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/ceiling_taped"
+      }
+    },
+    {
+      "when": {
+        "ceiling": "white_paint"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/ceiling_white_paint"
+      }
+    },
+    {
+      "when": {
+        "ceiling": "popcorn"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/ceiling_popcorn"
+      }
+    },
+    {
+      "when": {
+        "ceiling": "beadboard"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/ceiling_beadboard"
+      }
+    }
+  ]
+}

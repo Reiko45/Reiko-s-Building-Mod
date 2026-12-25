@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "batt": "reikosbuilding:block/mineral_wool",
+    "particle": "reikosbuilding:block/mineral_wool"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        2,
+        3
+      ],
+      "to": [
+        16,
+        14,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#batt"
+        },
+        "south": {
+          "texture": "#batt"
+        },
+        "west": {
+          "texture": "#batt"
+        },
+        "east": {
+          "texture": "#batt"
+        }
+      }
+    }
+  ]
+}

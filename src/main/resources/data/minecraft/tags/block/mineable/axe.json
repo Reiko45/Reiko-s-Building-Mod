@@ -1,0 +1,17 @@
+{
+  "values": [
+    "reikosbuilding:concrete_form",
+    "reikosbuilding:lvl_beam",
+    "reikosbuilding:wood_wall_frame",
+    "reikosbuilding:wood_partition_frame",
+    "reikosbuilding:wood_outside_corner",
+    "reikosbuilding:wood_inside_corner",
+    "reikosbuilding:floor_joists",
+    "reikosbuilding:roof_rafters",
+    "reikosbuilding:interior_door",
+    "reikosbuilding:entry_door",
+    "reikosbuilding:baseboard",
+    "reikosbuilding:chair_rail",
+    "reikosbuilding:crown_molding"
+  ]
+}

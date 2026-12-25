@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "L ",
+    "LL",
+    " L"
+  ],
+  "key": {
+    "L": {
+      "item": "reikosbuilding:lumber"
+    }
+  },
+  "result": {
+    "id": "reikosbuilding:cedar_shake",
+    "count": 8
+  }
+}

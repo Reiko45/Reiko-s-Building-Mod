@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SSS",
+    "SHS",
+    "SSS"
+  ],
+  "key": {
+    "S": {
+      "tag": "minecraft:planks"
+    },
+    "H": {
+      "item": "minecraft:slime_ball"
+    }
+  },
+  "result": {
+    "id": "reikosbuilding:osb_sheathing",
+    "count": 8
+  }
+}

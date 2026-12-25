@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BB",
+    "BB"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:terracotta"
+    }
+  },
+  "result": {
+    "id": "reikosbuilding:ceramic_tile",
+    "count": 8
+  }
+}

@@ -1,0 +1,138 @@
+package com.reiko.building.registry;
+
+import com.reiko.building.BuildingMod;
+import com.reiko.building.item.DampProofingItem;
+import com.reiko.building.item.FramingHammerItem;
+import com.reiko.building.item.InspectionMeterItem;
+import com.reiko.building.item.LayerItem;
+import com.reiko.building.item.PryBarItem;
+import com.reiko.building.layer.BuildLayer;
+import com.reiko.building.layer.CeilingLayer;
+import com.reiko.building.layer.ExteriorLayer;
+import com.reiko.building.layer.FloorLayer;
+import com.reiko.building.layer.Insulation;
+import com.reiko.building.layer.InteriorLayer;
+import com.reiko.building.layer.RoofLayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.DoubleHighBlockItem;
+import net.minecraft.world.item.Item;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class ModItems {
+    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(BuildingMod.MODID);
+
+    // Tools
+    public static final DeferredItem<FramingHammerItem> FRAMING_HAMMER = ITEMS.registerItem("framing_hammer", FramingHammerItem::new, new Item.Properties().durability(500));
+    public static final DeferredItem<PryBarItem> PRY_BAR = ITEMS.registerItem("pry_bar", PryBarItem::new, new Item.Properties().durability(500));
+    public static final DeferredItem<InspectionMeterItem> INSPECTION_METER = ITEMS.registerItem("inspection_meter", InspectionMeterItem::new, new Item.Properties().stacksTo(1));
+
+    // Parts
+    public static final DeferredItem<Item> LUMBER = ITEMS.registerSimpleItem("lumber");
+    public static final DeferredItem<Item> METAL_STUD = ITEMS.registerSimpleItem("metal_stud");
+    public static final DeferredItem<Item> REBAR = ITEMS.registerSimpleItem("rebar");
+    public static final DeferredItem<Item> READY_MIX = ITEMS.registerSimpleItem("ready_mix");
+
+    // Foundation
+    public static final DeferredItem<BlockItem> COMPACTED_GRAVEL = ITEMS.registerSimpleBlockItem(ModBlocks.COMPACTED_GRAVEL);
+    public static final DeferredItem<BlockItem> CONCRETE_FORM = ITEMS.registerSimpleBlockItem(ModBlocks.CONCRETE_FORM);
+    public static final DeferredItem<BlockItem> POURED_CONCRETE = ITEMS.registerSimpleBlockItem(ModBlocks.POURED_CONCRETE);
+    public static final DeferredItem<BlockItem> REINFORCED_CONCRETE = ITEMS.registerSimpleBlockItem(ModBlocks.REINFORCED_CONCRETE);
+    public static final DeferredItem<BlockItem> CINDER_BLOCK = ITEMS.registerSimpleBlockItem(ModBlocks.CINDER_BLOCK);
+    public static final DeferredItem<DampProofingItem> DAMP_PROOFING = ITEMS.registerItem("damp_proofing", DampProofingItem::new, new Item.Properties().durability(32));
+
+    // Framing
+    public static final DeferredItem<BlockItem> LVL_BEAM = ITEMS.registerSimpleBlockItem(ModBlocks.LVL_BEAM);
+    public static final DeferredItem<BlockItem> STEEL_BEAM = ITEMS.registerSimpleBlockItem(ModBlocks.STEEL_BEAM);
+    public static final DeferredItem<BlockItem> WOOD_WALL_FRAME = ITEMS.registerSimpleBlockItem(ModBlocks.WOOD_WALL_FRAME);
+    public static final DeferredItem<BlockItem> WOOD_PARTITION_FRAME = ITEMS.registerSimpleBlockItem(ModBlocks.WOOD_PARTITION_FRAME);
+    public static final DeferredItem<BlockItem> WOOD_OUTSIDE_CORNER = ITEMS.registerSimpleBlockItem(ModBlocks.WOOD_OUTSIDE_CORNER);
+    public static final DeferredItem<BlockItem> WOOD_INSIDE_CORNER = ITEMS.registerSimpleBlockItem(ModBlocks.WOOD_INSIDE_CORNER);
+    public static final DeferredItem<BlockItem> STEEL_WALL_FRAME = ITEMS.registerSimpleBlockItem(ModBlocks.STEEL_WALL_FRAME);
+    public static final DeferredItem<BlockItem> STEEL_PARTITION_FRAME = ITEMS.registerSimpleBlockItem(ModBlocks.STEEL_PARTITION_FRAME);
+    public static final DeferredItem<BlockItem> STEEL_OUTSIDE_CORNER = ITEMS.registerSimpleBlockItem(ModBlocks.STEEL_OUTSIDE_CORNER);
+    public static final DeferredItem<BlockItem> STEEL_INSIDE_CORNER = ITEMS.registerSimpleBlockItem(ModBlocks.STEEL_INSIDE_CORNER);
+    public static final DeferredItem<BlockItem> FLOOR_JOISTS = ITEMS.registerSimpleBlockItem(ModBlocks.FLOOR_JOISTS);
+    public static final DeferredItem<BlockItem> ROOF_RAFTERS = ITEMS.registerSimpleBlockItem(ModBlocks.ROOF_RAFTERS);
+
+    // Shell
+    public static final DeferredItem<LayerItem> OSB_SHEATHING = layer("osb_sheathing", SoundEvents.WOOD_PLACE, ExteriorLayer.SHEATHING, RoofLayer.DECKING);
+    public static final DeferredItem<LayerItem> HOUSE_WRAP = layer("house_wrap", SoundEvents.WOOL_PLACE, ExteriorLayer.WRAPPED);
+    public static final DeferredItem<LayerItem> ROOFING_UNDERLAYMENT = layer("roofing_underlayment", SoundEvents.WOOL_PLACE, RoofLayer.UNDERLAYMENT);
+
+    // Insulation
+    public static final DeferredItem<LayerItem> FIBERGLASS_BATT = layer("fiberglass_batt", SoundEvents.WOOL_PLACE, Insulation.FIBERGLASS);
+    public static final DeferredItem<LayerItem> MINERAL_WOOL_BATT = layer("mineral_wool_batt", SoundEvents.WOOL_PLACE, Insulation.MINERAL_WOOL);
+    public static final DeferredItem<LayerItem> SPRAY_FOAM = tub("spray_foam", 16, SoundEvents.SLIME_BLOCK_PLACE, Insulation.SPRAY_FOAM);
+
+    // Drywall
+    public static final DeferredItem<LayerItem> DRYWALL_SHEET = layer("drywall_sheet", SoundEvents.STONE_PLACE, InteriorLayer.DRYWALL, CeilingLayer.DRYWALL);
+    public static final DeferredItem<LayerItem> JOINT_COMPOUND = tub("joint_compound", 32, SoundEvents.MUD_PLACE, InteriorLayer.TAPED, CeilingLayer.TAPED);
+
+    // Exterior finishes
+    public static final DeferredItem<LayerItem> WHITE_SIDING = layer("white_siding", SoundEvents.WOOD_PLACE, ExteriorLayer.WHITE_SIDING);
+    public static final DeferredItem<LayerItem> GRAY_SIDING = layer("gray_siding", SoundEvents.WOOD_PLACE, ExteriorLayer.GRAY_SIDING);
+    public static final DeferredItem<LayerItem> BLUE_SIDING = layer("blue_siding", SoundEvents.WOOD_PLACE, ExteriorLayer.BLUE_SIDING);
+    public static final DeferredItem<LayerItem> CEDAR_SHINGLE = layer("cedar_shingle", SoundEvents.WOOD_PLACE, ExteriorLayer.CEDAR_SHINGLE);
+    public static final DeferredItem<LayerItem> BOARD_BATTEN = layer("board_batten", SoundEvents.WOOD_PLACE, ExteriorLayer.BOARD_BATTEN);
+    public static final DeferredItem<LayerItem> RED_BRICK = layer("red_brick", SoundEvents.STONE_PLACE, ExteriorLayer.RED_BRICK);
+    public static final DeferredItem<LayerItem> STONE_VENEER = layer("stone_veneer", SoundEvents.STONE_PLACE, ExteriorLayer.STONE_VENEER);
+    public static final DeferredItem<LayerItem> STUCCO = tub("stucco", 32, SoundEvents.MUD_PLACE, ExteriorLayer.STUCCO);
+    public static final DeferredItem<LayerItem> CHARCOAL_SHINGLE = layer("charcoal_shingle", SoundEvents.STONE_PLACE, RoofLayer.CHARCOAL_SHINGLE);
+    public static final DeferredItem<LayerItem> BROWN_SHINGLE = layer("brown_shingle", SoundEvents.STONE_PLACE, RoofLayer.BROWN_SHINGLE);
+    public static final DeferredItem<LayerItem> STANDING_SEAM = layer("standing_seam", SoundEvents.METAL_PLACE, RoofLayer.STANDING_SEAM);
+    public static final DeferredItem<LayerItem> CLAY_TILE = layer("clay_tile", SoundEvents.STONE_PLACE, RoofLayer.CLAY_TILE);
+    public static final DeferredItem<LayerItem> SLATE = layer("slate", SoundEvents.STONE_PLACE, RoofLayer.SLATE);
+    public static final DeferredItem<LayerItem> CEDAR_SHAKE = layer("cedar_shake", SoundEvents.WOOD_PLACE, RoofLayer.CEDAR_SHAKE);
+
+    // Interior finishes
+    public static final DeferredItem<LayerItem> WHITE_PAINT = tub("white_paint", 32, SoundEvents.SLIME_BLOCK_PLACE, InteriorLayer.WHITE_PAINT, CeilingLayer.WHITE_PAINT);
+    public static final DeferredItem<LayerItem> CREAM_PAINT = tub("cream_paint", 32, SoundEvents.SLIME_BLOCK_PLACE, InteriorLayer.CREAM_PAINT);
+    public static final DeferredItem<LayerItem> GRAY_PAINT = tub("gray_paint", 32, SoundEvents.SLIME_BLOCK_PLACE, InteriorLayer.GRAY_PAINT);
+    public static final DeferredItem<LayerItem> SAGE_PAINT = tub("sage_paint", 32, SoundEvents.SLIME_BLOCK_PLACE, InteriorLayer.SAGE_PAINT);
+    public static final DeferredItem<LayerItem> NAVY_PAINT = tub("navy_paint", 32, SoundEvents.SLIME_BLOCK_PLACE, InteriorLayer.NAVY_PAINT);
+    public static final DeferredItem<LayerItem> TERRACOTTA_PAINT = tub("terracotta_paint", 32, SoundEvents.SLIME_BLOCK_PLACE, InteriorLayer.TERRACOTTA_PAINT);
+    public static final DeferredItem<LayerItem> BLUSH_PAINT = tub("blush_paint", 32, SoundEvents.SLIME_BLOCK_PLACE, InteriorLayer.BLUSH_PAINT);
+    public static final DeferredItem<LayerItem> CHARCOAL_PAINT = tub("charcoal_paint", 32, SoundEvents.SLIME_BLOCK_PLACE, InteriorLayer.CHARCOAL_PAINT);
+    public static final DeferredItem<LayerItem> WALLPAPER = layer("wallpaper", SoundEvents.WOOL_PLACE, InteriorLayer.WALLPAPER);
+    public static final DeferredItem<LayerItem> SHIPLAP = layer("shiplap", SoundEvents.WOOD_PLACE, InteriorLayer.SHIPLAP);
+    public static final DeferredItem<LayerItem> WAINSCOTING = layer("wainscoting", SoundEvents.WOOD_PLACE, InteriorLayer.WAINSCOTING);
+    public static final DeferredItem<LayerItem> WOOD_PANELING = layer("wood_paneling", SoundEvents.WOOD_PLACE, InteriorLayer.WOOD_PANELING);
+    public static final DeferredItem<LayerItem> SUBWAY_TILE = layer("subway_tile", SoundEvents.STONE_PLACE, InteriorLayer.SUBWAY_TILE);
+    public static final DeferredItem<LayerItem> POPCORN_TEXTURE = tub("popcorn_texture", 32, SoundEvents.MUD_PLACE, CeilingLayer.POPCORN);
+    public static final DeferredItem<LayerItem> BEADBOARD = layer("beadboard", SoundEvents.WOOD_PLACE, CeilingLayer.BEADBOARD);
+
+    // Floors
+    public static final DeferredItem<LayerItem> SUBFLOOR = layer("subfloor", SoundEvents.WOOD_PLACE, FloorLayer.SUBFLOOR);
+    public static final DeferredItem<LayerItem> OAK_HARDWOOD = layer("oak_hardwood", SoundEvents.WOOD_PLACE, FloorLayer.OAK_HARDWOOD);
+    public static final DeferredItem<LayerItem> WALNUT_HARDWOOD = layer("walnut_hardwood", SoundEvents.WOOD_PLACE, FloorLayer.WALNUT_HARDWOOD);
+    public static final DeferredItem<LayerItem> GRAY_CARPET = layer("gray_carpet", SoundEvents.WOOL_PLACE, FloorLayer.GRAY_CARPET);
+    public static final DeferredItem<LayerItem> BEIGE_CARPET = layer("beige_carpet", SoundEvents.WOOL_PLACE, FloorLayer.BEIGE_CARPET);
+    public static final DeferredItem<LayerItem> CERAMIC_TILE = layer("ceramic_tile", SoundEvents.STONE_PLACE, FloorLayer.CERAMIC_TILE);
+    public static final DeferredItem<LayerItem> MARBLE_TILE = layer("marble_tile", SoundEvents.STONE_PLACE, FloorLayer.MARBLE_TILE);
+
+    // Openings and trim
+    public static final DeferredItem<BlockItem> VINYL_WINDOW = ITEMS.registerSimpleBlockItem(ModBlocks.VINYL_WINDOW);
+    public static final DeferredItem<DoubleHighBlockItem> INTERIOR_DOOR = ITEMS.registerItem("interior_door",
+            properties -> new DoubleHighBlockItem(ModBlocks.INTERIOR_DOOR.get(), properties));
+    public static final DeferredItem<DoubleHighBlockItem> ENTRY_DOOR = ITEMS.registerItem("entry_door",
+            properties -> new DoubleHighBlockItem(ModBlocks.ENTRY_DOOR.get(), properties));
+    public static final DeferredItem<BlockItem> BASEBOARD = ITEMS.registerSimpleBlockItem(ModBlocks.BASEBOARD);
+    public static final DeferredItem<BlockItem> CHAIR_RAIL = ITEMS.registerSimpleBlockItem(ModBlocks.CHAIR_RAIL);
+    public static final DeferredItem<BlockItem> CROWN_MOLDING = ITEMS.registerSimpleBlockItem(ModBlocks.CROWN_MOLDING);
+
+    private ModItems() {
+    }
+
+    /** A sheet, board or roll: one item covers one block and can be salvaged. */
+    private static DeferredItem<LayerItem> layer(String name, SoundEvent sound, BuildLayer... layers) {
+        return ITEMS.registerItem(name, properties -> new LayerItem(properties, () -> sound, layers));
+    }
+
+    /** A can or tub that covers several blocks before it runs out. */
+    private static DeferredItem<LayerItem> tub(String name, int uses, SoundEvent sound, BuildLayer... layers) {
+        return ITEMS.registerItem(name, properties -> new LayerItem(properties, () -> sound, layers), new Item.Properties().durability(uses));
+    }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "reikosbuilding:block/concrete",
+    "end": "reikosbuilding:block/concrete"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "CCC"
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:gray_wool"
+    }
+  },
+  "result": {
+    "id": "reikosbuilding:gray_carpet",
+    "count": 8
+  }
+}

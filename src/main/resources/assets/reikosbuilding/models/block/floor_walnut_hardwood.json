@@ -1,0 +1,47 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "top": "reikosbuilding:block/walnut_hardwood",
+    "core": "reikosbuilding:block/subfloor",
+    "particle": "reikosbuilding:block/walnut_hardwood"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        14,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#core",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#core",
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#core",
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#core",
+          "cullface": "east"
+        },
+        "up": {
+          "texture": "#top",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#core"
+        }
+      }
+    }
+  ]
+}

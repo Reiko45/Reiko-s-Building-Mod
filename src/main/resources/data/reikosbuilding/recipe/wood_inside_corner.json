@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "reikosbuilding:wood_outside_corner"
+    }
+  ],
+  "result": {
+    "id": "reikosbuilding:wood_inside_corner",
+    "count": 1
+  }
+}

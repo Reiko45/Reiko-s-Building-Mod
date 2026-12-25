@@ -1,0 +1,146 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "form": "reikosbuilding:block/formwork",
+    "fill": "reikosbuilding:block/wet_concrete",
+    "particle": "reikosbuilding:block/formwork"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        1
+      ],
+      "faces": {
+        "north": {
+          "texture": "#form"
+        },
+        "south": {
+          "texture": "#form"
+        },
+        "west": {
+          "texture": "#form"
+        },
+        "east": {
+          "texture": "#form"
+        },
+        "up": {
+          "texture": "#form"
+        },
+        "down": {
+          "texture": "#form"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        15
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#form"
+        },
+        "south": {
+          "texture": "#form"
+        },
+        "west": {
+          "texture": "#form"
+        },
+        "east": {
+          "texture": "#form"
+        },
+        "up": {
+          "texture": "#form"
+        },
+        "down": {
+          "texture": "#form"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        1
+      ],
+      "to": [
+        1,
+        16,
+        15
+      ],
+      "faces": {
+        "west": {
+          "texture": "#form"
+        },
+        "east": {
+          "texture": "#form"
+        },
+        "up": {
+          "texture": "#form"
+        },
+        "down": {
+          "texture": "#form"
+        }
+      }
+    },
+    {
+      "from": [
+        15,
+        0,
+        1
+      ],
+      "to": [
+        16,
+        16,
+        15
+      ],
+      "faces": {
+        "west": {
+          "texture": "#form"
+        },
+        "east": {
+          "texture": "#form"
+        },
+        "up": {
+          "texture": "#form"
+        },
+        "down": {
+          "texture": "#form"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        0,
+        1
+      ],
+      "to": [
+        15,
+        15,
+        15
+      ],
+      "faces": {
+        "up": {
+          "texture": "#fill"
+        },
+        "down": {
+          "texture": "#fill"
+        }
+      }
+    }
+  ]
+}

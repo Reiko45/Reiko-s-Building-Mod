@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "stage=empty": {
+      "model": "reikosbuilding:block/concrete_form_empty"
+    },
+    "stage=rebar": {
+      "model": "reikosbuilding:block/concrete_form_rebar"
+    },
+    "stage=wet": {
+      "model": "reikosbuilding:block/concrete_form_wet"
+    },
+    "stage=wet_rebar": {
+      "model": "reikosbuilding:block/concrete_form_wet"
+    },
+    "stage=cured": {
+      "model": "reikosbuilding:block/concrete_form_cured"
+    },
+    "stage=cured_rebar": {
+      "model": "reikosbuilding:block/concrete_form_cured"
+    }
+  }
+}

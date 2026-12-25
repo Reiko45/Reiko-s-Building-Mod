@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "  N",
+    " N ",
+    "N  "
+  ],
+  "key": {
+    "N": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "id": "reikosbuilding:rebar",
+    "count": 8
+  }
+}

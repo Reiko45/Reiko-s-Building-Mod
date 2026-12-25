@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "reikosbuilding:block/steel_beam",
+      "y": 90,
+      "x": 90
+    },
+    "axis=y": {
+      "model": "reikosbuilding:block/steel_beam"
+    },
+    "axis=z": {
+      "model": "reikosbuilding:block/steel_beam",
+      "x": 90
+    }
+  }
+}

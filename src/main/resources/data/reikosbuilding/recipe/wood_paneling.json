@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "LLL",
+    "LWL",
+    "LLL"
+  ],
+  "key": {
+    "L": {
+      "item": "reikosbuilding:lumber"
+    },
+    "W": {
+      "tag": "c:dyes/brown"
+    }
+  },
+  "result": {
+    "id": "reikosbuilding:wood_paneling",
+    "count": 8
+  }
+}

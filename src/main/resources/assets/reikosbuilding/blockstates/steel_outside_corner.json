@@ -1,0 +1,936 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/steel_corner_frame"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "insulation": "fiberglass"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/insulation_fiberglass_corner"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "insulation": "mineral_wool"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/insulation_mineral_wool_corner"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "insulation": "spray_foam"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/insulation_spray_foam_corner"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "exterior": "sheathing"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_sheathing_corner_a"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "exterior": "wrapped"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_wrapped_corner_a"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "exterior": "white_siding"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_white_siding_corner_a"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "exterior": "gray_siding"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_gray_siding_corner_a"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "exterior": "blue_siding"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_blue_siding_corner_a"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "exterior": "cedar_shingle"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_cedar_shingle_corner_a"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "exterior": "board_batten"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_board_batten_corner_a"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "exterior": "red_brick"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_red_brick_corner_a"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "exterior": "stone_veneer"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_stone_veneer_corner_a"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "exterior": "stucco"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_stucco_corner_a"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "exterior": "sheathing"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_sheathing_corner_b",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "exterior": "wrapped"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_wrapped_corner_b",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "exterior": "white_siding"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_white_siding_corner_b",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "exterior": "gray_siding"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_gray_siding_corner_b",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "exterior": "blue_siding"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_blue_siding_corner_b",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "exterior": "cedar_shingle"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_cedar_shingle_corner_b",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "exterior": "board_batten"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_board_batten_corner_b",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "exterior": "red_brick"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_red_brick_corner_b",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "exterior": "stone_veneer"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_stone_veneer_corner_b",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "exterior": "stucco"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_stucco_corner_b",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/steel_corner_frame",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "insulation": "fiberglass"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/insulation_fiberglass_corner",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "insulation": "mineral_wool"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/insulation_mineral_wool_corner",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "insulation": "spray_foam"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/insulation_spray_foam_corner",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "exterior": "sheathing"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_sheathing_corner_a",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "exterior": "wrapped"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_wrapped_corner_a",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "exterior": "white_siding"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_white_siding_corner_a",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "exterior": "gray_siding"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_gray_siding_corner_a",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "exterior": "blue_siding"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_blue_siding_corner_a",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "exterior": "cedar_shingle"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_cedar_shingle_corner_a",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "exterior": "board_batten"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_board_batten_corner_a",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "exterior": "red_brick"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_red_brick_corner_a",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "exterior": "stone_veneer"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_stone_veneer_corner_a",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "exterior": "stucco"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_stucco_corner_a",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "exterior": "sheathing"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_sheathing_corner_b",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "exterior": "wrapped"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_wrapped_corner_b",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "exterior": "white_siding"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_white_siding_corner_b",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "exterior": "gray_siding"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_gray_siding_corner_b",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "exterior": "blue_siding"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_blue_siding_corner_b",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "exterior": "cedar_shingle"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_cedar_shingle_corner_b",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "exterior": "board_batten"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_board_batten_corner_b",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "exterior": "red_brick"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_red_brick_corner_b",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "exterior": "stone_veneer"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_stone_veneer_corner_b",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "exterior": "stucco"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_stucco_corner_b",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/steel_corner_frame",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "insulation": "fiberglass"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/insulation_fiberglass_corner",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "insulation": "mineral_wool"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/insulation_mineral_wool_corner",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "insulation": "spray_foam"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/insulation_spray_foam_corner",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "exterior": "sheathing"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_sheathing_corner_a",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "exterior": "wrapped"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_wrapped_corner_a",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "exterior": "white_siding"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_white_siding_corner_a",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "exterior": "gray_siding"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_gray_siding_corner_a",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "exterior": "blue_siding"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_blue_siding_corner_a",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "exterior": "cedar_shingle"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_cedar_shingle_corner_a",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "exterior": "board_batten"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_board_batten_corner_a",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "exterior": "red_brick"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_red_brick_corner_a",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "exterior": "stone_veneer"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_stone_veneer_corner_a",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "exterior": "stucco"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_stucco_corner_a",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "exterior": "sheathing"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_sheathing_corner_b",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "exterior": "wrapped"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_wrapped_corner_b",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "exterior": "white_siding"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_white_siding_corner_b",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "exterior": "gray_siding"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_gray_siding_corner_b",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "exterior": "blue_siding"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_blue_siding_corner_b",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "exterior": "cedar_shingle"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_cedar_shingle_corner_b",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "exterior": "board_batten"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_board_batten_corner_b",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "exterior": "red_brick"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_red_brick_corner_b",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "exterior": "stone_veneer"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_stone_veneer_corner_b",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "exterior": "stucco"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_stucco_corner_b",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/steel_corner_frame",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "insulation": "fiberglass"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/insulation_fiberglass_corner",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "insulation": "mineral_wool"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/insulation_mineral_wool_corner",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "insulation": "spray_foam"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/insulation_spray_foam_corner",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "exterior": "sheathing"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_sheathing_corner_a",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "exterior": "wrapped"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_wrapped_corner_a",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "exterior": "white_siding"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_white_siding_corner_a",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "exterior": "gray_siding"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_gray_siding_corner_a",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "exterior": "blue_siding"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_blue_siding_corner_a",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "exterior": "cedar_shingle"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_cedar_shingle_corner_a",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "exterior": "board_batten"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_board_batten_corner_a",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "exterior": "red_brick"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_red_brick_corner_a",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "exterior": "stone_veneer"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_stone_veneer_corner_a",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "exterior": "stucco"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_stucco_corner_a",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "exterior": "sheathing"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_sheathing_corner_b"
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "exterior": "wrapped"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_wrapped_corner_b"
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "exterior": "white_siding"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_white_siding_corner_b"
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "exterior": "gray_siding"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_gray_siding_corner_b"
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "exterior": "blue_siding"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_blue_siding_corner_b"
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "exterior": "cedar_shingle"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_cedar_shingle_corner_b"
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "exterior": "board_batten"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_board_batten_corner_b"
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "exterior": "red_brick"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_red_brick_corner_b"
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "exterior": "stone_veneer"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_stone_veneer_corner_b"
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "exterior": "stucco"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_stucco_corner_b"
+      }
+    }
+  ]
+}

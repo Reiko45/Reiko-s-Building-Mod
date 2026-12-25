@@ -1,0 +1,53 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "back": "reikosbuilding:block/beadboard",
+    "particle": "reikosbuilding:block/beadboard"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        8,
+        16
+      ],
+      "faces": {
+        "east": {
+          "texture": "#back",
+          "cullface": "east"
+        },
+        "south": {
+          "texture": "#back",
+          "cullface": "south"
+        }
+      }
+    },
+    {
+      "from": [
+        8,
+        8,
+        8
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "east": {
+          "texture": "#back",
+          "cullface": "east"
+        },
+        "south": {
+          "texture": "#back",
+          "cullface": "south"
+        }
+      }
+    }
+  ]
+}

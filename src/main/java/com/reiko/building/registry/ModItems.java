@@ -13,6 +13,7 @@ import com.reiko.building.layer.FloorLayer;
 import com.reiko.building.layer.Insulation;
 import com.reiko.building.layer.InteriorLayer;
 import com.reiko.building.layer.RoofLayer;
+import com.reiko.building.layer.SoffitLayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.BlockItem;
@@ -86,6 +87,8 @@ public final class ModItems {
     public static final DeferredItem<LayerItem> CLAY_TILE = layer("clay_tile", SoundEvents.STONE_PLACE, RoofLayer.CLAY_TILE);
     public static final DeferredItem<LayerItem> SLATE = layer("slate", SoundEvents.STONE_PLACE, RoofLayer.SLATE);
     public static final DeferredItem<LayerItem> CEDAR_SHAKE = layer("cedar_shake", SoundEvents.WOOD_PLACE, RoofLayer.CEDAR_SHAKE);
+    public static final DeferredItem<LayerItem> WHITE_SOFFIT = layer("white_soffit", SoundEvents.WOOD_PLACE, SoffitLayer.WHITE_SOFFIT);
+    public static final DeferredItem<LayerItem> WOOD_SOFFIT = layer("wood_soffit", SoundEvents.WOOD_PLACE, SoffitLayer.WOOD_SOFFIT);
 
     // Interior finishes
     public static final DeferredItem<LayerItem> WHITE_PAINT = tub("white_paint", 32, SoundEvents.SLIME_BLOCK_PLACE, InteriorLayer.WHITE_PAINT, CeilingLayer.WHITE_PAINT);
@@ -102,7 +105,7 @@ public final class ModItems {
     public static final DeferredItem<LayerItem> WOOD_PANELING = layer("wood_paneling", SoundEvents.WOOD_PLACE, InteriorLayer.WOOD_PANELING);
     public static final DeferredItem<LayerItem> SUBWAY_TILE = layer("subway_tile", SoundEvents.STONE_PLACE, InteriorLayer.SUBWAY_TILE);
     public static final DeferredItem<LayerItem> POPCORN_TEXTURE = tub("popcorn_texture", 32, SoundEvents.MUD_PLACE, CeilingLayer.POPCORN);
-    public static final DeferredItem<LayerItem> BEADBOARD = layer("beadboard", SoundEvents.WOOD_PLACE, CeilingLayer.BEADBOARD);
+    public static final DeferredItem<LayerItem> BEADBOARD = layer("beadboard", SoundEvents.WOOD_PLACE, CeilingLayer.BEADBOARD, SoffitLayer.BEADBOARD);
 
     // Floors
     public static final DeferredItem<LayerItem> SUBFLOOR = layer("subfloor", SoundEvents.WOOD_PLACE, FloorLayer.SUBFLOOR);

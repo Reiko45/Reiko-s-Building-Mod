@@ -76,6 +76,10 @@ def wainscot():
     return [(*f, "front") for f in flat]
 
 
+def boards_across():
+    return [(0, y / 4, 16, (y + BOARD - 1) / 4, "tb", 0, "front") for y in range(0, 64, BOARD)]
+
+
 def upright(cells, front):
     return [(x / 4, 0, (x + w) / 4, 16, "lr", front, "front") for x, w in cells]
 
@@ -91,13 +95,32 @@ FINISHES = {
     "subway_tile": (.25, rows(SUBWAY)),
     "ceramic_tile": (.25, rows(TILE)),
     "marble_tile": (.25, rows(TILE)),
-    "shiplap": (.45, [(0, y / 4, 16, (y + BOARD - 1) / 4, "tb", 0, "front") for y in range(0, 64, BOARD)]),
+    "shiplap": (.45, boards_across()),
     "wood_paneling": (.45, upright([(x, BOARD - 1) for x in range(0, 64, BOARD)], 0)),
     "beadboard": (.35, upright([(x, 7) for x in range(0, 64, 8)], 0)),
     "wainscoting": (.95, wainscot()),
+    "white_soffit": (.3, boards_across()),
+    "wood_soffit": (.35, boards_across()),
 }
 # Finishes that butt against a painted board at outside corners instead of wrapping round.
 CORNER_BOARDS = {"white_siding", "gray_siding", "blue_siding", "cedar_shingle", "board_batten", "stucco"}
+# Finishes with hollows that run out at the top of a wall. A strip closes them there.
+OPEN_TOPPED = CORNER_BOARDS | {"stone_veneer"}
+
+
+def top_strip(name, base, corner):
+    """A trim board along the top of a wall, just proud of the finish. The game leaves it out below another wall."""
+    x0, x1 = 0, 16
+    if corner == "a":
+        x1 = 16 + .25
+    elif corner == "b":
+        x0 = base
+    texture = "trim" if name in CORNER_BOARDS else "front"
+    picture = lambda v0, v1, **extra: face(texture, 0, v0, 16, v1, cullface="north", **extra)
+    faces = {"north": picture(0, 1.25), "down": picture(1, 1.25), "up": {**picture(0, .25), "cullface": "up"}}
+    if corner == "a":
+        faces["east"] = face(texture, 0, 0, .25, 1.25, cullface="north")
+    return {"from": [x0, 14.75, -.25], "to": [x1, 16, base], "front": "north", "open_top": True, "faces": faces}
 
 
 def panel(name, corner=None):
@@ -123,6 +146,8 @@ def panel(name, corner=None):
         out.append({"from": [base, 0, base], "to": [2, 16, 2], "front": "north", "faces": {"north": face("front", 14, 0, 16 - base, 16, cullface="north")}})
     else:
         out.append(core(0, 16 - base if corner else 16, base, omit=("east",) if corner else ("south",)))
+    if name in OPEN_TOPPED:
+        out.append(top_strip(name, base, corner))
     return out
 
 
@@ -225,18 +250,10 @@ def roof(cover, shape):
         "_inner": ([("w", 0, 0, 8), ("w", 1, 0, 16), ("n", 1, 8, 16)], [("w", 0, 0, 16), ("n", 0, 0, 16), ("w", 1, 0, 8), ("n", 1, 8, 16)]),
     }[shape]
     out = []
-    solid = [((0, 0, 0), (16, 8, 16))] + {"": [((8, 8, 0), (16, 16, 16))], "_outer": [((8, 8, 8), (16, 16, 16))],
-                                          "_inner": [((8, 8, 0), (16, 16, 16)), ((0, 8, 8), (8, 16, 16))]}[shape]
-    for a, b in solid:
-        faces = {}
-        if a[1] == 0:
-            faces["down"] = {"texture": "#bottom", "rotation": 90, "cullface": "down"}
-        for side, flush in (("west", a[0] == 0), ("north", a[2] == 0), ("east", b[0] == 16), ("south", b[2] == 16)):
-            sloping = a[1] == 0 and (side == "west" or side == "north" and shape)
-            if flush and not sloping:
-                gable = side in ("west", "north") or side == "south" and not shape
-                faces[side] = {"texture": "#side" if gable else "#bottom", "cullface": side}
-        out.append({"from": list(a), "to": list(b), "faces": faces})
+    for a, b in solids(shape):
+        faces = {side: {"texture": "#side", "cullface": side} for side, back in flush_sides(a, b, shape) if not back}
+        if faces:
+            out.append({"from": list(a), "to": list(b), "faces": faces})
     for direction, level, u0, u1 in treads:
         out.append(slope(direction, level, "tread", u0, 0, u1, 8, 0, "f"))
     for direction, level, u0, u1 in risers:
@@ -245,6 +262,44 @@ def roof(cover, shape):
         for direction, level, u0, u1 in surfaces:
             out += covering(cover, direction, level, kind, u0, u1, r)
     return out
+
+
+def solids(shape):
+    """The stepped body of a roof block."""
+    return [((0, 0, 0), (16, 8, 16))] + {"": [((8, 8, 0), (16, 16, 16))], "_outer": [((8, 8, 8), (16, 16, 16))],
+                                         "_inner": [((8, 8, 0), (16, 16, 16)), ((0, 8, 8), (8, 16, 16))]}[shape]
+
+
+def flush_sides(a, b, shape):
+    """The upright sides of one solid that lie on the edge of the block, and whether each is at the back, under the roof."""
+    for side, flush in (("west", a[0] == 0), ("north", a[2] == 0), ("east", b[0] == 16), ("south", b[2] == 16)):
+        sloping = a[1] == 0 and (side == "west" or side == "north" and shape)
+        if flush and not sloping:
+            yield side, not (side in ("west", "north") or side == "south" and not shape)
+
+
+def underside():
+    """The bare bottom of a decked roof. This and the back are models of their own because a soffit takes their place."""
+    return [{"from": [0, 0, 0], "to": [16, 1, 16], "faces": {"down": {"texture": "#bottom", "rotation": 90, "cullface": "down"}}}]
+
+
+def soffit(name):
+    """The visible face of a soffit. A decked roof has sides of its own, so a soffit brings none."""
+    def on_the_rim(e, side):
+        return {"west": e["from"][0] <= 0, "east": e["to"][0] >= 16, "down": e["from"][1] <= 0, "up": e["to"][1] >= 16}.get(side, side == "south")
+    return facing_down([{**e, "faces": {s: f for s, f in e["faces"].items() if not on_the_rim(e, s)}} for e in panel(name)])
+
+
+def soffit_rim(name):
+    """The sides and top of a soffit, seen while the rafters above it are bare."""
+    base = FINISHES[name][0]
+    return facing_down(back() + [{"from": [0, 0, base], "to": [16, 16, 2], "faces": {
+        s: {"texture": "#rim", "cullface": s} for s in ("west", "east", "up", "down")}}])
+
+
+def roof_back(shape, **extra):
+    return [{"from": list(a), "to": list(b), "faces": faces} for a, b in solids(shape)
+            for faces in [{side: {"texture": "#back", "cullface": side, **extra} for side, back in flush_sides(a, b, shape) if back}] if faces]
 
 
 def covering(cover, direction, level, kind, u0, u1, r):

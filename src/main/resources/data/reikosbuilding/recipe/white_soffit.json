@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "LLL",
+    "LDL"
+  ],
+  "key": {
+    "L": {
+      "item": "reikosbuilding:lumber"
+    },
+    "D": {
+      "tag": "c:dyes/white"
+    }
+  },
+  "result": {
+    "id": "reikosbuilding:white_soffit",
+    "count": 8
+  }
+}

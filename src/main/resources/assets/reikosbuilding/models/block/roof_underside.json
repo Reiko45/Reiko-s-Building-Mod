@@ -1,0 +1,28 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "bottom": "reikosbuilding:block/roof_underside",
+    "particle": "reikosbuilding:block/roof_underside"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        1,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#bottom",
+          "rotation": 90,
+          "cullface": "down"
+        }
+      }
+    }
+  ]
+}

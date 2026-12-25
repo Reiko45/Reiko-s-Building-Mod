@@ -24,6 +24,12 @@ public interface Assembly {
     @Nullable
     EnumProperty<?> surfaceAt(BlockState state, Direction face, Vec3 local);
 
+    /** The covering a new layer would go on when that side is clicked. */
+    @Nullable
+    default EnumProperty<?> surfaceFor(BuildLayer layer, BlockState state, Direction face, Vec3 local) {
+        return surfaceAt(state, face, local);
+    }
+
     default boolean hasCavity(BlockState state) {
         return state.hasProperty(INSULATION);
     }

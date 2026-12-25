@@ -6,8 +6,14 @@ import com.google.gson.JsonObject;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexFormatElement;
+import com.reiko.building.block.FloorFrameBlock;
+import com.reiko.building.block.WallFrameBlock;
 import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
@@ -23,17 +29,21 @@ import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelState;
 import net.minecraft.client.resources.model.MultiPartBakedModel;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.ChunkRenderTypeSet;
 import net.neoforged.neoforge.client.RenderTypeGroup;
 import net.neoforged.neoforge.client.model.BakedModelWrapper;
 import net.neoforged.neoforge.client.model.IModelBuilder;
 import net.neoforged.neoforge.client.model.data.ModelData;
+import net.neoforged.neoforge.client.model.data.ModelProperty;
 import net.neoforged.neoforge.client.model.geometry.IGeometryBakingContext;
 import net.neoforged.neoforge.client.model.geometry.IGeometryLoader;
 import net.neoforged.neoforge.client.model.geometry.IUnbakedGeometry;
@@ -46,6 +56,9 @@ import org.apache.commons.lang3.tuple.Pair;
  * block beside it, which for a wall is the inside of the next wall, where it is dark. Elements here name the side
  * their finish faces ("front"). Edges that hide together with that side are drawn in a layer of their own without
  * smooth lighting, because only then does the game light them from the open side of the wall.
+ *
+ * Elements marked "open_top" close the hollows behind laps and battens at the top of a wall, or where a roof meets it.
+ * They are left out where the finish goes on above.
  */
 public class ReliefModel implements IUnbakedGeometry<ReliefModel> {
     /** Vanilla draws grass blocks in this layer, so it is rarely an extra one. No other model of this mod uses it. */
@@ -53,7 +66,11 @@ public class ReliefModel implements IUnbakedGeometry<ReliefModel> {
     private static final int VERTEX_SIZE = DefaultVertexFormat.BLOCK.getVertexSize() / Integer.BYTES;
     private static final int COLOR = DefaultVertexFormat.BLOCK.getOffset(VertexFormatElement.COLOR) / Integer.BYTES;
 
-    private record Part(BlockElement element, @Nullable Direction front) {
+    private static final ModelProperty<Set<Direction>> OPEN_TOP = new ModelProperty<>();
+
+    private static final Set<Direction> ALL_SIDES = EnumSet.allOf(Direction.class);
+
+    private record Part(BlockElement element, @Nullable Direction front, boolean onlyOpenTop) {
         boolean isEdge(Direction side, BlockElementFace face) {
             return front != null && side.getAxis() != front.getAxis() && face.cullForDirection() == front;
         }
@@ -68,12 +85,28 @@ public class ReliefModel implements IUnbakedGeometry<ReliefModel> {
     @Override
     public BakedModel bake(IGeometryBakingContext context, ModelBaker baker, Function<Material, TextureAtlasSprite> sprites,
                            ModelState state, ItemOverrides overrides) {
+        Map<Direction, BakedModel[]> openTop = new EnumMap<>(Direction.class);
+        for (Part part : parts) {
+            if (part.onlyOpenTop) {
+                openTop.computeIfAbsent(state.getRotation().rotateTransform(part.front),
+                        side -> bake(context, sprites, state, overrides, other -> other.onlyOpenTop && other.front == part.front));
+            }
+        }
+        return new Baked(bake(context, sprites, state, overrides, part -> !part.onlyOpenTop), openTop);
+    }
+
+    /** The faces and the edges of some of the parts. */
+    private BakedModel[] bake(IGeometryBakingContext context, Function<Material, TextureAtlasSprite> sprites, ModelState state,
+                              ItemOverrides overrides, Predicate<Part> chosen) {
         TextureAtlasSprite particle = sprites.apply(context.getMaterial("particle"));
         IModelBuilder<?> faces = IModelBuilder.of(context.useAmbientOcclusion(), context.useBlockLight(), context.isGui3d(),
                 context.getTransforms(), overrides, particle, RenderTypeGroup.EMPTY);
         IModelBuilder<?> edges = IModelBuilder.of(false, context.useBlockLight(), context.isGui3d(),
                 context.getTransforms(), overrides, particle, RenderTypeGroup.EMPTY);
         for (Part part : parts) {
+            if (!chosen.test(part)) {
+                continue;
+            }
             part.element.faces.forEach((side, face) -> {
                 BakedQuad quad = BlockModel.bakeFace(part.element, face, sprites.apply(context.getMaterial(face.texture())), side, state);
                 boolean edge = part.isEdge(side, face);
@@ -88,7 +121,7 @@ public class ReliefModel implements IUnbakedGeometry<ReliefModel> {
                 }
             });
         }
-        return new Baked(faces.build(), edges.build());
+        return new BakedModel[] {faces.build(), edges.build()};
     }
 
     private static BakedQuad litFrom(BakedQuad edge, Direction front) {
@@ -104,13 +137,15 @@ public class ReliefModel implements IUnbakedGeometry<ReliefModel> {
         return new BakedQuad(vertices, edge.getTintIndex(), front, edge.getSprite(), edge.isShade(), false);
     }
 
-    /** The faces of a finish, and its edges in their own layer. */
+    /** The faces of a finish, and its edges in their own layer. What shows on an open top is kept by the side it faces. */
     private static final class Baked extends BakedModelWrapper<BakedModel> {
         private final BakedModel edges;
+        private final Map<Direction, BakedModel[]> openTop;
 
-        private Baked(BakedModel faces, BakedModel edges) {
-            super(faces);
-            this.edges = edges;
+        private Baked(BakedModel[] always, Map<Direction, BakedModel[]> openTop) {
+            super(always[0]);
+            this.edges = always[1];
+            this.openTop = openTop;
         }
 
         @Override
@@ -120,11 +155,27 @@ public class ReliefModel implements IUnbakedGeometry<ReliefModel> {
 
         @Override
         public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource random, ModelData data, @Nullable RenderType layer) {
-            if (layer == EDGE_LAYER) {
-                return edges.getQuads(state, side, random, data, null);
+            List<List<BakedQuad>> shown = new ArrayList<>(4);
+            boolean showFaces = layer != EDGE_LAYER;
+            boolean showEdges = layer == EDGE_LAYER || layer == null;
+            if (showFaces) {
+                shown.add(originalModel.getQuads(state, side, random, data, null));
             }
-            List<BakedQuad> faces = originalModel.getQuads(state, side, random, data, null);
-            return layer == null ? ConcatenatedListView.of(faces, edges.getQuads(state, side, random, data, null)) : faces;
+            if (showEdges) {
+                shown.add(edges.getQuads(state, side, random, data, null));
+            }
+            Set<Direction> open = openTop.isEmpty() ? null : data.get(OPEN_TOP);
+            if (open != null) {
+                openTop.forEach((front, models) -> {
+                    if (showFaces && open.contains(front)) {
+                        shown.add(models[0].getQuads(state, side, random, data, null));
+                    }
+                    if (showEdges && open.contains(front)) {
+                        shown.add(models[1].getQuads(state, side, random, data, null));
+                    }
+                });
+            }
+            return shown.size() == 1 ? shown.getFirst() : ConcatenatedListView.of(shown);
         }
 
         @Override
@@ -149,7 +200,7 @@ public class ReliefModel implements IUnbakedGeometry<ReliefModel> {
         }
     }
 
-    /** A multipart asks only its first part about smooth lighting, so it has to be told about the edges. */
+    /** A multipart asks only its first part about smooth lighting, so it has to be told about the edges. It also looks above walls. */
     static final class MultiPart extends MultiPartBakedModel {
         MultiPart(List<Pair<Predicate<BlockState>, BakedModel>> selectors) {
             super(selectors);
@@ -158,6 +209,35 @@ public class ReliefModel implements IUnbakedGeometry<ReliefModel> {
         @Override
         public TriState useAmbientOcclusion(BlockState state, ModelData data, RenderType layer) {
             return smoothLighting(super.useAmbientOcclusion(state, data, layer), layer);
+        }
+
+        @Override
+        public ModelData getModelData(BlockAndTintGetter level, BlockPos pos, BlockState state, ModelData data) {
+            ModelData own = super.getModelData(level, pos, state, data);
+            if (!(state.getBlock() instanceof WallFrameBlock)) {
+                return own;
+            }
+            Set<Direction> open = openTops(level, pos, state);
+            return open.isEmpty() ? own : own.derive().with(OPEN_TOP, open).build();
+        }
+
+        /**
+         * The sides of a wall whose finish ends at its top. Joists over a wall cover its top but leave the hollows in
+         * front of it open, and so does an eave in front of the wall above.
+         */
+        private static Set<Direction> openTops(BlockAndTintGetter level, BlockPos pos, BlockState state) {
+            BlockPos above = pos.above();
+            BlockState next = level.getBlockState(above);
+            if (next.getBlock() instanceof FloorFrameBlock || Block.shouldRenderFace(state, level, pos, Direction.UP, above)) {
+                return ALL_SIDES;
+            }
+            Set<Direction> open = EnumSet.noneOf(Direction.class);
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                if (!Block.shouldRenderFace(next, level, above, side, above.relative(side))) {
+                    open.add(side);
+                }
+            }
+            return open;
         }
     }
 
@@ -171,7 +251,8 @@ public class ReliefModel implements IUnbakedGeometry<ReliefModel> {
             List<Part> parts = new ArrayList<>();
             for (JsonElement element : GsonHelper.getAsJsonArray(json, "elements")) {
                 String front = GsonHelper.getAsString(element.getAsJsonObject(), "front", null);
-                parts.add(new Part(context.deserialize(element, BlockElement.class), front == null ? null : Direction.byName(front)));
+                boolean openTop = GsonHelper.getAsBoolean(element.getAsJsonObject(), "open_top", false);
+                parts.add(new Part(context.deserialize(element, BlockElement.class), front == null ? null : Direction.byName(front), openTop));
             }
             return new ReliefModel(parts);
         }

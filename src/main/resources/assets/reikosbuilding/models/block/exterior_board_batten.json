@@ -142,6 +142,52 @@
           "cullface": "down"
         }
       }
+    },
+    {
+      "from": [
+        0,
+        14.75,
+        -0.25
+      ],
+      "to": [
+        16,
+        16,
+        0.9
+      ],
+      "front": "north",
+      "open_top": true,
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            1.25
+          ],
+          "texture": "#trim",
+          "cullface": "north"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            1.0,
+            16.0,
+            1.25
+          ],
+          "texture": "#trim",
+          "cullface": "north"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            0.25
+          ],
+          "texture": "#trim",
+          "cullface": "up"
+        }
+      }
     }
   ]
 }

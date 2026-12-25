@@ -64,10 +64,11 @@ public class LayerItem extends Item {
         }
         Player player = context.getPlayer();
         Vec3 local = context.getClickLocation().subtract(Vec3.atLowerCornerOf(pos));
-        EnumProperty<?> clicked = assembly.surfaceAt(state, context.getClickedFace(), local);
 
         for (BuildLayer layer : layers) {
-            EnumProperty<?> property = layer instanceof Insulation && assembly.hasCavity(state) ? Assembly.INSULATION : clicked;
+            EnumProperty<?> property = layer instanceof Insulation && assembly.hasCavity(state)
+                    ? Assembly.INSULATION
+                    : assembly.surfaceFor(layer, state, context.getClickedFace(), local);
             if (property == null || !property.getValueClass().isInstance(layer)) {
                 continue;
             }

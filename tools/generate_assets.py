@@ -26,6 +26,7 @@ EXTERIOR = ["sheathing", "wrapped", "white_siding", "gray_siding", "blue_siding"
 FLOOR = ["subfloor", "oak_hardwood", "walnut_hardwood", "gray_carpet", "beige_carpet", "ceramic_tile", "marble_tile"]
 CEILING = ["drywall", "taped", "white_paint", "popcorn", "beadboard"]
 ROOF = ["decking", "underlayment", "charcoal_shingle", "brown_shingle", "standing_seam", "clay_tile", "slate", "cedar_shake"]
+SOFFIT = ["white_soffit", "wood_soffit", "beadboard"]
 INSULATION = ["fiberglass", "mineral_wool", "spray_foam"]
 
 
@@ -169,7 +170,7 @@ def make_icons(t):
     save("item/damp_proofing", tub_icon((38, 38, 42), (92, 96, 102)))
     for item, tex in {"osb_sheathing": "sheathing", "drywall_sheet": "drywall"}.items():
         save("item/" + item, sheet_icon(t[tex], (190, 160, 116)))
-    for n in EXTERIOR[2:-1] + ROOF[2:] + ["shiplap", "wainscoting", "wood_paneling", "subway_tile", "beadboard"] + FLOOR:
+    for n in EXTERIOR[2:-1] + ROOF[2:] + ["shiplap", "wainscoting", "wood_paneling", "subway_tile", *SOFFIT] + FLOOR:
         if "carpet" not in n:
             save("item/" + n, sheet_icon(t[n], tuple(t[n][..., :3].reshape(-1, 3).mean(0))))
     save("item/house_wrap", roll_icon((232, 236, 240), mark=(96, 132, 178)))
@@ -316,7 +317,7 @@ def wall_models():
         model(f"insulation_{n}_puffs", {"batt": n}, puffs(2.7, 13.3), **RELIEF)
         model(f"insulation_{n}_corner", {"batt": n}, [box((0, 2, 3), (13, 14, 13), "batt", omit=("up", "down")),
                                                      box((3, 2, 13), (13, 14, 16), "batt", omit=("up", "down", "north"))])
-        model(f"insulation_{n}_floor", {"batt": n}, [box((0, 3, 0), (16, 13, 16), "batt")])
+        model(f"insulation_{n}_floor", {"batt": n}, [box((0, 3, .05), (16, 13, 15.95), "batt")])
         for side, turn in (("up", relief.facing_up), ("down", relief.facing_down)):
             model(f"insulation_{n}_puffs_{side}", {"batt": n}, turn(puffs(0, 16)), **RELIEF)
     for kind, names, core, back in [("interior", INTERIOR, "drywall", "drywall_back"), ("exterior", EXTERIOR, "sheathing", "sheathing")]:
@@ -403,7 +404,9 @@ def make_floor():
 
 
 def make_roof():
-    variants = {}
+    parts = []
+    quarters = {"east": 0, "south": 90, "west": 180, "north": 270}
+    halves = {"bottom": {}, "top": {"x": 180}}
     for cover in ["rafters", *ROOF]:
         for shape in ("", "_inner", "_outer"):
             if cover == "rafters":
@@ -411,9 +414,9 @@ def make_roof():
             else:
                 surface = "sheathing" if cover == "decking" else cover
                 side = "sheathing" if cover == "decking" else cover if cover == "underlayment" else "vinyl"
-                finish(f"roof_{cover}{shape}", surface, {"top": surface, "side": side, "bottom": "roof_underside"}, relief.roof(cover, shape))
-        for facing, r in {"east": 0, "south": 90, "west": 180, "north": 270}.items():
-            for half in ("bottom", "top"):
+                finish(f"roof_{cover}{shape}", surface, {"top": surface, "side": side}, relief.roof(cover, shape))
+        for facing, r in quarters.items():
+            for half, flip in halves.items():
                 for shape in ("straight", "inner_left", "inner_right", "outer_left", "outer_right"):
                     y = r
                     if half == "bottom" and shape.endswith("left"):
@@ -421,9 +424,29 @@ def make_roof():
                     if half == "top" and shape.endswith("right"):
                         y += 90
                     kind = "" if shape == "straight" else "_" + shape.split("_")[0]
-                    apply = pick(f"roof_{cover}{kind}", cover, y, **({"x": 180} if half == "top" else {}))
-                    variants[f"cover={cover},facing={facing},half={half},shape={shape}"] = apply
-    blockstate("roof_rafters", {"variants": variants})
+                    where = {"facing": facing, "half": half, "shape": shape}
+                    parts.append({"when": {**where, "cover": cover}, "apply": pick(f"roof_{cover}{kind}", cover, y, **flip)})
+                    if cover == "rafters":
+                        parts += [{"when": {**where, "cover": "!rafters", "soffit": n}, "apply": use(f"roof_back_{n}{kind}", y, **flip)} for n in ("none", *SOFFIT)]
+    for shape in ("", "_inner", "_outer"):
+        model(f"roof_back_none{shape}", {"back": "roof_underside"}, relief.roof_back(shape))
+        for n in SOFFIT:
+            # Turned so that the boards carry on upward from the underside.
+            model(f"roof_back_{n}{shape}", {"back": n}, relief.roof_back(shape, **({} if n == "beadboard" else {"rotation": 90})))
+    model("roof_underside", {"bottom": "roof_underside"}, relief.underside())
+    for n in SOFFIT:
+        model(f"soffit_{n}", {"front": n}, relief.soffit(n), **RELIEF)
+        model(f"soffit_{n}_rim", {"rim": "wood_soffit" if n == "wood_soffit" else "vinyl", "back": "sheathing"}, relief.soffit_rim(n))
+    for facing, r in quarters.items():
+        for half, flip in halves.items():
+            where = {"facing": facing, "half": half}
+            parts.append({"when": {**where, "soffit": "none", "cover": "!rafters"}, "apply": use("roof_underside", r, **flip)})
+            # Panels run from the wall out to the eave. Beadboard is drawn the other way round.
+            for n in SOFFIT:
+                turn = r + (90 if n == "beadboard" else 0)
+                parts += [{"when": {**where, "soffit": n}, "apply": use(f"soffit_{n}", turn, **flip)},
+                          {"when": {**where, "soffit": n, "cover": "rafters"}, "apply": use(f"soffit_{n}_rim", turn, **flip)}]
+    blockstate("roof_rafters", {"multipart": parts})
     item_model("roof_rafters", tex("roof_rafters"))
 
 
@@ -463,17 +486,21 @@ def make_beams():
         item_model(n, tex(n))
 
 
+# Casing over an opening starts a hair below the block above, or it would flicker against a roof or ceiling there.
+HEAD = 15.9
+
+
 def window_models():
     # A thin jamb runs the full wall depth so the studs and insulation beside the opening stay hidden. Casing
     # laps over the wall around it, on both faces.
     casing = lambda a, b, thick=.9: [box((a[0], a[1], z), (b[0], b[1], z + thick), "vinyl") for z in (-thick, 16)]
     sill = lambda x0, x1: [box((x0, -.6, -1.9), (x1, .6, 0), "vinyl"), box((x0, -.6, 16), (x1, .6, 17.9), "vinyl")]
     sides = {
-        "up": [box((0, 14, 5), (16, 16, 11), "vinyl"), box((0, 13, 6.6), (16, 14, 9.4), "vinyl"), box((0, 15, 0), (16, 16, 16), "vinyl"), *casing((0, 16), (16, 18.5))],
+        "up": [box((0, 14, 5), (16, 16, 11), "vinyl"), box((0, 13, 6.6), (16, 14, 9.4), "vinyl"), box((0, 15, 0), (16, 16, 16), "vinyl"), *casing((0, HEAD), (16, 18.5))],
         "down": [box((0, 0, 5), (16, 2, 11), "vinyl"), box((0, 2, 6.6), (16, 3, 9.4), "vinyl"), box((0, 0, 0), (16, 1, 16), "vinyl"), *casing((0, -2.6), (16, -.6)), *sill(0, 16)],
-        "left": [box((0, 0, 5), (2, 16, 11), "vinyl"), box((2, 0, 6.6), (3, 16, 9.4), "vinyl"), box((0, 0, 0), (1, 16, 16), "vinyl"), *casing((-2.5, .6), (0, 16))],
-        "right": [box((14, 0, 5), (16, 16, 11), "vinyl"), box((13, 0, 6.6), (14, 16, 9.4), "vinyl"), box((15, 0, 0), (16, 16, 16), "vinyl"), *casing((16, .6), (18.5, 16))]}
-    corners = {("left", "up"): casing((-2.5, 16), (0, 18.5)), ("right", "up"): casing((16, 16), (18.5, 18.5)),
+        "left": [box((0, 0, 5), (2, 16, 11), "vinyl"), box((2, 0, 6.6), (3, 16, 9.4), "vinyl"), box((0, 0, 0), (1, 16, 16), "vinyl"), *casing((-2.5, 0), (0, 16))],
+        "right": [box((14, 0, 5), (16, 16, 11), "vinyl"), box((13, 0, 6.6), (14, 16, 9.4), "vinyl"), box((15, 0, 0), (16, 16, 16), "vinyl"), *casing((16, 0), (18.5, 16))]}
+    corners = {("left", "up"): casing((-2.5, HEAD), (0, 18.5)), ("right", "up"): casing((16, HEAD), (18.5, 18.5)),
                ("left", "down"): casing((-2.5, -2.6), (0, -.6)) + sill(-3, 0), ("right", "down"): casing((16, -2.6), (18.5, -.6)) + sill(16, 19)}
     pane = box((0, 0, 7.8), (16, 16, 8.2), "glass", omit=("west", "east", "up", "down"))
     grille = [box((7.6, 0, 7.4), (8.4, 16, 8.6), "vinyl", omit=("up", "down")), box((0, 7.6, 7.4), (16, 8.4, 8.6), "vinyl", omit=("west", "east"))]
@@ -537,7 +564,7 @@ def door_models():
         reach = 16 if half == "lower" else 18.5
         model(f"door_jamb_{half}_left", {"trim": "vinyl"}, [box((a, 0, 0), (b, top, 1), "trim", omit=("up", "down")), *casing(0, -2.5, reach, 0)], **lay)
         model(f"door_jamb_{half}_right", {"trim": "vinyl"}, [box((a, 0, 15), (b, top, 16), "trim", omit=("up", "down")), *casing(0, 16, reach, 18.5)], **lay)
-    model("door_jamb_head", {"trim": "vinyl"}, [box((a, 15, 0), (b, 16, 16), "trim"), *casing(16, 0, 18.5, 16)], **lay)
+    model("door_jamb_head", {"trim": "vinyl"}, [box((a, 15, 0), (b, 16, 16), "trim"), *casing(HEAD, 0, 18.5, 16)], **lay)
     for door in ("interior_door", "entry_door"):
         parts = []
         for half, picture in (("lower", "_bottom"), ("upper", "_top")):
@@ -601,7 +628,8 @@ ITEMS = {
     "subfloor": "Plywood Subfloor", "white_siding": "White Lap Siding", "gray_siding": "Gray Lap Siding", "blue_siding": "Blue Lap Siding",
     "cedar_shingle": "Cedar Shingle Siding", "board_batten": "Board and Batten Siding", "red_brick": "Brick Veneer", "stone_veneer": "Stone Veneer",
     "charcoal_shingle": "Charcoal Asphalt Shingles", "brown_shingle": "Brown Asphalt Shingles", "standing_seam": "Standing Seam Metal Roofing",
-    "clay_tile": "Clay Roof Tiles", "slate": "Slate Roof Tiles", "cedar_shake": "Cedar Shakes"}
+    "clay_tile": "Clay Roof Tiles", "slate": "Slate Roof Tiles", "cedar_shake": "Cedar Shakes",
+    "white_soffit": "White Vented Soffit", "wood_soffit": "Wood Soffit"}
 
 
 def title(n):
@@ -617,8 +645,8 @@ def make_lang():
     lang.update({f"block.{MOD}.{k}": v for k, v in BLOCKS.items()})
     lang.update({f"item.{MOD}.{k}": v for k, v in ITEMS.items()})
     layer = lambda s, k, v: lang.__setitem__(f"layer.{MOD}.{s}.{k}", v)
-    for s, names in [("interior", INTERIOR), ("exterior", EXTERIOR), ("floor", FLOOR), ("ceiling", CEILING), ("roof", ROOF), ("insulation", INSULATION)]:
-        layer(s, "none", "open studs" if s in ("interior", "exterior") else "no insulation" if s == "insulation" else "open joists")
+    for s, names in [("interior", INTERIOR), ("exterior", EXTERIOR), ("floor", FLOOR), ("ceiling", CEILING), ("roof", ROOF), ("soffit", SOFFIT), ("insulation", INSULATION)]:
+        layer(s, "none", "open studs" if s in ("interior", "exterior") else "no insulation" if s == "insulation" else "no soffit" if s == "soffit" else "open joists")
         for n in names:
             layer(s, n, ITEMS.get(n, title(n)).lower().replace("osb", "OSB"))
         if "taped" in names:
@@ -634,7 +662,7 @@ def make_lang():
                  "already_covered": "Already finished with %s. Use a pry bar to change it", "needs_first": "Needs %s first", "r_value": "R-%s"}.items():
         lang[f"message.{MOD}.{k}"] = v
     for k, v in {"insulation": "Fits between studs or joists while one side is open", "interior": "Interior wall, over %s", "exterior": "Exterior wall, over %s",
-                 "floor": "Floor, over %s", "ceiling": "Ceiling, over %s", "roof": "Roof, over %s", "r_value": "R-%s"}.items():
+                 "floor": "Floor, over %s", "ceiling": "Ceiling, over %s", "roof": "Roof, over %s", "soffit": "Underside of a roof", "r_value": "R-%s"}.items():
         lang[f"tooltip.{MOD}.{k}"] = v
     dump(ASSETS / "lang/en_us.json", lang)
 
@@ -711,6 +739,8 @@ def make_recipes():
     shaped("standing_seam", 8, ["III"], I=iron)
     shaped("clay_tile", 8, ["B B", " B ", "B B"], B=m + "brick")
     shaped("slate", 8, ["DD", "DD"], D=m + "deepslate_tiles")
+    shaped("white_soffit", 8, ["LLL", "LDL"], L="lumber", D="#c:dyes/white")
+    shaped("wood_soffit", 8, ["LLL", "LDL"], L="lumber", D="#c:dyes/brown")
     shaped("cedar_shake", 8, ["L ", "LL", " L"], L="lumber")
     for wood, dye in {"oak": m + "oak_planks", "walnut": m + "dark_oak_planks"}.items():
         shaped(wood + "_hardwood", 8, ["PPP", " H "], P=dye, H=m + "honeycomb")

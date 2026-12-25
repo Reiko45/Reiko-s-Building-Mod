@@ -450,6 +450,14 @@ def make(paints):
     t["rebar"][2::4] *= .7
 
     # Openings
+    # Soffit: every other panel has rows of slots that let the attic breathe.
+    t["white_soffit"] = boards("soffit", (226, 227, 226), (242, 243, 242), BOARD, groove=.5, vary=.008, contrast=.2, knots=0, bevel=.07)
+    for y in range(BOARD, N, 2 * BOARD):
+        for row in (3, 6, 9, 12):
+            for x in range(1, N, 6):
+                t["white_soffit"][y + row, x:x + 4] = (92, 94, 98)
+                t["white_soffit"][y + row + 1, x:x + 4] = (250, 250, 249)
+    t["wood_soffit"] = boards("wood soffit", (150, 98, 54), (204, 150, 94), BOARD, groove=.42, vary=.07, contrast=1.1, bevel=.18)
     t["vinyl"] = tint((242, 243, 243), 1 + .006 * field(rng("vn"), .6, 8))
     t["brass"] = ramp(.55 + .1 * field(rng("brass"), 2), (150, 118, 58), (206, 172, 98), (240, 214, 150))
     glass = np.zeros((N, N, 4))

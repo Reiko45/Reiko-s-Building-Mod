@@ -13,6 +13,7 @@ NeoForge mod for Minecraft 1.21.1. Houses go up in the order real ones do, and e
 | Interior | Drywall, then joint compound, then paint, wallpaper, tile or wood. |
 | Floors and ceilings | On joists: subfloor then flooring on top, drywall then a ceiling finish underneath. |
 | Roof | On rafters: OSB, then underlayment, then shingles, metal, tile, slate or shakes. |
+| Soffit | On the underside of rafters, for the eaves and under the gable ends: White Vented Soffit, Wood Soffit or Beadboard. |
 
 ## Tools
 

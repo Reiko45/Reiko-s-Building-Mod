@@ -55,6 +55,8 @@
   "item.reikosbuilding.clay_tile": "Clay Roof Tiles",
   "item.reikosbuilding.slate": "Slate Roof Tiles",
   "item.reikosbuilding.cedar_shake": "Cedar Shakes",
+  "item.reikosbuilding.white_soffit": "White Vented Soffit",
+  "item.reikosbuilding.wood_soffit": "Wood Soffit",
   "item.reikosbuilding.white_paint": "White Paint",
   "item.reikosbuilding.cream_paint": "Cream Paint",
   "item.reikosbuilding.gray_paint": "Gray Paint",
@@ -125,6 +127,10 @@
   "layer.reikosbuilding.roof.clay_tile": "clay roof tiles",
   "layer.reikosbuilding.roof.slate": "slate roof tiles",
   "layer.reikosbuilding.roof.cedar_shake": "cedar shakes",
+  "layer.reikosbuilding.soffit.none": "no soffit",
+  "layer.reikosbuilding.soffit.white_soffit": "white vented soffit",
+  "layer.reikosbuilding.soffit.wood_soffit": "wood soffit",
+  "layer.reikosbuilding.soffit.beadboard": "beadboard",
   "layer.reikosbuilding.insulation.none": "no insulation",
   "layer.reikosbuilding.insulation.fiberglass": "fiberglass",
   "layer.reikosbuilding.insulation.mineral_wool": "mineral wool",
@@ -141,5 +147,6 @@
   "tooltip.reikosbuilding.floor": "Floor, over %s",
   "tooltip.reikosbuilding.ceiling": "Ceiling, over %s",
   "tooltip.reikosbuilding.roof": "Roof, over %s",
+  "tooltip.reikosbuilding.soffit": "Underside of a roof",
   "tooltip.reikosbuilding.r_value": "R-%s"
 }

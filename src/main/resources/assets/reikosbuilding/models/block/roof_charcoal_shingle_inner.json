@@ -3,37 +3,9 @@
   "textures": {
     "top": "reikosbuilding:block/charcoal_shingle",
     "side": "reikosbuilding:block/vinyl",
-    "bottom": "reikosbuilding:block/roof_underside",
     "particle": "reikosbuilding:block/charcoal_shingle"
   },
   "elements": [
-    {
-      "from": [
-        0,
-        0,
-        0
-      ],
-      "to": [
-        16,
-        8,
-        16
-      ],
-      "faces": {
-        "down": {
-          "texture": "#bottom",
-          "rotation": 90,
-          "cullface": "down"
-        },
-        "east": {
-          "texture": "#bottom",
-          "cullface": "east"
-        },
-        "south": {
-          "texture": "#bottom",
-          "cullface": "south"
-        }
-      }
-    },
     {
       "from": [
         8,
@@ -49,14 +21,6 @@
         "north": {
           "texture": "#side",
           "cullface": "north"
-        },
-        "east": {
-          "texture": "#bottom",
-          "cullface": "east"
-        },
-        "south": {
-          "texture": "#bottom",
-          "cullface": "south"
         }
       }
     },
@@ -75,10 +39,6 @@
         "west": {
           "texture": "#side",
           "cullface": "west"
-        },
-        "south": {
-          "texture": "#bottom",
-          "cullface": "south"
         }
       }
     },

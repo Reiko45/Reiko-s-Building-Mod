@@ -3,7 +3,6 @@
   "textures": {
     "top": "reikosbuilding:block/slate",
     "side": "reikosbuilding:block/vinyl",
-    "bottom": "reikosbuilding:block/roof_underside",
     "particle": "reikosbuilding:block/slate"
   },
   "elements": [
@@ -19,18 +18,9 @@
         16
       ],
       "faces": {
-        "down": {
-          "texture": "#bottom",
-          "rotation": 90,
-          "cullface": "down"
-        },
         "north": {
           "texture": "#side",
           "cullface": "north"
-        },
-        "east": {
-          "texture": "#bottom",
-          "cullface": "east"
         },
         "south": {
           "texture": "#side",
@@ -53,10 +43,6 @@
         "north": {
           "texture": "#side",
           "cullface": "north"
-        },
-        "east": {
-          "texture": "#bottom",
-          "cullface": "east"
         },
         "south": {
           "texture": "#side",

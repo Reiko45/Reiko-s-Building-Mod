@@ -1,6 +1,7 @@
 package com.reiko.building.registry;
 
 import com.reiko.building.BuildingMod;
+import com.reiko.building.block.CasedDoorBlock;
 import com.reiko.building.block.ConcreteFormBlock;
 import com.reiko.building.block.FloorFrameBlock;
 import com.reiko.building.block.FoundationBlock;
@@ -10,7 +11,6 @@ import com.reiko.building.block.WallFrameBlock;
 import com.reiko.building.block.WallFrameBlock.Kind;
 import com.reiko.building.block.WindowBlock;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
@@ -49,10 +49,10 @@ public final class ModBlocks {
     // Openings and trim
     public static final DeferredBlock<WindowBlock> VINYL_WINDOW = BLOCKS.registerBlock("vinyl_window", WindowBlock::new,
             Properties.of().mapColor(MapColor.NONE).strength(0.6F).sound(SoundType.GLASS).noOcclusion());
-    public static final DeferredBlock<DoorBlock> INTERIOR_DOOR = BLOCKS.registerBlock("interior_door",
-            properties -> new DoorBlock(BlockSetType.OAK, properties), wood().noOcclusion());
-    public static final DeferredBlock<DoorBlock> ENTRY_DOOR = BLOCKS.registerBlock("entry_door",
-            properties -> new DoorBlock(BlockSetType.OAK, properties), wood().noOcclusion());
+    public static final DeferredBlock<CasedDoorBlock> INTERIOR_DOOR = BLOCKS.registerBlock("interior_door",
+            properties -> new CasedDoorBlock(BlockSetType.OAK, properties), wood().noOcclusion());
+    public static final DeferredBlock<CasedDoorBlock> ENTRY_DOOR = BLOCKS.registerBlock("entry_door",
+            properties -> new CasedDoorBlock(BlockSetType.OAK, properties), wood().noOcclusion());
     public static final DeferredBlock<TrimBlock> BASEBOARD = trim("baseboard", 0, 4);
     public static final DeferredBlock<TrimBlock> CHAIR_RAIL = trim("chair_rail", 8, 10);
     public static final DeferredBlock<TrimBlock> CROWN_MOLDING = trim("crown_molding", 13, 16);

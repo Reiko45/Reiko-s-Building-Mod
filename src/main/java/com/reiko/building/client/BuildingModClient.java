@@ -1,0 +1,34 @@
+package com.reiko.building.client;
+
+import com.reiko.building.BuildingMod;
+import java.util.HashMap;
+import java.util.Map;
+import net.minecraft.client.resources.model.MultiPartBakedModel;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.client.event.ModelEvent;
+
+@Mod(value = BuildingMod.MODID, dist = Dist.CLIENT)
+public class BuildingModClient {
+    public BuildingModClient(IEventBus modBus) {
+        modBus.addListener(BuildingModClient::sharePartLists);
+    }
+
+    /**
+     * The game gives every block state its own copy of the block's part list. With thousands of wall states that
+     * comes to hundreds of megabytes, so all states of a block are pointed at one list instead. The models
+     * themselves stay separate, because each one caches the parts it shows and is read from several threads.
+     */
+    private static void sharePartLists(ModelEvent.ModifyBakingResult event) {
+        Map<ResourceLocation, MultiPartBakedModel> first = new HashMap<>();
+        event.getModels().replaceAll((location, model) -> {
+            if (!location.id().getNamespace().equals(BuildingMod.MODID) || !(model instanceof MultiPartBakedModel multipart)) {
+                return model;
+            }
+            MultiPartBakedModel source = first.putIfAbsent(location.id(), multipart);
+            return source == null ? multipart : new MultiPartBakedModel(source.selectors);
+        });
+    }
+}

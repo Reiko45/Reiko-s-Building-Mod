@@ -1,124 +1,735 @@
 {
-  "variants": {
-    "facing=east,half=lower,hinge=left,open=false": {
-      "model": "reikosbuilding:block/interior_door_bottom_left"
+  "multipart": [
+    {
+      "when": {
+        "facing": "east",
+        "half": "upper"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/door_jamb_head"
+      }
     },
-    "facing=south,half=lower,hinge=left,open=false": {
-      "model": "reikosbuilding:block/interior_door_bottom_left",
-      "y": 90
+    {
+      "when": {
+        "OR": [
+          {
+            "facing": "east",
+            "half": "lower",
+            "hinge": "left"
+          },
+          {
+            "facing": "east",
+            "half": "lower",
+            "paired": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "reikosbuilding:block/door_jamb_lower_left"
+      }
     },
-    "facing=west,half=lower,hinge=left,open=false": {
-      "model": "reikosbuilding:block/interior_door_bottom_left",
-      "y": 180
+    {
+      "when": {
+        "facing": "east",
+        "half": "lower",
+        "hinge": "left",
+        "open": "false"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/interior_door_bottom_left"
+      }
     },
-    "facing=north,half=lower,hinge=left,open=false": {
-      "model": "reikosbuilding:block/interior_door_bottom_left",
-      "y": 270
+    {
+      "when": {
+        "facing": "east",
+        "half": "lower",
+        "hinge": "left",
+        "open": "true"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/interior_door_bottom_left_open",
+        "y": 90
+      }
     },
-    "facing=east,half=lower,hinge=left,open=true": {
-      "model": "reikosbuilding:block/interior_door_bottom_left_open",
-      "y": 90
+    {
+      "when": {
+        "OR": [
+          {
+            "facing": "east",
+            "half": "lower",
+            "hinge": "right"
+          },
+          {
+            "facing": "east",
+            "half": "lower",
+            "paired": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "reikosbuilding:block/door_jamb_lower_right"
+      }
     },
-    "facing=south,half=lower,hinge=left,open=true": {
-      "model": "reikosbuilding:block/interior_door_bottom_left_open",
-      "y": 180
+    {
+      "when": {
+        "facing": "east",
+        "half": "lower",
+        "hinge": "right",
+        "open": "false"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/interior_door_bottom_right"
+      }
     },
-    "facing=west,half=lower,hinge=left,open=true": {
-      "model": "reikosbuilding:block/interior_door_bottom_left_open",
-      "y": 270
+    {
+      "when": {
+        "facing": "east",
+        "half": "lower",
+        "hinge": "right",
+        "open": "true"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/interior_door_bottom_right_open",
+        "y": 270
+      }
     },
-    "facing=north,half=lower,hinge=left,open=true": {
-      "model": "reikosbuilding:block/interior_door_bottom_left_open"
+    {
+      "when": {
+        "OR": [
+          {
+            "facing": "east",
+            "half": "upper",
+            "hinge": "left"
+          },
+          {
+            "facing": "east",
+            "half": "upper",
+            "paired": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "reikosbuilding:block/door_jamb_upper_left"
+      }
     },
-    "facing=east,half=lower,hinge=right,open=false": {
-      "model": "reikosbuilding:block/interior_door_bottom_right"
+    {
+      "when": {
+        "facing": "east",
+        "half": "upper",
+        "hinge": "left",
+        "open": "false"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/interior_door_top_left"
+      }
     },
-    "facing=south,half=lower,hinge=right,open=false": {
-      "model": "reikosbuilding:block/interior_door_bottom_right",
-      "y": 90
+    {
+      "when": {
+        "facing": "east",
+        "half": "upper",
+        "hinge": "left",
+        "open": "true"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/interior_door_top_left_open",
+        "y": 90
+      }
     },
-    "facing=west,half=lower,hinge=right,open=false": {
-      "model": "reikosbuilding:block/interior_door_bottom_right",
-      "y": 180
+    {
+      "when": {
+        "OR": [
+          {
+            "facing": "east",
+            "half": "upper",
+            "hinge": "right"
+          },
+          {
+            "facing": "east",
+            "half": "upper",
+            "paired": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "reikosbuilding:block/door_jamb_upper_right"
+      }
     },
-    "facing=north,half=lower,hinge=right,open=false": {
-      "model": "reikosbuilding:block/interior_door_bottom_right",
-      "y": 270
+    {
+      "when": {
+        "facing": "east",
+        "half": "upper",
+        "hinge": "right",
+        "open": "false"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/interior_door_top_right"
+      }
     },
-    "facing=east,half=lower,hinge=right,open=true": {
-      "model": "reikosbuilding:block/interior_door_bottom_right_open",
-      "y": 270
+    {
+      "when": {
+        "facing": "east",
+        "half": "upper",
+        "hinge": "right",
+        "open": "true"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/interior_door_top_right_open",
+        "y": 270
+      }
     },
-    "facing=south,half=lower,hinge=right,open=true": {
-      "model": "reikosbuilding:block/interior_door_bottom_right_open"
+    {
+      "when": {
+        "facing": "south",
+        "half": "upper"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/door_jamb_head",
+        "y": 90
+      }
     },
-    "facing=west,half=lower,hinge=right,open=true": {
-      "model": "reikosbuilding:block/interior_door_bottom_right_open",
-      "y": 90
+    {
+      "when": {
+        "OR": [
+          {
+            "facing": "south",
+            "half": "lower",
+            "hinge": "left"
+          },
+          {
+            "facing": "south",
+            "half": "lower",
+            "paired": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "reikosbuilding:block/door_jamb_lower_left",
+        "y": 90
+      }
     },
-    "facing=north,half=lower,hinge=right,open=true": {
-      "model": "reikosbuilding:block/interior_door_bottom_right_open",
-      "y": 180
+    {
+      "when": {
+        "facing": "south",
+        "half": "lower",
+        "hinge": "left",
+        "open": "false"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/interior_door_bottom_left",
+        "y": 90
+      }
     },
-    "facing=east,half=upper,hinge=left,open=false": {
-      "model": "reikosbuilding:block/interior_door_top_left"
+    {
+      "when": {
+        "facing": "south",
+        "half": "lower",
+        "hinge": "left",
+        "open": "true"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/interior_door_bottom_left_open",
+        "y": 180
+      }
     },
-    "facing=south,half=upper,hinge=left,open=false": {
-      "model": "reikosbuilding:block/interior_door_top_left",
-      "y": 90
+    {
+      "when": {
+        "OR": [
+          {
+            "facing": "south",
+            "half": "lower",
+            "hinge": "right"
+          },
+          {
+            "facing": "south",
+            "half": "lower",
+            "paired": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "reikosbuilding:block/door_jamb_lower_right",
+        "y": 90
+      }
     },
-    "facing=west,half=upper,hinge=left,open=false": {
-      "model": "reikosbuilding:block/interior_door_top_left",
-      "y": 180
+    {
+      "when": {
+        "facing": "south",
+        "half": "lower",
+        "hinge": "right",
+        "open": "false"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/interior_door_bottom_right",
+        "y": 90
+      }
     },
-    "facing=north,half=upper,hinge=left,open=false": {
-      "model": "reikosbuilding:block/interior_door_top_left",
-      "y": 270
+    {
+      "when": {
+        "facing": "south",
+        "half": "lower",
+        "hinge": "right",
+        "open": "true"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/interior_door_bottom_right_open"
+      }
     },
-    "facing=east,half=upper,hinge=left,open=true": {
-      "model": "reikosbuilding:block/interior_door_top_left_open",
-      "y": 90
+    {
+      "when": {
+        "OR": [
+          {
+            "facing": "south",
+            "half": "upper",
+            "hinge": "left"
+          },
+          {
+            "facing": "south",
+            "half": "upper",
+            "paired": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "reikosbuilding:block/door_jamb_upper_left",
+        "y": 90
+      }
     },
-    "facing=south,half=upper,hinge=left,open=true": {
-      "model": "reikosbuilding:block/interior_door_top_left_open",
-      "y": 180
+    {
+      "when": {
+        "facing": "south",
+        "half": "upper",
+        "hinge": "left",
+        "open": "false"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/interior_door_top_left",
+        "y": 90
+      }
     },
-    "facing=west,half=upper,hinge=left,open=true": {
-      "model": "reikosbuilding:block/interior_door_top_left_open",
-      "y": 270
+    {
+      "when": {
+        "facing": "south",
+        "half": "upper",
+        "hinge": "left",
+        "open": "true"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/interior_door_top_left_open",
+        "y": 180
+      }
     },
-    "facing=north,half=upper,hinge=left,open=true": {
-      "model": "reikosbuilding:block/interior_door_top_left_open"
+    {
+      "when": {
+        "OR": [
+          {
+            "facing": "south",
+            "half": "upper",
+            "hinge": "right"
+          },
+          {
+            "facing": "south",
+            "half": "upper",
+            "paired": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "reikosbuilding:block/door_jamb_upper_right",
+        "y": 90
+      }
     },
-    "facing=east,half=upper,hinge=right,open=false": {
-      "model": "reikosbuilding:block/interior_door_top_right"
+    {
+      "when": {
+        "facing": "south",
+        "half": "upper",
+        "hinge": "right",
+        "open": "false"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/interior_door_top_right",
+        "y": 90
+      }
     },
-    "facing=south,half=upper,hinge=right,open=false": {
-      "model": "reikosbuilding:block/interior_door_top_right",
-      "y": 90
+    {
+      "when": {
+        "facing": "south",
+        "half": "upper",
+        "hinge": "right",
+        "open": "true"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/interior_door_top_right_open"
+      }
     },
-    "facing=west,half=upper,hinge=right,open=false": {
-      "model": "reikosbuilding:block/interior_door_top_right",
-      "y": 180
+    {
+      "when": {
+        "facing": "west",
+        "half": "upper"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/door_jamb_head",
+        "y": 180
+      }
     },
-    "facing=north,half=upper,hinge=right,open=false": {
-      "model": "reikosbuilding:block/interior_door_top_right",
-      "y": 270
+    {
+      "when": {
+        "OR": [
+          {
+            "facing": "west",
+            "half": "lower",
+            "hinge": "left"
+          },
+          {
+            "facing": "west",
+            "half": "lower",
+            "paired": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "reikosbuilding:block/door_jamb_lower_left",
+        "y": 180
+      }
     },
-    "facing=east,half=upper,hinge=right,open=true": {
-      "model": "reikosbuilding:block/interior_door_top_right_open",
-      "y": 270
+    {
+      "when": {
+        "facing": "west",
+        "half": "lower",
+        "hinge": "left",
+        "open": "false"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/interior_door_bottom_left",
+        "y": 180
+      }
     },
-    "facing=south,half=upper,hinge=right,open=true": {
-      "model": "reikosbuilding:block/interior_door_top_right_open"
+    {
+      "when": {
+        "facing": "west",
+        "half": "lower",
+        "hinge": "left",
+        "open": "true"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/interior_door_bottom_left_open",
+        "y": 270
+      }
     },
-    "facing=west,half=upper,hinge=right,open=true": {
-      "model": "reikosbuilding:block/interior_door_top_right_open",
-      "y": 90
+    {
+      "when": {
+        "OR": [
+          {
+            "facing": "west",
+            "half": "lower",
+            "hinge": "right"
+          },
+          {
+            "facing": "west",
+            "half": "lower",
+            "paired": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "reikosbuilding:block/door_jamb_lower_right",
+        "y": 180
+      }
     },
-    "facing=north,half=upper,hinge=right,open=true": {
-      "model": "reikosbuilding:block/interior_door_top_right_open",
-      "y": 180
+    {
+      "when": {
+        "facing": "west",
+        "half": "lower",
+        "hinge": "right",
+        "open": "false"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/interior_door_bottom_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "half": "lower",
+        "hinge": "right",
+        "open": "true"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/interior_door_bottom_right_open",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "facing": "west",
+            "half": "upper",
+            "hinge": "left"
+          },
+          {
+            "facing": "west",
+            "half": "upper",
+            "paired": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "reikosbuilding:block/door_jamb_upper_left",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "half": "upper",
+        "hinge": "left",
+        "open": "false"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/interior_door_top_left",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "half": "upper",
+        "hinge": "left",
+        "open": "true"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/interior_door_top_left_open",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "facing": "west",
+            "half": "upper",
+            "hinge": "right"
+          },
+          {
+            "facing": "west",
+            "half": "upper",
+            "paired": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "reikosbuilding:block/door_jamb_upper_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "half": "upper",
+        "hinge": "right",
+        "open": "false"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/interior_door_top_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "half": "upper",
+        "hinge": "right",
+        "open": "true"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/interior_door_top_right_open",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "half": "upper"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/door_jamb_head",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "facing": "north",
+            "half": "lower",
+            "hinge": "left"
+          },
+          {
+            "facing": "north",
+            "half": "lower",
+            "paired": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "reikosbuilding:block/door_jamb_lower_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "half": "lower",
+        "hinge": "left",
+        "open": "false"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/interior_door_bottom_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "half": "lower",
+        "hinge": "left",
+        "open": "true"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/interior_door_bottom_left_open"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "facing": "north",
+            "half": "lower",
+            "hinge": "right"
+          },
+          {
+            "facing": "north",
+            "half": "lower",
+            "paired": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "reikosbuilding:block/door_jamb_lower_right",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "half": "lower",
+        "hinge": "right",
+        "open": "false"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/interior_door_bottom_right",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "half": "lower",
+        "hinge": "right",
+        "open": "true"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/interior_door_bottom_right_open",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "facing": "north",
+            "half": "upper",
+            "hinge": "left"
+          },
+          {
+            "facing": "north",
+            "half": "upper",
+            "paired": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "reikosbuilding:block/door_jamb_upper_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "half": "upper",
+        "hinge": "left",
+        "open": "false"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/interior_door_top_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "half": "upper",
+        "hinge": "left",
+        "open": "true"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/interior_door_top_left_open"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "facing": "north",
+            "half": "upper",
+            "hinge": "right"
+          },
+          {
+            "facing": "north",
+            "half": "upper",
+            "paired": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "reikosbuilding:block/door_jamb_upper_right",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "half": "upper",
+        "hinge": "right",
+        "open": "false"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/interior_door_top_right",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "half": "upper",
+        "hinge": "right",
+        "open": "true"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/interior_door_top_right_open",
+        "y": 180
+      }
     }
-  }
+  ]
 }

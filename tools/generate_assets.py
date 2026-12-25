@@ -687,17 +687,27 @@ def make_openings():
           render_type="minecraft:cutout")
     item_model("vinyl_window", tex("vinyl_window_item"))
 
+    # Door jambs run the full wall depth like the window ones. Set in a hair so they never fight with an open door.
+    a, b = .02, 15.98
+    for half, top in (("lower", 16), ("upper", 15)):
+        model(f"door_jamb_{half}_left", {"trim": "vinyl"}, [box((a, 0, 0), (b, top, 1), "trim", omit=("up", "down"))])
+        model(f"door_jamb_{half}_right", {"trim": "vinyl"}, [box((a, 0, 15), (b, top, 16), "trim", omit=("up", "down"))])
+    model("door_jamb_head", {"trim": "vinyl"}, [box((a, 15, 0), (b, 16, 16), "trim")])
     for door in ("interior_door", "entry_door"):
-        variants = {}
-        for half, part in (("lower", "bottom"), ("upper", "top")):
-            for hinge in ("left", "right"):
-                for is_open in (False, True):
-                    m = f"{part}_{hinge}" + ("_open" if is_open else "")
-                    child(f"{door}_{m}", f"minecraft:block/door_{m}", {"bottom": door + "_bottom", "top": door + "_top"}, render_type="minecraft:cutout")
-                    for facing, r in {"east": 0, "south": 90, "west": 180, "north": 270}.items():
+        parts = []
+        for facing, r in {"east": 0, "south": 90, "west": 180, "north": 270}.items():
+            parts.append({"when": {"facing": facing, "half": "upper"}, "apply": use("door_jamb_head", r)})
+            for half, part in (("lower", "bottom"), ("upper", "top")):
+                for hinge in ("left", "right"):
+                    # The jamb on the latch side is left out between double doors.
+                    either = {"facing": facing, "half": half}
+                    parts.append({"when": {"OR": [{**either, "hinge": hinge}, {**either, "paired": "false"}]}, "apply": use(f"door_jamb_{half}_{hinge}", r)})
+                    for is_open in (False, True):
+                        m = f"{part}_{hinge}" + ("_open" if is_open else "")
+                        child(f"{door}_{m}", f"minecraft:block/door_{m}", {"bottom": door + "_bottom", "top": door + "_top"}, render_type="minecraft:cutout")
                         turn = (90 if hinge == "left" else 270) if is_open else 0
-                        variants[f"facing={facing},half={half},hinge={hinge},open={str(is_open).lower()}"] = use(f"{door}_{m}", r + turn)
-        blockstate(door, {"variants": variants})
+                        parts.append({"when": {**either, "hinge": hinge, "open": str(is_open).lower()}, "apply": use(f"{door}_{m}", r + turn)})
+        blockstate(door, {"multipart": parts})
         flat_item(door)
 
     for trim, elements in {
@@ -788,7 +798,7 @@ def shapeless(name, count, *parts):
 def make_recipes():
     m = "minecraft:"
     iron, nug, planks_, paper, stick = m + "iron_ingot", m + "iron_nugget", "#minecraft:planks", m + "paper", m + "stick"
-    shaped("framing_hammer", 1, ["III", " S ", " S "], I=iron, S=stick)
+    shaped("framing_hammer", 1, ["IIN", " S ", " S "], I=iron, N=nug, S=stick)
     shaped("pry_bar", 1, ["II", " I", " I"], I=iron)
     shaped("inspection_meter", 1, ["GIG", "IRI", " I "], G=m + "glass_pane", I=iron, R=m + "redstone")
     shaped("lumber", 6, ["P", "P", "P"], P=planks_)

@@ -2,6 +2,7 @@
   "parent": "minecraft:block/block",
   "textures": {
     "form": "reikosbuilding:block/formwork",
+    "tie": "reikosbuilding:block/steel",
     "particle": "reikosbuilding:block/formwork"
   },
   "elements": [
@@ -118,6 +119,70 @@
         },
         "down": {
           "texture": "#form"
+        }
+      }
+    },
+    {
+      "from": [
+        5.7,
+        7.7,
+        1
+      ],
+      "to": [
+        6.1,
+        8.1,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#tie"
+        },
+        "south": {
+          "texture": "#tie"
+        },
+        "west": {
+          "texture": "#tie"
+        },
+        "east": {
+          "texture": "#tie"
+        },
+        "up": {
+          "texture": "#tie"
+        },
+        "down": {
+          "texture": "#tie"
+        }
+      }
+    },
+    {
+      "from": [
+        9.7,
+        7.7,
+        1
+      ],
+      "to": [
+        10.1,
+        8.1,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#tie"
+        },
+        "south": {
+          "texture": "#tie"
+        },
+        "west": {
+          "texture": "#tie"
+        },
+        "east": {
+          "texture": "#tie"
+        },
+        "up": {
+          "texture": "#tie"
+        },
+        "down": {
+          "texture": "#tie"
         }
       }
     }

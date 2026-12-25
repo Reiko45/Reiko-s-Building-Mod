@@ -1,0 +1,7 @@
+{
+  "parent": "reikosbuilding:block/floor_walnut_hardwood",
+  "textures": {
+    "front": "reikosbuilding:block/walnut_hardwood_2",
+    "particle": "reikosbuilding:block/walnut_hardwood_2"
+  }
+}

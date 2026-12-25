@@ -1,0 +1,115 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "reikosbuilding:relief",
+  "textures": {
+    "batt": "reikosbuilding:block/spray_foam",
+    "particle": "reikosbuilding:block/spray_foam"
+  },
+  "elements": [
+    {
+      "from": [
+        13.5,
+        13,
+        0
+      ],
+      "to": [
+        16,
+        13.65,
+        16
+      ],
+      "front": "up",
+      "faces": {
+        "up": {
+          "texture": "#batt",
+          "cullface": "up"
+        },
+        "east": {
+          "texture": "#batt",
+          "cullface": "up"
+        },
+        "west": {
+          "texture": "#batt",
+          "cullface": "up"
+        },
+        "north": {
+          "texture": "#batt",
+          "cullface": "up"
+        },
+        "south": {
+          "texture": "#batt",
+          "cullface": "up"
+        }
+      }
+    },
+    {
+      "from": [
+        5.6,
+        13,
+        0
+      ],
+      "to": [
+        10.4,
+        13.65,
+        16
+      ],
+      "front": "up",
+      "faces": {
+        "up": {
+          "texture": "#batt",
+          "cullface": "up"
+        },
+        "east": {
+          "texture": "#batt",
+          "cullface": "up"
+        },
+        "west": {
+          "texture": "#batt",
+          "cullface": "up"
+        },
+        "north": {
+          "texture": "#batt",
+          "cullface": "up"
+        },
+        "south": {
+          "texture": "#batt",
+          "cullface": "up"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        13,
+        0
+      ],
+      "to": [
+        2.4,
+        13.65,
+        16
+      ],
+      "front": "up",
+      "faces": {
+        "up": {
+          "texture": "#batt",
+          "cullface": "up"
+        },
+        "east": {
+          "texture": "#batt",
+          "cullface": "up"
+        },
+        "west": {
+          "texture": "#batt",
+          "cullface": "up"
+        },
+        "north": {
+          "texture": "#batt",
+          "cullface": "up"
+        },
+        "south": {
+          "texture": "#batt",
+          "cullface": "up"
+        }
+      }
+    }
+  ]
+}

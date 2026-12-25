@@ -3,6 +3,7 @@
   "textures": {
     "plate": "reikosbuilding:block/steel",
     "stud": "reikosbuilding:block/steel_vertical",
+    "web": "reikosbuilding:block/steel_web",
     "out": "reikosbuilding:block/sheathing",
     "in": "reikosbuilding:block/drywall",
     "particle": "reikosbuilding:block/steel"
@@ -16,8 +17,168 @@
       ],
       "to": [
         14,
-        2,
+        0.4,
         14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#plate"
+        },
+        "south": {
+          "texture": "#plate"
+        },
+        "west": {
+          "texture": "#plate"
+        },
+        "east": {
+          "texture": "#plate"
+        },
+        "up": {
+          "texture": "#plate"
+        },
+        "down": {
+          "texture": "#plate"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        2
+      ],
+      "to": [
+        14,
+        2,
+        2.4
+      ],
+      "faces": {
+        "north": {
+          "texture": "#plate"
+        },
+        "south": {
+          "texture": "#plate"
+        },
+        "west": {
+          "texture": "#plate"
+        },
+        "east": {
+          "texture": "#plate"
+        },
+        "up": {
+          "texture": "#plate"
+        },
+        "down": {
+          "texture": "#plate"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        13.6
+      ],
+      "to": [
+        14,
+        2,
+        14.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#plate"
+        },
+        "south": {
+          "texture": "#plate"
+        },
+        "west": {
+          "texture": "#plate"
+        },
+        "east": {
+          "texture": "#plate"
+        },
+        "up": {
+          "texture": "#plate"
+        },
+        "down": {
+          "texture": "#plate"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        15.6,
+        2
+      ],
+      "to": [
+        14,
+        16.0,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#plate"
+        },
+        "south": {
+          "texture": "#plate"
+        },
+        "west": {
+          "texture": "#plate"
+        },
+        "east": {
+          "texture": "#plate"
+        },
+        "up": {
+          "texture": "#plate"
+        },
+        "down": {
+          "texture": "#plate"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        14,
+        2
+      ],
+      "to": [
+        14,
+        16,
+        2.4
+      ],
+      "faces": {
+        "north": {
+          "texture": "#plate"
+        },
+        "south": {
+          "texture": "#plate"
+        },
+        "west": {
+          "texture": "#plate"
+        },
+        "east": {
+          "texture": "#plate"
+        },
+        "up": {
+          "texture": "#plate"
+        },
+        "down": {
+          "texture": "#plate"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        14,
+        13.6
+      ],
+      "to": [
+        14,
+        16,
+        14.0
       ],
       "faces": {
         "north": {
@@ -48,7 +209,7 @@
       ],
       "to": [
         14,
-        2,
+        0.4,
         16
       ],
       "faces": {
@@ -71,45 +232,13 @@
     },
     {
       "from": [
-        0,
-        14,
-        2
-      ],
-      "to": [
-        14,
-        16,
-        14
-      ],
-      "faces": {
-        "north": {
-          "texture": "#plate"
-        },
-        "south": {
-          "texture": "#plate"
-        },
-        "west": {
-          "texture": "#plate"
-        },
-        "east": {
-          "texture": "#plate"
-        },
-        "up": {
-          "texture": "#plate"
-        },
-        "down": {
-          "texture": "#plate"
-        }
-      }
-    },
-    {
-      "from": [
         2,
-        14,
+        15.6,
         14
       ],
       "to": [
         14,
-        16,
+        16.0,
         16
       ],
       "faces": {

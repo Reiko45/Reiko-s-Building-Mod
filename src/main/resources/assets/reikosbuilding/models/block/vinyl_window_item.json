@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:block/block",
-  "render_type": "minecraft:cutout",
+  "render_type": "minecraft:translucent",
   "textures": {
     "vinyl": "reikosbuilding:block/vinyl",
     "glass": "reikosbuilding:block/glass",
@@ -11,12 +11,12 @@
       "from": [
         0,
         0,
-        7.5
+        7.8
       ],
       "to": [
         16,
         16,
-        8.5
+        8.2
       ],
       "faces": {
         "north": {
@@ -24,6 +24,58 @@
         },
         "south": {
           "texture": "#glass"
+        }
+      }
+    },
+    {
+      "from": [
+        7.6,
+        0,
+        7.4
+      ],
+      "to": [
+        8.4,
+        16,
+        8.6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#vinyl"
+        },
+        "south": {
+          "texture": "#vinyl"
+        },
+        "west": {
+          "texture": "#vinyl"
+        },
+        "east": {
+          "texture": "#vinyl"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        7.6,
+        7.4
+      ],
+      "to": [
+        16,
+        8.4,
+        8.6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#vinyl"
+        },
+        "south": {
+          "texture": "#vinyl"
+        },
+        "up": {
+          "texture": "#vinyl"
+        },
+        "down": {
+          "texture": "#vinyl"
         }
       }
     },
@@ -94,12 +146,12 @@
     {
       "from": [
         0,
-        0,
+        2,
         5
       ],
       "to": [
         2,
-        16,
+        14,
         11
       ],
       "faces": {
@@ -126,12 +178,12 @@
     {
       "from": [
         14,
-        0,
+        2,
         5
       ],
       "to": [
         16,
-        16,
+        14,
         11
       ],
       "faces": {

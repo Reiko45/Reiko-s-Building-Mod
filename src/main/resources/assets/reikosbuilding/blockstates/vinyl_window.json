@@ -37,6 +37,41 @@
     },
     {
       "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/vinyl_window_grille"
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/vinyl_window_grille",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/vinyl_window_grille",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/vinyl_window_grille",
+        "y": 270
+      }
+    },
+    {
+      "when": {
         "facing": "north",
         "up": "false"
       },
@@ -188,6 +223,178 @@
       },
       "apply": {
         "model": "reikosbuilding:block/vinyl_window_right",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "up": "false"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/vinyl_window_left_up"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "up": "false"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/vinyl_window_left_up",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "up": "false"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/vinyl_window_left_up",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "up": "false"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/vinyl_window_left_up",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "right": "false",
+        "up": "false"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/vinyl_window_right_up"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "right": "false",
+        "up": "false"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/vinyl_window_right_up",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "right": "false",
+        "up": "false"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/vinyl_window_right_up",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "right": "false",
+        "up": "false"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/vinyl_window_right_up",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/vinyl_window_left_down"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/vinyl_window_left_down",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/vinyl_window_left_down",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/vinyl_window_left_down",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "right": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/vinyl_window_right_down"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "right": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/vinyl_window_right_down",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "right": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/vinyl_window_right_down",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "right": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/vinyl_window_right_down",
         "y": 270
       }
     }

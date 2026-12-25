@@ -1,25 +1,159 @@
 {
   "parent": "minecraft:block/block",
+  "loader": "reikosbuilding:relief",
   "textures": {
     "front": "reikosbuilding:block/board_batten",
     "core": "reikosbuilding:block/sheathing",
     "back": "reikosbuilding:block/sheathing",
+    "trim": "reikosbuilding:block/vinyl",
     "particle": "reikosbuilding:block/board_batten"
   },
   "elements": [
     {
       "from": [
-        2,
+        14.0,
+        0,
+        0.2
+      ],
+      "to": [
+        16.0,
+        16,
+        0.9
+      ],
+      "front": "north",
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            16.0
+          ],
+          "texture": "#front",
+          "cullface": "north"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            0.4,
+            16.0
+          ],
+          "texture": "#front",
+          "cullface": "north"
+        },
+        "west": {
+          "uv": [
+            1.6,
+            0.0,
+            2.0,
+            16.0
+          ],
+          "texture": "#front",
+          "cullface": "north"
+        }
+      }
+    },
+    {
+      "from": [
+        6.0,
+        0,
+        0.2
+      ],
+      "to": [
+        8.0,
+        16,
+        0.9
+      ],
+      "front": "north",
+      "faces": {
+        "north": {
+          "uv": [
+            8.0,
+            0.0,
+            10.0,
+            16.0
+          ],
+          "texture": "#front",
+          "cullface": "north"
+        },
+        "east": {
+          "uv": [
+            8.0,
+            0.0,
+            8.4,
+            16.0
+          ],
+          "texture": "#front",
+          "cullface": "north"
+        },
+        "west": {
+          "uv": [
+            9.6,
+            0.0,
+            10.0,
+            16.0
+          ],
+          "texture": "#front",
+          "cullface": "north"
+        }
+      }
+    },
+    {
+      "from": [
+        0.9000000000000004,
         0,
         0
+      ],
+      "to": [
+        2.5,
+        16,
+        0.9
+      ],
+      "front": "north",
+      "faces": {
+        "north": {
+          "uv": [
+            13.5,
+            0.0,
+            15.1,
+            16.0
+          ],
+          "texture": "#trim",
+          "cullface": "north"
+        },
+        "east": {
+          "uv": [
+            13.5,
+            0.0,
+            13.9,
+            16.0
+          ],
+          "texture": "#trim",
+          "cullface": "north"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        0,
+        0.9
       ],
       "to": [
         16,
         16,
         2
       ],
+      "front": "north",
       "faces": {
         "north": {
+          "uv": [
+            0.0,
+            0.0,
+            14.0,
+            16.0
+          ],
           "texture": "#front",
           "cullface": "north"
         },
@@ -42,17 +176,24 @@
     },
     {
       "from": [
+        0.9,
         0,
-        0,
-        0
+        0.9
       ],
       "to": [
         2,
         16,
         2
       ],
+      "front": "north",
       "faces": {
         "north": {
+          "uv": [
+            14.0,
+            0.0,
+            15.1,
+            16.0
+          ],
           "texture": "#front",
           "cullface": "north"
         }

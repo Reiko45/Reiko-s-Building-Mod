@@ -1,0 +1,7 @@
+{
+  "parent": "reikosbuilding:block/exterior_cedar_shingle_corner_b",
+  "textures": {
+    "front": "reikosbuilding:block/cedar_shingle_3",
+    "particle": "reikosbuilding:block/cedar_shingle_3"
+  }
+}

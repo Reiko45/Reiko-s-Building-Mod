@@ -1,7 +1,8 @@
 {
   "parent": "minecraft:block/block",
+  "loader": "reikosbuilding:relief",
   "textures": {
-    "bottom": "reikosbuilding:block/white_paint",
+    "front": "reikosbuilding:block/white_paint",
     "core": "reikosbuilding:block/drywall",
     "back": "reikosbuilding:block/drywall_back",
     "particle": "reikosbuilding:block/white_paint"
@@ -18,29 +19,36 @@
         2,
         16
       ],
+      "front": "down",
       "faces": {
-        "north": {
-          "texture": "#core",
-          "cullface": "north"
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#front",
+          "cullface": "down"
         },
-        "south": {
-          "texture": "#core",
-          "cullface": "south"
-        },
-        "west": {
-          "texture": "#core",
-          "cullface": "west"
+        "up": {
+          "texture": "#back"
         },
         "east": {
           "texture": "#core",
           "cullface": "east"
         },
-        "up": {
-          "texture": "#back"
+        "west": {
+          "texture": "#core",
+          "cullface": "west"
         },
-        "down": {
-          "texture": "#bottom",
-          "cullface": "down"
+        "south": {
+          "texture": "#core",
+          "cullface": "south"
+        },
+        "north": {
+          "texture": "#core",
+          "cullface": "north"
         }
       }
     }

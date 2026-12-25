@@ -2,7 +2,16 @@
   "multipart": [
     {
       "when": {
-        "axis": "z"
+        "OR": [
+          {
+            "axis": "z",
+            "floor": "none"
+          },
+          {
+            "axis": "z",
+            "ceiling": "none"
+          }
+        ]
       },
       "apply": {
         "model": "reikosbuilding:block/floor_joists"
@@ -10,7 +19,143 @@
     },
     {
       "when": {
-        "axis": "x"
+        "axis": "z",
+        "floor": "!none",
+        "ceiling": "!none"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/floor_joists_closed"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "axis": "z",
+            "insulation": "fiberglass",
+            "floor": "none"
+          },
+          {
+            "axis": "z",
+            "insulation": "fiberglass",
+            "ceiling": "none"
+          }
+        ]
+      },
+      "apply": {
+        "model": "reikosbuilding:block/insulation_fiberglass_floor"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "axis": "z",
+            "insulation": "mineral_wool",
+            "floor": "none"
+          },
+          {
+            "axis": "z",
+            "insulation": "mineral_wool",
+            "ceiling": "none"
+          }
+        ]
+      },
+      "apply": {
+        "model": "reikosbuilding:block/insulation_mineral_wool_floor"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "axis": "z",
+            "insulation": "spray_foam",
+            "floor": "none"
+          },
+          {
+            "axis": "z",
+            "insulation": "spray_foam",
+            "ceiling": "none"
+          }
+        ]
+      },
+      "apply": {
+        "model": "reikosbuilding:block/insulation_spray_foam_floor"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "floor": "none",
+        "insulation": "fiberglass"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/insulation_fiberglass_puffs_up"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "ceiling": "none",
+        "insulation": "fiberglass"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/insulation_fiberglass_puffs_down"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "floor": "none",
+        "insulation": "mineral_wool"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/insulation_mineral_wool_puffs_up"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "ceiling": "none",
+        "insulation": "mineral_wool"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/insulation_mineral_wool_puffs_down"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "floor": "none",
+        "insulation": "spray_foam"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/insulation_spray_foam_puffs_up"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "ceiling": "none",
+        "insulation": "spray_foam"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/insulation_spray_foam_puffs_down"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "axis": "x",
+            "floor": "none"
+          },
+          {
+            "axis": "x",
+            "ceiling": "none"
+          }
+        ]
       },
       "apply": {
         "model": "reikosbuilding:block/floor_joists",
@@ -19,26 +164,156 @@
     },
     {
       "when": {
+        "axis": "x",
+        "floor": "!none",
+        "ceiling": "!none"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/floor_joists_closed"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "axis": "x",
+            "insulation": "fiberglass",
+            "floor": "none"
+          },
+          {
+            "axis": "x",
+            "insulation": "fiberglass",
+            "ceiling": "none"
+          }
+        ]
+      },
+      "apply": {
+        "model": "reikosbuilding:block/insulation_fiberglass_floor",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "axis": "x",
+            "insulation": "mineral_wool",
+            "floor": "none"
+          },
+          {
+            "axis": "x",
+            "insulation": "mineral_wool",
+            "ceiling": "none"
+          }
+        ]
+      },
+      "apply": {
+        "model": "reikosbuilding:block/insulation_mineral_wool_floor",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "axis": "x",
+            "insulation": "spray_foam",
+            "floor": "none"
+          },
+          {
+            "axis": "x",
+            "insulation": "spray_foam",
+            "ceiling": "none"
+          }
+        ]
+      },
+      "apply": {
+        "model": "reikosbuilding:block/insulation_spray_foam_floor",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "floor": "none",
         "insulation": "fiberglass"
       },
       "apply": {
-        "model": "reikosbuilding:block/insulation_fiberglass_floor"
+        "model": "reikosbuilding:block/insulation_fiberglass_puffs_up",
+        "y": 90
       }
     },
     {
       "when": {
+        "axis": "x",
+        "ceiling": "none",
+        "insulation": "fiberglass"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/insulation_fiberglass_puffs_down",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "floor": "none",
         "insulation": "mineral_wool"
       },
       "apply": {
-        "model": "reikosbuilding:block/insulation_mineral_wool_floor"
+        "model": "reikosbuilding:block/insulation_mineral_wool_puffs_up",
+        "y": 90
       }
     },
     {
       "when": {
+        "axis": "x",
+        "ceiling": "none",
+        "insulation": "mineral_wool"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/insulation_mineral_wool_puffs_down",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "floor": "none",
         "insulation": "spray_foam"
       },
       "apply": {
-        "model": "reikosbuilding:block/insulation_spray_foam_floor"
+        "model": "reikosbuilding:block/insulation_spray_foam_puffs_up",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "ceiling": "none",
+        "insulation": "spray_foam"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/insulation_spray_foam_puffs_down",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "floor": "!none",
+        "ceiling": "none"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/floor_back"
+      }
+    },
+    {
+      "when": {
+        "floor": "none",
+        "ceiling": "!none"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/ceiling_back"
       }
     },
     {
@@ -53,17 +328,33 @@
       "when": {
         "floor": "oak_hardwood"
       },
-      "apply": {
-        "model": "reikosbuilding:block/floor_oak_hardwood"
-      }
+      "apply": [
+        {
+          "model": "reikosbuilding:block/floor_oak_hardwood"
+        },
+        {
+          "model": "reikosbuilding:block/floor_oak_hardwood_2"
+        },
+        {
+          "model": "reikosbuilding:block/floor_oak_hardwood_3"
+        }
+      ]
     },
     {
       "when": {
         "floor": "walnut_hardwood"
       },
-      "apply": {
-        "model": "reikosbuilding:block/floor_walnut_hardwood"
-      }
+      "apply": [
+        {
+          "model": "reikosbuilding:block/floor_walnut_hardwood"
+        },
+        {
+          "model": "reikosbuilding:block/floor_walnut_hardwood_2"
+        },
+        {
+          "model": "reikosbuilding:block/floor_walnut_hardwood_3"
+        }
+      ]
     },
     {
       "when": {

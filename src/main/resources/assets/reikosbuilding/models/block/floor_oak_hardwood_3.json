@@ -1,0 +1,7 @@
+{
+  "parent": "reikosbuilding:block/floor_oak_hardwood",
+  "textures": {
+    "front": "reikosbuilding:block/oak_hardwood_3",
+    "particle": "reikosbuilding:block/oak_hardwood_3"
+  }
+}

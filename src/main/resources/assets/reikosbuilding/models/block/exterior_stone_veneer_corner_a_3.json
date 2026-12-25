@@ -1,0 +1,7 @@
+{
+  "parent": "reikosbuilding:block/exterior_stone_veneer_corner_a",
+  "textures": {
+    "front": "reikosbuilding:block/stone_veneer_3",
+    "particle": "reikosbuilding:block/stone_veneer_3"
+  }
+}

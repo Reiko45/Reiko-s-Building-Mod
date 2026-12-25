@@ -3,6 +3,7 @@
   "textures": {
     "plate": "reikosbuilding:block/lumber",
     "stud": "reikosbuilding:block/lumber_vertical",
+    "end": "reikosbuilding:block/lumber_end",
     "out": "reikosbuilding:block/sheathing",
     "in": "reikosbuilding:block/drywall",
     "particle": "reikosbuilding:block/lumber"
@@ -27,10 +28,10 @@
           "texture": "#plate"
         },
         "west": {
-          "texture": "#plate"
+          "texture": "#end"
         },
         "east": {
-          "texture": "#plate"
+          "texture": "#end"
         },
         "up": {
           "texture": "#plate"
@@ -59,10 +60,10 @@
           "texture": "#plate"
         },
         "west": {
-          "texture": "#plate"
+          "texture": "#end"
         },
         "east": {
-          "texture": "#plate"
+          "texture": "#end"
         },
         "up": {
           "texture": "#plate"

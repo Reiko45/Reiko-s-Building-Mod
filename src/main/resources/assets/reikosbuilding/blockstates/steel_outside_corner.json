@@ -85,9 +85,17 @@
         "facing": "north",
         "exterior": "cedar_shingle"
       },
-      "apply": {
-        "model": "reikosbuilding:block/exterior_cedar_shingle_corner_a"
-      }
+      "apply": [
+        {
+          "model": "reikosbuilding:block/exterior_cedar_shingle_corner_a"
+        },
+        {
+          "model": "reikosbuilding:block/exterior_cedar_shingle_corner_a_2"
+        },
+        {
+          "model": "reikosbuilding:block/exterior_cedar_shingle_corner_a_3"
+        }
+      ]
     },
     {
       "when": {
@@ -103,18 +111,34 @@
         "facing": "north",
         "exterior": "red_brick"
       },
-      "apply": {
-        "model": "reikosbuilding:block/exterior_red_brick_corner_a"
-      }
+      "apply": [
+        {
+          "model": "reikosbuilding:block/exterior_red_brick_corner_a"
+        },
+        {
+          "model": "reikosbuilding:block/exterior_red_brick_corner_a_2"
+        },
+        {
+          "model": "reikosbuilding:block/exterior_red_brick_corner_a_3"
+        }
+      ]
     },
     {
       "when": {
         "facing": "north",
         "exterior": "stone_veneer"
       },
-      "apply": {
-        "model": "reikosbuilding:block/exterior_stone_veneer_corner_a"
-      }
+      "apply": [
+        {
+          "model": "reikosbuilding:block/exterior_stone_veneer_corner_a"
+        },
+        {
+          "model": "reikosbuilding:block/exterior_stone_veneer_corner_a_2"
+        },
+        {
+          "model": "reikosbuilding:block/exterior_stone_veneer_corner_a_3"
+        }
+      ]
     },
     {
       "when": {
@@ -180,10 +204,20 @@
         "facing": "north",
         "exterior": "cedar_shingle"
       },
-      "apply": {
-        "model": "reikosbuilding:block/exterior_cedar_shingle_corner_b",
-        "y": 90
-      }
+      "apply": [
+        {
+          "model": "reikosbuilding:block/exterior_cedar_shingle_corner_b",
+          "y": 90
+        },
+        {
+          "model": "reikosbuilding:block/exterior_cedar_shingle_corner_b_2",
+          "y": 90
+        },
+        {
+          "model": "reikosbuilding:block/exterior_cedar_shingle_corner_b_3",
+          "y": 90
+        }
+      ]
     },
     {
       "when": {
@@ -200,20 +234,40 @@
         "facing": "north",
         "exterior": "red_brick"
       },
-      "apply": {
-        "model": "reikosbuilding:block/exterior_red_brick_corner_b",
-        "y": 90
-      }
+      "apply": [
+        {
+          "model": "reikosbuilding:block/exterior_red_brick_corner_b",
+          "y": 90
+        },
+        {
+          "model": "reikosbuilding:block/exterior_red_brick_corner_b_2",
+          "y": 90
+        },
+        {
+          "model": "reikosbuilding:block/exterior_red_brick_corner_b_3",
+          "y": 90
+        }
+      ]
     },
     {
       "when": {
         "facing": "north",
         "exterior": "stone_veneer"
       },
-      "apply": {
-        "model": "reikosbuilding:block/exterior_stone_veneer_corner_b",
-        "y": 90
-      }
+      "apply": [
+        {
+          "model": "reikosbuilding:block/exterior_stone_veneer_corner_b",
+          "y": 90
+        },
+        {
+          "model": "reikosbuilding:block/exterior_stone_veneer_corner_b_2",
+          "y": 90
+        },
+        {
+          "model": "reikosbuilding:block/exterior_stone_veneer_corner_b_3",
+          "y": 90
+        }
+      ]
     },
     {
       "when": {
@@ -319,10 +373,20 @@
         "facing": "east",
         "exterior": "cedar_shingle"
       },
-      "apply": {
-        "model": "reikosbuilding:block/exterior_cedar_shingle_corner_a",
-        "y": 90
-      }
+      "apply": [
+        {
+          "model": "reikosbuilding:block/exterior_cedar_shingle_corner_a",
+          "y": 90
+        },
+        {
+          "model": "reikosbuilding:block/exterior_cedar_shingle_corner_a_2",
+          "y": 90
+        },
+        {
+          "model": "reikosbuilding:block/exterior_cedar_shingle_corner_a_3",
+          "y": 90
+        }
+      ]
     },
     {
       "when": {
@@ -339,20 +403,40 @@
         "facing": "east",
         "exterior": "red_brick"
       },
-      "apply": {
-        "model": "reikosbuilding:block/exterior_red_brick_corner_a",
-        "y": 90
-      }
+      "apply": [
+        {
+          "model": "reikosbuilding:block/exterior_red_brick_corner_a",
+          "y": 90
+        },
+        {
+          "model": "reikosbuilding:block/exterior_red_brick_corner_a_2",
+          "y": 90
+        },
+        {
+          "model": "reikosbuilding:block/exterior_red_brick_corner_a_3",
+          "y": 90
+        }
+      ]
     },
     {
       "when": {
         "facing": "east",
         "exterior": "stone_veneer"
       },
-      "apply": {
-        "model": "reikosbuilding:block/exterior_stone_veneer_corner_a",
-        "y": 90
-      }
+      "apply": [
+        {
+          "model": "reikosbuilding:block/exterior_stone_veneer_corner_a",
+          "y": 90
+        },
+        {
+          "model": "reikosbuilding:block/exterior_stone_veneer_corner_a_2",
+          "y": 90
+        },
+        {
+          "model": "reikosbuilding:block/exterior_stone_veneer_corner_a_3",
+          "y": 90
+        }
+      ]
     },
     {
       "when": {
@@ -419,10 +503,20 @@
         "facing": "east",
         "exterior": "cedar_shingle"
       },
-      "apply": {
-        "model": "reikosbuilding:block/exterior_cedar_shingle_corner_b",
-        "y": 180
-      }
+      "apply": [
+        {
+          "model": "reikosbuilding:block/exterior_cedar_shingle_corner_b",
+          "y": 180
+        },
+        {
+          "model": "reikosbuilding:block/exterior_cedar_shingle_corner_b_2",
+          "y": 180
+        },
+        {
+          "model": "reikosbuilding:block/exterior_cedar_shingle_corner_b_3",
+          "y": 180
+        }
+      ]
     },
     {
       "when": {
@@ -439,20 +533,40 @@
         "facing": "east",
         "exterior": "red_brick"
       },
-      "apply": {
-        "model": "reikosbuilding:block/exterior_red_brick_corner_b",
-        "y": 180
-      }
+      "apply": [
+        {
+          "model": "reikosbuilding:block/exterior_red_brick_corner_b",
+          "y": 180
+        },
+        {
+          "model": "reikosbuilding:block/exterior_red_brick_corner_b_2",
+          "y": 180
+        },
+        {
+          "model": "reikosbuilding:block/exterior_red_brick_corner_b_3",
+          "y": 180
+        }
+      ]
     },
     {
       "when": {
         "facing": "east",
         "exterior": "stone_veneer"
       },
-      "apply": {
-        "model": "reikosbuilding:block/exterior_stone_veneer_corner_b",
-        "y": 180
-      }
+      "apply": [
+        {
+          "model": "reikosbuilding:block/exterior_stone_veneer_corner_b",
+          "y": 180
+        },
+        {
+          "model": "reikosbuilding:block/exterior_stone_veneer_corner_b_2",
+          "y": 180
+        },
+        {
+          "model": "reikosbuilding:block/exterior_stone_veneer_corner_b_3",
+          "y": 180
+        }
+      ]
     },
     {
       "when": {
@@ -558,10 +672,20 @@
         "facing": "south",
         "exterior": "cedar_shingle"
       },
-      "apply": {
-        "model": "reikosbuilding:block/exterior_cedar_shingle_corner_a",
-        "y": 180
-      }
+      "apply": [
+        {
+          "model": "reikosbuilding:block/exterior_cedar_shingle_corner_a",
+          "y": 180
+        },
+        {
+          "model": "reikosbuilding:block/exterior_cedar_shingle_corner_a_2",
+          "y": 180
+        },
+        {
+          "model": "reikosbuilding:block/exterior_cedar_shingle_corner_a_3",
+          "y": 180
+        }
+      ]
     },
     {
       "when": {
@@ -578,20 +702,40 @@
         "facing": "south",
         "exterior": "red_brick"
       },
-      "apply": {
-        "model": "reikosbuilding:block/exterior_red_brick_corner_a",
-        "y": 180
-      }
+      "apply": [
+        {
+          "model": "reikosbuilding:block/exterior_red_brick_corner_a",
+          "y": 180
+        },
+        {
+          "model": "reikosbuilding:block/exterior_red_brick_corner_a_2",
+          "y": 180
+        },
+        {
+          "model": "reikosbuilding:block/exterior_red_brick_corner_a_3",
+          "y": 180
+        }
+      ]
     },
     {
       "when": {
         "facing": "south",
         "exterior": "stone_veneer"
       },
-      "apply": {
-        "model": "reikosbuilding:block/exterior_stone_veneer_corner_a",
-        "y": 180
-      }
+      "apply": [
+        {
+          "model": "reikosbuilding:block/exterior_stone_veneer_corner_a",
+          "y": 180
+        },
+        {
+          "model": "reikosbuilding:block/exterior_stone_veneer_corner_a_2",
+          "y": 180
+        },
+        {
+          "model": "reikosbuilding:block/exterior_stone_veneer_corner_a_3",
+          "y": 180
+        }
+      ]
     },
     {
       "when": {
@@ -658,10 +802,20 @@
         "facing": "south",
         "exterior": "cedar_shingle"
       },
-      "apply": {
-        "model": "reikosbuilding:block/exterior_cedar_shingle_corner_b",
-        "y": 270
-      }
+      "apply": [
+        {
+          "model": "reikosbuilding:block/exterior_cedar_shingle_corner_b",
+          "y": 270
+        },
+        {
+          "model": "reikosbuilding:block/exterior_cedar_shingle_corner_b_2",
+          "y": 270
+        },
+        {
+          "model": "reikosbuilding:block/exterior_cedar_shingle_corner_b_3",
+          "y": 270
+        }
+      ]
     },
     {
       "when": {
@@ -678,20 +832,40 @@
         "facing": "south",
         "exterior": "red_brick"
       },
-      "apply": {
-        "model": "reikosbuilding:block/exterior_red_brick_corner_b",
-        "y": 270
-      }
+      "apply": [
+        {
+          "model": "reikosbuilding:block/exterior_red_brick_corner_b",
+          "y": 270
+        },
+        {
+          "model": "reikosbuilding:block/exterior_red_brick_corner_b_2",
+          "y": 270
+        },
+        {
+          "model": "reikosbuilding:block/exterior_red_brick_corner_b_3",
+          "y": 270
+        }
+      ]
     },
     {
       "when": {
         "facing": "south",
         "exterior": "stone_veneer"
       },
-      "apply": {
-        "model": "reikosbuilding:block/exterior_stone_veneer_corner_b",
-        "y": 270
-      }
+      "apply": [
+        {
+          "model": "reikosbuilding:block/exterior_stone_veneer_corner_b",
+          "y": 270
+        },
+        {
+          "model": "reikosbuilding:block/exterior_stone_veneer_corner_b_2",
+          "y": 270
+        },
+        {
+          "model": "reikosbuilding:block/exterior_stone_veneer_corner_b_3",
+          "y": 270
+        }
+      ]
     },
     {
       "when": {
@@ -797,10 +971,20 @@
         "facing": "west",
         "exterior": "cedar_shingle"
       },
-      "apply": {
-        "model": "reikosbuilding:block/exterior_cedar_shingle_corner_a",
-        "y": 270
-      }
+      "apply": [
+        {
+          "model": "reikosbuilding:block/exterior_cedar_shingle_corner_a",
+          "y": 270
+        },
+        {
+          "model": "reikosbuilding:block/exterior_cedar_shingle_corner_a_2",
+          "y": 270
+        },
+        {
+          "model": "reikosbuilding:block/exterior_cedar_shingle_corner_a_3",
+          "y": 270
+        }
+      ]
     },
     {
       "when": {
@@ -817,20 +1001,40 @@
         "facing": "west",
         "exterior": "red_brick"
       },
-      "apply": {
-        "model": "reikosbuilding:block/exterior_red_brick_corner_a",
-        "y": 270
-      }
+      "apply": [
+        {
+          "model": "reikosbuilding:block/exterior_red_brick_corner_a",
+          "y": 270
+        },
+        {
+          "model": "reikosbuilding:block/exterior_red_brick_corner_a_2",
+          "y": 270
+        },
+        {
+          "model": "reikosbuilding:block/exterior_red_brick_corner_a_3",
+          "y": 270
+        }
+      ]
     },
     {
       "when": {
         "facing": "west",
         "exterior": "stone_veneer"
       },
-      "apply": {
-        "model": "reikosbuilding:block/exterior_stone_veneer_corner_a",
-        "y": 270
-      }
+      "apply": [
+        {
+          "model": "reikosbuilding:block/exterior_stone_veneer_corner_a",
+          "y": 270
+        },
+        {
+          "model": "reikosbuilding:block/exterior_stone_veneer_corner_a_2",
+          "y": 270
+        },
+        {
+          "model": "reikosbuilding:block/exterior_stone_veneer_corner_a_3",
+          "y": 270
+        }
+      ]
     },
     {
       "when": {
@@ -892,9 +1096,17 @@
         "facing": "west",
         "exterior": "cedar_shingle"
       },
-      "apply": {
-        "model": "reikosbuilding:block/exterior_cedar_shingle_corner_b"
-      }
+      "apply": [
+        {
+          "model": "reikosbuilding:block/exterior_cedar_shingle_corner_b"
+        },
+        {
+          "model": "reikosbuilding:block/exterior_cedar_shingle_corner_b_2"
+        },
+        {
+          "model": "reikosbuilding:block/exterior_cedar_shingle_corner_b_3"
+        }
+      ]
     },
     {
       "when": {
@@ -910,18 +1122,34 @@
         "facing": "west",
         "exterior": "red_brick"
       },
-      "apply": {
-        "model": "reikosbuilding:block/exterior_red_brick_corner_b"
-      }
+      "apply": [
+        {
+          "model": "reikosbuilding:block/exterior_red_brick_corner_b"
+        },
+        {
+          "model": "reikosbuilding:block/exterior_red_brick_corner_b_2"
+        },
+        {
+          "model": "reikosbuilding:block/exterior_red_brick_corner_b_3"
+        }
+      ]
     },
     {
       "when": {
         "facing": "west",
         "exterior": "stone_veneer"
       },
-      "apply": {
-        "model": "reikosbuilding:block/exterior_stone_veneer_corner_b"
-      }
+      "apply": [
+        {
+          "model": "reikosbuilding:block/exterior_stone_veneer_corner_b"
+        },
+        {
+          "model": "reikosbuilding:block/exterior_stone_veneer_corner_b_2"
+        },
+        {
+          "model": "reikosbuilding:block/exterior_stone_veneer_corner_b_3"
+        }
+      ]
     },
     {
       "when": {

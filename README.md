@@ -23,4 +23,5 @@ NeoForge mod for Minecraft 1.21.1. Houses go up in the order real ones do, and e
 ## Development
 
 - `./gradlew runClient` starts the game with the mod; `./gradlew build` puts the jar in `build/libs`. Needs Java 21.
-- Textures, models, recipes, loot tables, tags and names are generated. Edit `tools/generate_assets.py` and run `python3 tools/generate_assets.py` instead of editing the JSON or PNG files.
+- Textures, models, recipes, loot tables, tags and names are generated. Edit `tools/generate_assets.py` and run `python3 tools/generate_assets.py` instead of editing the JSON or PNG files. It needs numpy and Pillow. `tools/textures.py` paints the block textures and `tools/relief.py` shapes the parts that stand out, such as laps, stones and shingles.
+- Models with `"loader": "reikosbuilding:relief"` light the edges of raised parts from the open side of the wall. Walls covered on both sides leave out their framing, which keeps finished houses cheap to draw.

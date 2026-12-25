@@ -1,0 +1,179 @@
+package com.reiko.building.client;
+
+import com.google.gson.JsonDeserializationContext;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Function;
+import java.util.function.Predicate;
+import javax.annotation.Nullable;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.renderer.block.model.BlockElement;
+import net.minecraft.client.renderer.block.model.BlockElementFace;
+import net.minecraft.client.renderer.block.model.BlockModel;
+import net.minecraft.client.renderer.block.model.ItemOverrides;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.ModelBaker;
+import net.minecraft.client.resources.model.ModelState;
+import net.minecraft.client.resources.model.MultiPartBakedModel;
+import net.minecraft.core.Direction;
+import net.minecraft.util.GsonHelper;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.client.ChunkRenderTypeSet;
+import net.neoforged.neoforge.client.RenderTypeGroup;
+import net.neoforged.neoforge.client.model.BakedModelWrapper;
+import net.neoforged.neoforge.client.model.IModelBuilder;
+import net.neoforged.neoforge.client.model.data.ModelData;
+import net.neoforged.neoforge.client.model.geometry.IGeometryBakingContext;
+import net.neoforged.neoforge.client.model.geometry.IGeometryLoader;
+import net.neoforged.neoforge.client.model.geometry.IUnbakedGeometry;
+import net.neoforged.neoforge.common.util.ConcatenatedListView;
+import net.neoforged.neoforge.common.util.TriState;
+import org.apache.commons.lang3.tuple.Pair;
+
+/**
+ * Ordinary block elements that stand out of a flat finish. The game lights the edge of a brick or a board from the
+ * block beside it, which for a wall is the inside of the next wall, where it is dark. Elements here name the side
+ * their finish faces ("front"). Edges that hide together with that side are drawn in a layer of their own without
+ * smooth lighting, because only then does the game light them from the open side of the wall.
+ */
+public class ReliefModel implements IUnbakedGeometry<ReliefModel> {
+    /** Vanilla draws grass blocks in this layer, so it is rarely an extra one. No other model of this mod uses it. */
+    private static final RenderType EDGE_LAYER = RenderType.cutoutMipped();
+    private static final int VERTEX_SIZE = DefaultVertexFormat.BLOCK.getVertexSize() / Integer.BYTES;
+    private static final int COLOR = DefaultVertexFormat.BLOCK.getOffset(VertexFormatElement.COLOR) / Integer.BYTES;
+
+    private record Part(BlockElement element, @Nullable Direction front) {
+        boolean isEdge(Direction side, BlockElementFace face) {
+            return front != null && side.getAxis() != front.getAxis() && face.cullForDirection() == front;
+        }
+    }
+
+    private final List<Part> parts;
+
+    private ReliefModel(List<Part> parts) {
+        this.parts = parts;
+    }
+
+    @Override
+    public BakedModel bake(IGeometryBakingContext context, ModelBaker baker, Function<Material, TextureAtlasSprite> sprites,
+                           ModelState state, ItemOverrides overrides) {
+        TextureAtlasSprite particle = sprites.apply(context.getMaterial("particle"));
+        IModelBuilder<?> faces = IModelBuilder.of(context.useAmbientOcclusion(), context.useBlockLight(), context.isGui3d(),
+                context.getTransforms(), overrides, particle, RenderTypeGroup.EMPTY);
+        IModelBuilder<?> edges = IModelBuilder.of(false, context.useBlockLight(), context.isGui3d(),
+                context.getTransforms(), overrides, particle, RenderTypeGroup.EMPTY);
+        for (Part part : parts) {
+            part.element.faces.forEach((side, face) -> {
+                BakedQuad quad = BlockModel.bakeFace(part.element, face, sprites.apply(context.getMaterial(face.texture())), side, state);
+                boolean edge = part.isEdge(side, face);
+                IModelBuilder<?> builder = edge ? edges : faces;
+                if (edge) {
+                    quad = litFrom(quad, state.getRotation().rotateTransform(part.front));
+                }
+                if (face.cullForDirection() == null) {
+                    builder.addUnculledFace(quad);
+                } else {
+                    builder.addCulledFace(state.getRotation().rotateTransform(face.cullForDirection()), quad);
+                }
+            });
+        }
+        return new Baked(faces.build(), edges.build());
+    }
+
+    private static BakedQuad litFrom(BakedQuad edge, Direction front) {
+        int shade = switch (edge.getDirection()) {
+            case UP -> 240;
+            case DOWN -> 140;
+            default -> 190;
+        };
+        int[] vertices = edge.getVertices().clone();
+        for (int i = COLOR; i < vertices.length; i += VERTEX_SIZE) {
+            vertices[i] = 0xFF000000 | shade << 16 | shade << 8 | shade;
+        }
+        return new BakedQuad(vertices, edge.getTintIndex(), front, edge.getSprite(), edge.isShade(), false);
+    }
+
+    /** The faces of a finish, and its edges in their own layer. */
+    private static final class Baked extends BakedModelWrapper<BakedModel> {
+        private final BakedModel edges;
+
+        private Baked(BakedModel faces, BakedModel edges) {
+            super(faces);
+            this.edges = edges;
+        }
+
+        @Override
+        public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource random) {
+            return getQuads(state, side, random, ModelData.EMPTY, null);
+        }
+
+        @Override
+        public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource random, ModelData data, @Nullable RenderType layer) {
+            if (layer == EDGE_LAYER) {
+                return edges.getQuads(state, side, random, data, null);
+            }
+            List<BakedQuad> faces = originalModel.getQuads(state, side, random, data, null);
+            return layer == null ? ConcatenatedListView.of(faces, edges.getQuads(state, side, random, data, null)) : faces;
+        }
+
+        @Override
+        public ChunkRenderTypeSet getRenderTypes(BlockState state, RandomSource random, ModelData data) {
+            return ChunkRenderTypeSet.union(super.getRenderTypes(state, random, data), ChunkRenderTypeSet.of(EDGE_LAYER));
+        }
+
+        @Override
+        public TriState useAmbientOcclusion(BlockState state, ModelData data, RenderType layer) {
+            return smoothLighting(super.useAmbientOcclusion(state, data, layer), layer);
+        }
+
+        @Override
+        public BakedModel applyTransform(ItemDisplayContext context, PoseStack pose, boolean leftHand) {
+            originalModel.applyTransform(context, pose, leftHand);
+            return this;
+        }
+
+        @Override
+        public List<BakedModel> getRenderPasses(ItemStack stack, boolean fabulous) {
+            return List.of(this);
+        }
+    }
+
+    /** A multipart asks only its first part about smooth lighting, so it has to be told about the edges. */
+    static final class MultiPart extends MultiPartBakedModel {
+        MultiPart(List<Pair<Predicate<BlockState>, BakedModel>> selectors) {
+            super(selectors);
+        }
+
+        @Override
+        public TriState useAmbientOcclusion(BlockState state, ModelData data, RenderType layer) {
+            return smoothLighting(super.useAmbientOcclusion(state, data, layer), layer);
+        }
+    }
+
+    private static TriState smoothLighting(TriState usual, RenderType layer) {
+        return layer == EDGE_LAYER ? TriState.FALSE : usual;
+    }
+
+    public static final class Loader implements IGeometryLoader<ReliefModel> {
+        @Override
+        public ReliefModel read(JsonObject json, JsonDeserializationContext context) {
+            List<Part> parts = new ArrayList<>();
+            for (JsonElement element : GsonHelper.getAsJsonArray(json, "elements")) {
+                String front = GsonHelper.getAsString(element.getAsJsonObject(), "front", null);
+                parts.add(new Part(context.deserialize(element, BlockElement.class), front == null ? null : Direction.byName(front)));
+            }
+            return new ReliefModel(parts);
+        }
+    }
+}

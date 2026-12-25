@@ -1,0 +1,7 @@
+{
+  "parent": "reikosbuilding:block/exterior_red_brick_corner_a",
+  "textures": {
+    "front": "reikosbuilding:block/red_brick_3",
+    "particle": "reikosbuilding:block/red_brick_3"
+  }
+}

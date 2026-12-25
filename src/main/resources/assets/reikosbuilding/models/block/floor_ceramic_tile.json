@@ -1,11 +1,103 @@
 {
   "parent": "minecraft:block/block",
+  "loader": "reikosbuilding:relief",
   "textures": {
-    "top": "reikosbuilding:block/ceramic_tile",
+    "front": "reikosbuilding:block/ceramic_tile",
     "core": "reikosbuilding:block/subfloor",
+    "back": "reikosbuilding:block/subfloor",
     "particle": "reikosbuilding:block/ceramic_tile"
   },
   "elements": [
+    {
+      "from": [
+        0,
+        15.75,
+        0.0
+      ],
+      "to": [
+        16,
+        16,
+        7.5
+      ],
+      "front": "up",
+      "faces": {
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            7.5
+          ],
+          "texture": "#front",
+          "cullface": "up"
+        },
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            0.4
+          ],
+          "texture": "#front",
+          "cullface": "up"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            7.1,
+            16.0,
+            7.5
+          ],
+          "texture": "#front",
+          "cullface": "up"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        15.75,
+        8.0
+      ],
+      "to": [
+        16,
+        16,
+        15.5
+      ],
+      "front": "up",
+      "faces": {
+        "up": {
+          "uv": [
+            0.0,
+            8.0,
+            16.0,
+            15.5
+          ],
+          "texture": "#front",
+          "cullface": "up"
+        },
+        "north": {
+          "uv": [
+            0.0,
+            8.0,
+            16.0,
+            8.4
+          ],
+          "texture": "#front",
+          "cullface": "up"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            15.1,
+            16.0,
+            15.5
+          ],
+          "texture": "#front",
+          "cullface": "up"
+        }
+      }
+    },
     {
       "from": [
         0,
@@ -14,10 +106,32 @@
       ],
       "to": [
         16,
-        16,
+        15.75,
         16
       ],
+      "front": "up",
       "faces": {
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#front",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#back"
+        },
+        "east": {
+          "texture": "#core",
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#core",
+          "cullface": "west"
+        },
         "north": {
           "texture": "#core",
           "cullface": "north"
@@ -25,21 +139,6 @@
         "south": {
           "texture": "#core",
           "cullface": "south"
-        },
-        "west": {
-          "texture": "#core",
-          "cullface": "west"
-        },
-        "east": {
-          "texture": "#core",
-          "cullface": "east"
-        },
-        "up": {
-          "texture": "#top",
-          "cullface": "up"
-        },
-        "down": {
-          "texture": "#core"
         }
       }
     }

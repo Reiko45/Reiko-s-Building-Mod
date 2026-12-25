@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:block/block",
-  "render_type": "minecraft:cutout",
+  "render_type": "minecraft:translucent",
+  "ambientocclusion": false,
   "textures": {
     "glass": "reikosbuilding:block/glass",
     "particle": "reikosbuilding:block/vinyl"
@@ -10,12 +11,12 @@
       "from": [
         0,
         0,
-        7.5
+        7.8
       ],
       "to": [
         16,
         16,
-        8.5
+        8.2
       ],
       "faces": {
         "north": {

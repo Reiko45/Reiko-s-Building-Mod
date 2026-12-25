@@ -1,5 +1,6 @@
 {
   "parent": "minecraft:block/block",
+  "loader": "reikosbuilding:relief",
   "textures": {
     "front": "reikosbuilding:block/wrapped",
     "core": "reikosbuilding:block/sheathing",
@@ -18,8 +19,15 @@
         16,
         2
       ],
+      "front": "north",
       "faces": {
         "north": {
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ],
           "texture": "#front",
           "cullface": "north"
         },

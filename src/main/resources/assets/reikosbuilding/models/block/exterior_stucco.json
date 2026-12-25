@@ -1,9 +1,11 @@
 {
   "parent": "minecraft:block/block",
+  "loader": "reikosbuilding:relief",
   "textures": {
     "front": "reikosbuilding:block/stucco",
     "core": "reikosbuilding:block/sheathing",
     "back": "reikosbuilding:block/sheathing",
+    "trim": "reikosbuilding:block/vinyl",
     "particle": "reikosbuilding:block/stucco"
   },
   "elements": [
@@ -11,15 +13,22 @@
       "from": [
         0,
         0,
-        0
+        0.3
       ],
       "to": [
         16,
         16,
         2
       ],
+      "front": "north",
       "faces": {
         "north": {
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ],
           "texture": "#front",
           "cullface": "north"
         },

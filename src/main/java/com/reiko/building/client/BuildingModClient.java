@@ -13,7 +13,12 @@ import net.neoforged.neoforge.client.event.ModelEvent;
 @Mod(value = BuildingMod.MODID, dist = Dist.CLIENT)
 public class BuildingModClient {
     public BuildingModClient(IEventBus modBus) {
+        modBus.addListener(BuildingModClient::registerLoaders);
         modBus.addListener(BuildingModClient::sharePartLists);
+    }
+
+    private static void registerLoaders(ModelEvent.RegisterGeometryLoaders event) {
+        event.register(ResourceLocation.fromNamespaceAndPath(BuildingMod.MODID, "relief"), new ReliefModel.Loader());
     }
 
     /**
@@ -27,8 +32,7 @@ public class BuildingModClient {
             if (!location.id().getNamespace().equals(BuildingMod.MODID) || !(model instanceof MultiPartBakedModel multipart)) {
                 return model;
             }
-            MultiPartBakedModel source = first.putIfAbsent(location.id(), multipart);
-            return source == null ? multipart : new MultiPartBakedModel(source.selectors);
+            return new ReliefModel.MultiPart(first.computeIfAbsent(location.id(), id -> multipart).selectors);
         });
     }
 }

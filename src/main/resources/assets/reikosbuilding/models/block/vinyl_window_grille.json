@@ -1,0 +1,62 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "vinyl": "reikosbuilding:block/vinyl",
+    "particle": "reikosbuilding:block/vinyl"
+  },
+  "elements": [
+    {
+      "from": [
+        7.6,
+        0,
+        7.4
+      ],
+      "to": [
+        8.4,
+        16,
+        8.6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#vinyl"
+        },
+        "south": {
+          "texture": "#vinyl"
+        },
+        "west": {
+          "texture": "#vinyl"
+        },
+        "east": {
+          "texture": "#vinyl"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        7.6,
+        7.4
+      ],
+      "to": [
+        16,
+        8.4,
+        8.6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#vinyl"
+        },
+        "south": {
+          "texture": "#vinyl"
+        },
+        "up": {
+          "texture": "#vinyl"
+        },
+        "down": {
+          "texture": "#vinyl"
+        }
+      }
+    }
+  ]
+}

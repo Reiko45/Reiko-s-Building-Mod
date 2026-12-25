@@ -1,0 +1,40 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "stud": "reikosbuilding:block/lumber_vertical",
+    "plate": "reikosbuilding:block/lumber",
+    "particle": "reikosbuilding:block/lumber_vertical"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        2
+      ],
+      "to": [
+        16,
+        16,
+        14
+      ],
+      "faces": {
+        "west": {
+          "texture": "#stud",
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#stud",
+          "cullface": "east"
+        },
+        "up": {
+          "texture": "#plate",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#plate",
+          "cullface": "down"
+        }
+      }
+    }
+  ]
+}

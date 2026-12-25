@@ -1,0 +1,26 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "back": "reikosbuilding:block/drywall_back",
+    "particle": "reikosbuilding:block/drywall_back"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        2
+      ],
+      "to": [
+        16,
+        16,
+        2
+      ],
+      "faces": {
+        "south": {
+          "texture": "#back"
+        }
+      }
+    }
+  ]
+}

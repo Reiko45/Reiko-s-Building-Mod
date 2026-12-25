@@ -1,25 +1,69 @@
 {
   "parent": "minecraft:block/block",
+  "loader": "reikosbuilding:relief",
   "textures": {
     "front": "reikosbuilding:block/stucco",
     "core": "reikosbuilding:block/sheathing",
     "back": "reikosbuilding:block/sheathing",
+    "trim": "reikosbuilding:block/vinyl",
     "particle": "reikosbuilding:block/stucco"
   },
   "elements": [
     {
       "from": [
-        2,
+        0.3000000000000007,
         0,
         0
+      ],
+      "to": [
+        2.5,
+        16,
+        0.3
+      ],
+      "front": "north",
+      "faces": {
+        "north": {
+          "uv": [
+            13.5,
+            0.0,
+            15.7,
+            16.0
+          ],
+          "texture": "#trim",
+          "cullface": "north"
+        },
+        "east": {
+          "uv": [
+            13.5,
+            0.0,
+            13.9,
+            16.0
+          ],
+          "texture": "#trim",
+          "cullface": "north"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        0,
+        0.3
       ],
       "to": [
         16,
         16,
         2
       ],
+      "front": "north",
       "faces": {
         "north": {
+          "uv": [
+            0.0,
+            0.0,
+            14.0,
+            16.0
+          ],
           "texture": "#front",
           "cullface": "north"
         },
@@ -42,17 +86,24 @@
     },
     {
       "from": [
+        0.3,
         0,
-        0,
-        0
+        0.3
       ],
       "to": [
         2,
         16,
         2
       ],
+      "front": "north",
       "faces": {
         "north": {
+          "uv": [
+            14.0,
+            0.0,
+            15.7,
+            16.0
+          ],
           "texture": "#front",
           "cullface": "north"
         }

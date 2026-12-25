@@ -1,7 +1,7 @@
 """Generates every texture, model, blockstate, recipe, loot table, tag and language entry.
 
 Run from the project root after changing anything here:  python3 tools/generate_assets.py
-Needs numpy and Pillow. Output replaces src/main/resources/assets and src/main/resources/data.
+Textures are painted in textures.py. Needs numpy and Pillow. Output replaces src/main/resources/assets and src/main/resources/data.
 """
 import json, shutil
 from pathlib import Path
@@ -9,11 +9,15 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
+import relief
+import textures
+from textures import EXTRAS, VARIED
+
 MOD = "reikosbuilding"
 ROOT = Path("src/main/resources")
 ASSETS = ROOT / "assets" / MOD
 DATA = ROOT / "data"
-N = 32
+N = 32  # item icons
 
 INTERIOR_PAINTS = {"white": (238, 236, 230), "cream": (236, 222, 190), "gray": (178, 180, 181), "sage": (158, 173, 146),
                    "navy": (50, 66, 97), "terracotta": (189, 112, 83), "blush": (223, 184, 175), "charcoal": (72, 75, 80)}
@@ -27,312 +31,19 @@ INSULATION = ["fiberglass", "mineral_wool", "spray_foam"]
 
 # ---------------------------------------------------------------- textures
 
-def rng(name):
-    return np.random.default_rng(sum(ord(c) * (i + 7) for i, c in enumerate(name)))
-
-
-def flat(color):
-    return np.ones((N, N, 3)) * np.array(color, float)
-
-
-def smooth(r, passes=2):
-    """Tileable soft noise, roughly -1..1."""
-    a = r.standard_normal((N, N))
-    for _ in range(passes):
-        a = (a + np.roll(a, 1, 0) + np.roll(a, -1, 0) + np.roll(a, 1, 1) + np.roll(a, -1, 1)) / 5
-    return a / (np.abs(a).max() + 1e-6)
-
-
-def noise(name, color, fine=4, soft=6):
-    r = rng(name)
-    return flat(color) + (r.standard_normal((N, N)) * fine)[..., None] + (smooth(r) * soft)[..., None]
-
-
-def grain(name, color, amount=10, vertical=False):
-    r = rng(name)
-    rows = np.repeat(r.standard_normal((N, 1)), N, 1) * .6 + smooth(r, 1) * .7
-    a = flat(color) + (rows * amount)[..., None]
-    return a.transpose(1, 0, 2) if vertical else a
-
-
-def scale(a, ys, xs, f):
-    a[ys, xs] = a[ys, xs] * f
-
-
-def blocks(name, mortar, colors, cells, vary=8, bevel=True, base=None):
-    """Fills rectangles (x, y, w, h, colour index), wrapping round the edges, over a mortar colour."""
-    r = rng(name)
-    a = noise(name + "m", mortar, 4, 3)
-    for x, y, w, h, c in cells:
-        col = np.array(colors[c % len(colors)], float) + r.normal(0, vary)
-        for j in range(h):
-            for i in range(w):
-                f = 1.0
-                if bevel:
-                    f = 1.1 if j == 0 or i == 0 else .86 if j == h - 1 or i == w - 1 else 1
-                a[(y + j) % N, (x + i) % N] = (col + r.normal(0, 4)) * f
-    return a
-
-
-def planks(name, color, h, vertical=False, gap=.55, amount=9, joints=True):
-    r = rng(name)
-    a = np.zeros((N, N, 3))
-    for k in range(0, N, h):
-        a[k:k + h] = grain(f"{name}{k}", np.array(color) * (1 + r.normal(0, .06)), amount)[k:k + h]
-        scale(a, k + h - 1, slice(None), gap)
-        scale(a, k, slice(None), 1.07)
-        if joints:
-            scale(a, slice(k, k + h), int(r.integers(2, N - 2)), gap)
-    return a.transpose(1, 0, 2) if vertical else a
-
-
-def lap(name, color, h=8):
-    a = grain(name, color, 3)
-    for k in range(0, N, h):
-        for j in range(h):
-            scale(a, k + j, slice(None), 1.04 - .012 * j)
-        scale(a, k + h - 1, slice(None), .66)
-        scale(a, k, slice(None), 1.03)
-    return a
-
-
-def shingles(name, colors, h, w, gap=.5, ragged=0):
-    r = rng(name)
-    a = np.zeros((N, N, 3))
-    for row, y in enumerate(range(0, N, h)):
-        off = (row % 2) * (w // 2)
-        for i, x in enumerate(range(0, N, w)):
-            col = np.array(colors[int(r.integers(len(colors)))], float)
-            drop = int(r.integers(0, ragged + 1))
-            for j in range(h):
-                for k in range(w):
-                    f = 1.08 - .16 * j / h
-                    if j >= h - 1 - drop:
-                        f = gap
-                    if k == w - 1:
-                        f *= .72
-                    a[y + j, (x + k + off) % N] = (col + r.normal(0, 5)) * f
-    return a
-
-
-def osb(name, color):
-    r = rng(name)
-    im = Image.fromarray(np.clip(flat(color), 0, 255).astype("uint8"))
-    d = ImageDraw.Draw(im)
-    for _ in range(150):
-        x, y, t, l = r.uniform(0, N), r.uniform(0, N), r.uniform(0, np.pi), r.uniform(2, 5)
-        f = r.uniform(.78, 1.15)
-        c = tuple(int(v * f) for v in color)
-        for ox in (-N, 0, N):
-            for oy in (-N, 0, N):
-                d.line([x + ox, y + oy, x + ox + l * np.cos(t), y + oy + l * np.sin(t)], fill=c, width=int(r.integers(1, 3)))
-    return np.array(im, float)
-
-
-def tiles(name, color, grout, size, vary=4, veins=False):
-    cells = [(x, y, size - 1, size - 1, 0) for y in range(0, N, size) for x in range(0, N, size)]
-    a = blocks(name, grout, [color], cells, vary, True)
-    if veins:
-        v = smooth(rng(name + "v"), 5)
-        a[np.abs(v) < .07] *= .86
-    return a
-
-
 def make_textures():
-    t = {}
-    t["lumber"] = grain("lumber", (214, 178, 122), 9)
-    t["lumber_vertical"] = grain("lumber", (214, 178, 122), 9, True)
-    t["steel"] = grain("steel", (172, 178, 184), 4)
-    t["steel_vertical"] = grain("steel", (172, 178, 184), 4, True)
-    for y in (6, 22):
-        t["steel_vertical"][y:y + 4, 14:18] = (92, 96, 102)
-    t["steel_beam"] = noise("beam", (120, 62, 48), 3, 7)
-    t["lvl_side"] = grain("lvl", (196, 152, 96), 12)
-    t["lvl_end"] = grain("lvlend", (186, 142, 90), 5)
-    for y in range(0, N, 3):
-        scale(t["lvl_end"], y, slice(None), .72)
-
-    # Insulation
-    t["fiberglass"] = noise("fg", (240, 158, 178), 9, 22)
-    t["mineral_wool"] = noise("mw", (150, 146, 118), 11, 18)
-    foam = noise("sf", (236, 220, 160), 3, 5)
-    bump = smooth(rng("foam"), 4)
-    t["spray_foam"] = foam * (1 + .13 * (np.roll(bump, 1, 0) - np.roll(bump, -1, 0) + bump * .6))[..., None]
-
-    # Interior
-    t["drywall"] = noise("dw", (206, 204, 196), 1.5, 2)
-    t["drywall_back"] = noise("dwb", (164, 148, 126), 3, 4)
-    for x, y in [(8, 4), (24, 4), (8, 16), (24, 16), (8, 28), (24, 28)]:
-        t["drywall"][y, x] = (120, 120, 120)
-    t["drywall"][:, 0] *= .84
-    t["drywall"][0, :] *= .84
-    tp = noise("dw", (206, 204, 196), 1.5, 2)
-    mud = np.array((240, 239, 233))
-    wob = rng("mud").integers(-1, 2, N)
-    for i in range(N):
-        tp[i, :4 + wob[i]] = mud
-        tp[i, N - 3 + wob[i]:] = mud
-        tp[:3 + wob[i], i] = mud
-        tp[N - 3 + wob[i]:, i] = mud
-    for x, y in [(8, 9), (24, 9), (8, 16), (24, 16), (8, 23), (24, 23)]:
-        tp[y - 1:y + 2, x - 1:x + 2] = mud
-    t["taped"] = tp + rng("t2").normal(0, 1.2, (N, N, 1))
-    for c, rgb in INTERIOR_PAINTS.items():
-        t[c + "_paint"] = noise(c, rgb, 1.3, 2)
-    wp = noise("wp", (222, 214, 196), 1, 2)
-    im = Image.fromarray(np.clip(wp, 0, 255).astype("uint8"))
-    d = ImageDraw.Draw(im)
-    for cx, cy in [(8, 9), (24, 24)]:
-        d.line([cx, cy - 7, cx, cy + 7], fill=(140, 152, 128))
-        for k in (-5, -1, 3):
-            d.ellipse([cx - 5, cy + k, cx - 1, cy + k + 2], fill=(158, 170, 144))
-            d.ellipse([cx + 1, cy + k - 1, cx + 5, cy + k + 1], fill=(158, 170, 144))
-        d.ellipse([cx - 2, cy - 9, cx + 2, cy - 5], fill=(190, 134, 122))
-    t["wallpaper"] = np.array(im, float)
-    t["shiplap"] = planks("ship", (232, 230, 223), 8, gap=.66, amount=2.5, joints=False)
-    wc = flat((236, 234, 228)) + rng("wc").normal(0, 1, (N, N, 1))
-    wc[:3] *= 1.02
-    scale(wc, 3, slice(None), .74)
-    wc[28:] *= .98
-    scale(wc, 27, slice(None), .8)
-    for x0 in (3, 19):
-        wc[7:24, x0:x0 + 10] *= .95
-        scale(wc, 7, slice(x0, x0 + 10), .76)
-        scale(wc, slice(7, 24), x0, .8)
-        scale(wc, 23, slice(x0, x0 + 10), 1.1)
-        scale(wc, slice(7, 24), x0 + 9, 1.1)
-    t["wainscoting"] = wc
-    t["wood_paneling"] = planks("panel", (142, 94, 58), 8, True, .5, 11, False)
-    t["subway_tile"] = blocks("subway", (190, 188, 182), [(240, 241, 238)],
-                              [(x + (y // 8 % 2) * 8, y, 15, 7, 0) for y in range(0, N, 8) for x in (0, 16)], 3)
-    pc = noise("pc", (234, 232, 226), 2, 2)
-    dots = rng("pcd").random((N, N))
-    pc[dots > .72] *= 1.05
-    pc[np.roll(dots, 1, 0) > .72] *= .87
-    t["popcorn"] = pc
-    t["beadboard"] = planks("bead", (236, 234, 227), 4, True, .78, 1.5, False)
-
-    # Exterior
-    t["sheathing"] = osb("osb", (202, 162, 104))
-    ww = noise("wrap", (232, 236, 240), 1.5, 5)
-    im = Image.fromarray(np.clip(ww, 0, 255).astype("uint8"))
-    d = ImageDraw.Draw(im)
-    for x, y in [(3, 7), (19, 23)]:
-        d.polygon([(x, y + 3), (x + 4, y - 1), (x + 8, y + 3)], fill=(96, 132, 178))
-        d.rectangle([x + 2, y + 3, x + 6, y + 5], fill=(96, 132, 178))
-    t["wrapped"] = np.array(im, float)
-    t["white_siding"] = lap("ws", (232, 233, 230))
-    t["gray_siding"] = lap("gs", (142, 149, 155))
-    t["blue_siding"] = lap("bs", (98, 124, 150))
-    t["cedar_shingle"] = shingles("cs", [(172, 118, 74), (156, 104, 64), (186, 132, 86), (146, 98, 64)], 8, 8, .5, 1)
-    bb = grain("bb", (222, 220, 212), 4, True)
-    for x in (0, 16):
-        bb[:, x:x + 4] *= 1.05
-        scale(bb, slice(None), x + 4, .66)
-        scale(bb, slice(None), (x - 1) % N, .84)
-    t["board_batten"] = bb
-    t["red_brick"] = blocks("rb", (182, 174, 162), [(158, 78, 60), (142, 66, 52), (170, 90, 68), (128, 62, 52)],
-                            [(x + (y // 8 % 2) * 8, y, 15, 7, int(rng(f"rb{x}{y}").integers(4))) for y in range(0, N, 8) for x in (0, 16)], 6)
-    t["stone_veneer"] = blocks("sv", (112, 108, 102), [(158, 152, 142), (134, 130, 124), (176, 164, 146), (120, 120, 120)],
-                               [(0, 0, 13, 9, 0), (14, 0, 17, 5, 1), (14, 6, 9, 9, 2), (24, 6, 14, 9, 3), (6, 10, 7, 5, 1),
-                                (0, 16, 9, 7, 2), (10, 16, 12, 10, 3), (23, 16, 8, 7, 0), (23, 24, 17, 7, 1), (8, 27, 14, 4, 2), (8, 24, 1, 2, 0)], 6)
-    t["stucco"] = noise("st", (220, 206, 180), 6, 8)
-
-    # Floors
-    t["subfloor"] = grain("ply", (210, 176, 126), 7)
-    scale(t["subfloor"], 0, slice(None), .74)
-    scale(t["subfloor"], slice(None), 0, .74)
-    t["oak_hardwood"] = planks("oak", (186, 138, 84), 8)
-    t["walnut_hardwood"] = planks("wal", (104, 70, 48), 8)
-    t["gray_carpet"] = noise("gc", (142, 142, 146), 10, 4)
-    t["beige_carpet"] = noise("bc", (204, 188, 160), 10, 4)
-    t["ceramic_tile"] = tiles("ct", (206, 196, 180), (148, 142, 134), 16)
-    t["marble_tile"] = tiles("mt", (236, 236, 236), (184, 184, 186), 16, 2, True)
-
-    # Roof
-    t["underlayment"] = noise("ul", (58, 60, 64), 3, 3)
-    for y in (10, 26):
-        t["underlayment"][y] = (108, 110, 114)
-    t["charcoal_shingle"] = shingles("ch", [(66, 68, 72), (76, 78, 82), (58, 60, 64)], 8, 8)
-    t["brown_shingle"] = shingles("br", [(104, 80, 62), (118, 92, 70), (92, 70, 54)], 8, 8)
-    seam = noise("ss", (86, 98, 106), 1.5, 3)
-    for x in (0, 16):
-        scale(seam, slice(None), x, 1.35)
-        scale(seam, slice(None), x + 1, 1.15)
-        scale(seam, slice(None), x + 2, .7)
-    t["standing_seam"] = seam
-    clay = shingles("cl", [(184, 98, 64), (196, 110, 72), (170, 88, 58)], 16, 8, .5)
-    t["clay_tile"] = clay * (1 + .24 * np.sin((np.arange(N) % 8 + .5) / 8 * np.pi) - .14)[None, :, None]
-    t["slate"] = shingles("sl", [(88, 98, 110), (76, 86, 98), (100, 106, 114), (92, 92, 104)], 8, 16)
-    t["cedar_shake"] = shingles("ck", [(150, 122, 92), (134, 108, 82), (166, 136, 104)], 16, 8, .45, 3)
-    under = t["sheathing"] * .9
-    for x in (6, 22):
-        under[:, x:x + 4] = t["lumber_vertical"][:, x:x + 4]
-        scale(under, slice(None), x + 4, .7)
-    t["roof_underside"] = under
-    open_rafters = np.zeros((N, N, 4))
-    for x in (6, 22):
-        open_rafters[:, x:x + 4, :3] = t["lumber_vertical"][:, x:x + 4]
-        open_rafters[:, x:x + 4, 3] = 255
-    open_rafters[:3, :, :3] = t["lumber"][:3]
-    open_rafters[:3, :, 3] = 255
-    open_rafters[-3:, :, :3] = t["lumber"][-3:]
-    open_rafters[-3:, :, 3] = 255
-    t["rafters"] = open_rafters
-
-    # Foundation
-    t["compacted_gravel"] = noise("cg", (138, 132, 124), 17, 10)
-    t["concrete"] = noise("con", (170, 169, 164), 3, 6)
-    for x, y in [(5, 5), (26, 5), (5, 26), (26, 26)]:
-        t["concrete"][y, x] *= .7
-    t["concrete_reinforced"] = noise("conr", (152, 153, 151), 3, 6)
-    t["concrete_reinforced"][0] *= .85
-    t["wet_concrete"] = noise("wet", (112, 112, 110), 4, 9)
-    t["cinder_block"] = blocks("cmu", (120, 119, 116), [(156, 155, 151)], [(0, 0, 31, 15, 0), (16, 16, 31, 15, 0)], 5)
-    t["cinder_block_top"] = noise("cmut", (150, 149, 145), 6, 4)
-    for x in (4, 18):
-        t["cinder_block_top"][8:24, x:x + 10] = (56, 56, 56)
-    t["damp_proofing"] = noise("dp", (38, 38, 42), 4, 8)
-    t["formwork"] = planks("fw", (190, 150, 98), 16, joints=False)
-    t["rebar"] = noise("rbr", (124, 78, 58), 9, 5)
-    t["rebar"][::4] *= .7
-
-    # Openings
-    t["vinyl"] = noise("vn", (240, 241, 241), 1, 1)
-    glass = np.zeros((N, N, 4))
-    for k in range(9):
-        for off in (6, 7, 11):
-            glass[4 + k + off, 27 - k - off if 27 - k - off >= 0 else 0] = (226, 240, 248, 255)
-    t["glass"] = glass
-    t.update(door_textures())
+    """Paints and saves every block texture. The doors come back whole as well, for their item icons."""
+    t = textures.make(INTERIOR_PAINTS)
+    for door, picture in textures.doors().items():
+        t[door + "_top"], t[door + "_bottom"] = picture[:textures.N], picture[textures.N:]
+        icon = np.concatenate([picture, np.full((*picture.shape[:2], 1), 255.0)], 2)
+        if door == "entry_door":
+            for x, y, w, h in textures.door_panels(door)[::2]:
+                icon[y:y + h, x:x + w] = (176, 206, 222, 255)
+        save("item/" + door, np.array(to_image(icon).resize((16, 32), Image.BOX).crop((-8, 0, 24, 32)), float))
     for name, a in t.items():
         save("block/" + name, a)
     return t
-
-
-def door_textures():
-    out = {}
-    for name, rgb, lite in [("interior_door", (238, 237, 232), False), ("entry_door", (122, 44, 40), True)]:
-        a = np.zeros((64, N, 4))
-        a[..., :3] = np.array(rgb) + rng(name).normal(0, 1.5, (64, N, 1))
-        a[..., 3] = 255
-        edge = lambda s, f: a.__setitem__(s, np.concatenate([a[s][..., :3] * f, a[s][..., 3:]], -1))
-        for s in [np.s_[0:1, :], np.s_[63:64, :], np.s_[:, 0:1], np.s_[:, 31:32]]:
-            edge(s, .72)
-        panels = [(5, 34, 10, 24), (18, 34, 9, 24)] + ([] if lite else [(5, 5, 10, 24), (18, 5, 9, 24)])
-        for x, y, w, h in panels:
-            edge(np.s_[y:y + 1, x:x + w], .7)
-            edge(np.s_[y:y + h, x:x + 1], .76)
-            edge(np.s_[y + h - 1:y + h, x:x + w], 1.12)
-            edge(np.s_[y:y + h, x + w - 1:x + w], 1.08)
-        if lite:
-            a[5:27, 6:26] = 0
-            for s in [np.s_[5:27, 15:17], np.s_[15:17, 6:26]]:
-                a[s] = (*[int(v * 1.1) for v in rgb], 255)
-        a[31:34, 27:30] = (196, 170, 96, 255)
-        out[name + "_top"], out[name + "_bottom"] = a[:32], a[32:]
-        save("item/" + name, np.array(to_image(a).resize((16, 32), Image.BOX).crop((-8, 0, 24, 32)), float))
-    return out
 
 
 def to_image(a):
@@ -356,7 +67,7 @@ def shade(c, f):
 def sheet_icon(tex, edge, thick=3):
     """A board lying at an angle, showing its real surface."""
     im = Image.new("RGBA", (N, N))
-    src = np.clip(tex[..., :3], 0, 255)
+    src = np.array(to_image(tex[..., :3]).resize((N, N), Image.BOX))
     px = im.load()
     for y in range(N):
         for x in range(N):
@@ -487,17 +198,31 @@ def tex(name):
     return f"{MOD}:block/{name}"
 
 
-SIDES = ["north", "south", "west", "east", "up", "down"]
+
+
+def picture_window(side, a, b):
+    """The game reads a face's part of the picture from its position, which runs off the picture for boxes that
+    reach outside the block. Those get a part moved back inside; the rest return None."""
+    (x0, y0, z0), (x1, y1, z1) = a, b
+    u, v = {"down": ((x0, x1), (16 - z1, 16 - z0)), "up": ((x0, x1), (z0, z1)), "north": ((16 - x1, 16 - x0), (16 - y1, 16 - y0)),
+            "south": ((x0, x1), (16 - y1, 16 - y0)), "west": ((z0, z1), (16 - y1, 16 - y0)), "east": ((16 - z1, 16 - z0), (16 - y1, 16 - y0))}[side]
+    if min(*u, *v) >= 0 and max(*u, *v) <= 16:
+        return None
+    inside = [(0, 16) if hi - lo > 16 else (0, hi - lo) if lo < 0 else (16 - (hi - lo), 16) if hi > 16 else (lo, hi) for lo, hi in (u, v)]
+    return [round(inside[0][0], 3), round(inside[1][0], 3), round(inside[0][1], 3), round(inside[1][1], 3)]
 
 
 def box(a, b, default, cull=False, omit=(), **faces):
     """One cuboid. With cull, faces lying on the edge of the block hide behind neighbours."""
     out = {}
     flush = {"north": a[2] == 0, "south": b[2] == 16, "west": a[0] == 0, "east": b[0] == 16, "up": b[1] == 16, "down": a[1] == 0}
-    for side in SIDES:
+    for side in relief.SIDES:
         if side in omit:
             continue
         out[side] = {"texture": "#" + faces.get(side, default)}
+        uv = picture_window(side, a, b)
+        if uv:
+            out[side]["uv"] = uv
         if cull and flush[side]:
             out[side]["cullface"] = side
     return {"from": list(a), "to": list(b), "faces": out}
@@ -511,6 +236,22 @@ def model(name, textures, elements, particle=None, **extra):
 
 def child(name, parent, textures, **extra):
     dump(ASSETS / f"models/block/{name}.json", {"parent": parent, **extra, "textures": {k: tex(v) for k, v in textures.items()}})
+
+
+def finish(name, texture, textures, elements, **extra):
+    """A model whose main picture has other paintings gets a copy for each of them."""
+    model(name, textures, elements, texture, **extra)
+    for e in EXTRAS if texture in VARIED else ():
+        child(name + e, tex(name), {**{k: texture + e for k, v in textures.items() if v == texture}, "particle": texture + e})
+
+
+def pick(name, texture, y=0, **extra):
+    """What a blockstate should show for a finish: one model, or a choice made by position."""
+    models = [use(name + e, y, **extra) for e in ("", *(EXTRAS if texture in VARIED else ()))]
+    return models if len(models) > 1 else models[0]
+
+
+RELIEF = {"loader": f"{MOD}:relief"}
 
 
 def item_model(name, parent):
@@ -536,29 +277,65 @@ def blockstate(name, obj):
 FACING_Y = {"north": 0, "east": 90, "south": 180, "west": 270}
 
 
+def steel_stud(x):
+    """A C-shaped channel: a punched web, two flanges and their returned lips."""
+    return [box((x, 1, 2), (x + .4, 15, 14), "stud", omit=("up", "down"), east="web", west="web")] + [
+        box((x + .4, 1, z), (x + 2, 15, z + .4), "stud", omit=("up", "down", "west")) for z in (2, 13.6)] + [
+        box((x + 1.6, 1, z), (x + 2, 15, z + .8), "stud", omit=("up", "down")) for z in (2.4, 12.8)]
+
+
+def steel_track(x0, x1, z0=2, z1=14):
+    out = []
+    for y, web in ((0, 0), (14, 1.6)):
+        out.append(box((x0, y + web, z0), (x1, y + web + .4, z1), "plate"))
+        out += [box((x0, y, z), (x1, y + 2, z + .4), "plate") for z in (z0, z1 - .4)]
+    return out
+
+
 def wall_models():
     # Everything is modelled for FACING=north: the FACING side is z 0-2, the framing z 2-14.
-    for m, h, v in [("wood", "lumber", "lumber_vertical"), ("steel", "steel", "steel_vertical")]:
-        t = {"plate": h, "stud": v}
-        model(f"{m}_frame", t, [
-            box((0, 0, 2), (16, 2, 14), "plate"), box((0, 14, 2), (16, 16, 14), "plate"),
-            box((3, 2, 2), (5, 14, 14), "stud", omit=("up", "down")), box((11, 2, 2), (13, 14, 14), "stud", omit=("up", "down"))])
-        plates = [e for y in (0, 14) for e in (box((0, y, 2), (14, y + 2, 14), "plate"), box((2, y, 14), (14, y + 2, 16), "plate", omit=("north",)))]
-        posts = [box((x, 2, z), (x + 2, 14, z + 2), "stud", omit=("up", "down")) for x, z in [(12, 2), (2, 2), (12, 12), (2, 12)]]
-        model(f"{m}_corner_frame", t, plates + posts)
+    stud = lambda x, z=2, d=12: box((x, 2, z), (x + 2, 14, z + d), "stud", omit=("up", "down"))
+    model("wood_frame", {"plate": "lumber", "stud": "lumber_vertical", "end": "lumber_end"}, [
+        *[box((0, y, 2), (16, y + 2, 14), "plate", west="end", east="end") for y in (0, 14)], stud(3), stud(11)])
+    posts = [(12, 2), (2, 2), (12, 12), (2, 12)]
+    model("wood_corner_frame", {"plate": "lumber", "stud": "lumber_vertical", "end": "lumber_end"}, [
+        e for y in (0, 14) for e in (box((0, y, 2), (14, y + 2, 14), "plate", west="end"), box((2, y, 14), (14, y + 2, 16), "plate", omit=("north",), south="end"))]
+        + [stud(x, z, 2) for x, z in posts])
+    steel = {"plate": "steel", "stud": "steel_vertical", "web": "steel_web"}
+    model("steel_frame", steel, steel_track(0, 16) + steel_stud(3) + steel_stud(11))
+    model("steel_corner_frame", steel, steel_track(0, 14) + [box((2, y, 14), (14, y + .4, 16), "plate", omit=("north",)) for y in (0, 15.6)]
+          + [stud(x, z, 2) for x, z in posts])
+    def puffs(y0, y1):
+        out = [{**box((x0, y0, 2.35), (x1, y1, 3), "batt", omit=("south",)), "front": "north"} for x0, x1 in ((0, 2.5), (5.6, 10.4), (13.6, 16))]
+        for face in (f for e in out for f in e["faces"].values()):
+            face["cullface"] = "north"
+        return out
     for n in INSULATION:
+        # Batts fill the bays either side of each stud and bulge a little on whichever sides are still open.
         model(f"insulation_{n}", {"batt": n}, [box((0, 2, 3), (16, 14, 13), "batt", omit=("up", "down"))])
+        model(f"insulation_{n}_puffs", {"batt": n}, puffs(2.7, 13.3), **RELIEF)
         model(f"insulation_{n}_corner", {"batt": n}, [box((0, 2, 3), (13, 14, 13), "batt", omit=("up", "down")),
                                                      box((3, 2, 13), (13, 14, 16), "batt", omit=("up", "down", "north"))])
         model(f"insulation_{n}_floor", {"batt": n}, [box((0, 3, 0), (16, 13, 16), "batt")])
+        for side, turn in (("up", relief.facing_up), ("down", relief.facing_down)):
+            model(f"insulation_{n}_puffs_{side}", {"batt": n}, turn(puffs(0, 16)), **RELIEF)
     for kind, names, core, back in [("interior", INTERIOR, "drywall", "drywall_back"), ("exterior", EXTERIOR, "sheathing", "sheathing")]:
         for n in names:
-            t = {"front": n, "core": core, "back": back}
-            model(f"{kind}_{n}", t, [box((0, 0, 0), (16, 16, 2), "core", True, north="front", south="back")])
-            # At corners two panels overlap. The first keeps the overlap; the second only faces it.
-            model(f"{kind}_{n}_corner_a", t, [box((0, 0, 0), (16, 16, 2), "core", True, ("east",), north="front", south="back")])
-            model(f"{kind}_{n}_corner_b", t, [box((2, 0, 0), (16, 16, 2), "core", True, ("west",), north="front", south="back"),
-                                              box((0, 0, 0), (2, 16, 2), "front", True, ("south", "west", "east", "up", "down"))])
+            t = {"front": n, "core": core, "back": back, **({"trim": "vinyl"} if n in relief.CORNER_BOARDS else {})}
+            for suffix, corner in (("", None), ("_corner_a", "a"), ("_corner_b", "b")):
+                finish(f"{kind}_{n}{suffix}", n, t, relief.panel(n, corner), **RELIEF)
+        model(f"{kind}_back", {"back": back}, relief.back())
+    model("wood_frame_closed", {"stud": "lumber_vertical", "plate": "lumber"}, relief.closed())
+    model("steel_frame_closed", {"stud": "steel_vertical", "plate": "steel"}, relief.closed())
+
+
+def framing(when, covers, frame, closed, insulation):
+    """Parts for the framing and insulation, or for their ends alone once both covers are on."""
+    if not covers:
+        return [{"when": when, "apply": frame}] + [{"when": {**when, "insulation": n}, "apply": m} for n, m in insulation.items()]
+    is_open = lambda **more: {"OR": [{**when, **more, c: "none"} for c in covers]}
+    return [{"when": is_open(), "apply": frame}, {"when": {**when, **{c: "!none" for c in covers}}, "apply": closed}] + [
+        {"when": is_open(insulation=n), "apply": m} for n, m in insulation.items()]
 
 
 def wall_state(name, frame, sides, corner):
@@ -566,12 +343,18 @@ def wall_state(name, frame, sides, corner):
     parts = []
     c = "_corner" if corner else ""
     for facing, y in FACING_Y.items():
-        parts.append({"when": {"facing": facing}, "apply": use(frame, y)})
-        for n in INSULATION:
-            parts.append({"when": {"facing": facing, "insulation": n}, "apply": use(f"insulation_{n}{c}", y)})
+        # A wall covered on both sides hides its framing, so it is left out: most walls in a world are finished ones.
+        parts += framing({"facing": facing}, () if corner else [side[0] for side in sides], use(frame, y), use(f"{frame}_closed", y),
+                         {n: use(f"insulation_{n}{c}", y) for n in INSULATION})
+        if not corner:
+            (front, kind, *_), (rear, rear_kind, *_) = sides
+            parts += [{"when": {"facing": facing, front: "!none", rear: "none"}, "apply": use(f"{kind}_back", y)},
+                      {"when": {"facing": facing, front: "none", rear: "!none"}, "apply": use(f"{rear_kind}_back", y + 180)}]
+            parts += [{"when": {"facing": facing, side: "none", "insulation": n}, "apply": use(f"insulation_{n}_puffs", y + turn)}
+                      for n in INSULATION for side, turn in ((front, 0), (rear, 180))]
         for prop, prefix, names, turn, suffix in sides:
             for n in names:
-                parts.append({"when": {"facing": facing, prop: n}, "apply": use(f"{prefix}_{n}{suffix}", y + turn)})
+                parts.append({"when": {"facing": facing, prop: n}, "apply": pick(f"{prefix}_{n}{suffix}", n, y + turn)})
     blockstate(name, {"multipart": parts})
 
 
@@ -584,7 +367,8 @@ def make_walls():
             wall_state(f"{m}_{kind}_corner", f"{m}_corner_frame",
                        [(surface, surface, names, 0, "_corner_a"), (surface, surface, names, 90, "_corner_b")], True)
         # Item models carry a hint of what goes on each side, so the four frames can be told apart.
-        t = {"plate": "lumber" if m == "wood" else "steel", "stud": "lumber_vertical" if m == "wood" else "steel_vertical", "out": "sheathing", "in": "drywall"}
+        t = {**({"plate": "lumber", "stud": "lumber_vertical", "end": "lumber_end"} if m == "wood" else {"plate": "steel", "stud": "steel_vertical", "web": "steel_web"}),
+             "out": "sheathing", "in": "drywall"}
         straight = json.loads((ASSETS / f"models/block/{m}_frame.json").read_text())["elements"]
         corner = json.loads((ASSETS / f"models/block/{m}_corner_frame.json").read_text())["elements"]
         strip = lambda z0, z1, key: box((0, 0, z0), (16, 5, z1), key)
@@ -598,14 +382,21 @@ def make_walls():
 
 
 def make_floor():
-    model("floor_joists", {"joist": "lumber"}, [box((3, 2, 0), (5, 14, 16), "joist"), box((11, 2, 0), (13, 14, 16), "joist")])
-    parts = [{"when": {"axis": a}, "apply": use("floor_joists", y)} for a, y in (("z", 0), ("x", 90))]
-    parts += [{"when": {"insulation": n}, "apply": use(f"insulation_{n}_floor")} for n in INSULATION]
+    model("floor_joists", {"joist": "lumber", "end": "lumber_end"}, [box((x, 2, 0), (x + 2, 14, 16), "joist", north="end", south="end") for x in (3, 11)])
+    model("floor_joists_closed", {"stud": "lumber"}, relief.facing_up([{**e, "faces": {s: {**f, "texture": "#stud"} for s, f in e["faces"].items()}} for e in relief.closed()]))
+    parts = []
+    for a, y in (("z", 0), ("x", 90)):
+        parts += framing({"axis": a}, ("floor", "ceiling"), use("floor_joists", y), use("floor_joists_closed"), {n: use(f"insulation_{n}_floor", y) for n in INSULATION})
+        parts += [{"when": {"axis": a, side: "none", "insulation": n}, "apply": use(f"insulation_{n}_puffs_{way}", y)}
+                  for n in INSULATION for side, way in (("floor", "up"), ("ceiling", "down"))]
+    model("floor_back", {"back": "subfloor"}, relief.facing_up(relief.back()))
+    model("ceiling_back", {"back": "drywall_back"}, relief.facing_down(relief.back()))
+    parts += [{"when": {"floor": "!none", "ceiling": "none"}, "apply": use("floor_back")}, {"when": {"floor": "none", "ceiling": "!none"}, "apply": use("ceiling_back")}]
     for n in FLOOR:
-        model(f"floor_{n}", {"top": n, "core": "subfloor"}, [box((0, 14, 0), (16, 16, 16), "core", True, up="top")])
-        parts.append({"when": {"floor": n}, "apply": use(f"floor_{n}")})
+        finish(f"floor_{n}", n, {"front": n, "core": "subfloor", "back": "subfloor"}, relief.facing_up(relief.panel(n)), **RELIEF)
+        parts.append({"when": {"floor": n}, "apply": pick(f"floor_{n}", n)})
     for n in CEILING:
-        model(f"ceiling_{n}", {"bottom": n, "core": "drywall", "back": "drywall_back"}, [box((0, 0, 0), (16, 2, 16), "core", True, down="bottom", up="back")])
+        model(f"ceiling_{n}", {"front": n, "core": "drywall", "back": "drywall_back"}, relief.facing_down(relief.panel(n)), **RELIEF)
         parts.append({"when": {"ceiling": n}, "apply": use(f"ceiling_{n}")})
     blockstate("floor_joists", {"multipart": parts})
     item_model("floor_joists", tex("floor_joists"))
@@ -614,12 +405,13 @@ def make_floor():
 def make_roof():
     variants = {}
     for cover in ["rafters", *ROOF]:
-        surface = "sheathing" if cover == "decking" else cover
-        t = {k: surface for k in ("top", "side")}
-        t["bottom"] = "rafters" if cover == "rafters" else "roof_underside"
-        extra = {"render_type": "minecraft:cutout"} if cover == "rafters" else {}
-        for shape, parent in [("", "stairs"), ("_inner", "inner_stairs"), ("_outer", "outer_stairs")]:
-            child(f"roof_{cover}{shape}", f"minecraft:block/{parent}", t, **extra)
+        for shape in ("", "_inner", "_outer"):
+            if cover == "rafters":
+                model(f"roof_rafters{shape}", {"board": "lumber", "end": "lumber_end"}, relief.rafters(shape))
+            else:
+                surface = "sheathing" if cover == "decking" else cover
+                side = "sheathing" if cover == "decking" else cover if cover == "underlayment" else "vinyl"
+                finish(f"roof_{cover}{shape}", surface, {"top": surface, "side": side, "bottom": "roof_underside"}, relief.roof(cover, shape))
         for facing, r in {"east": 0, "south": 90, "west": 180, "north": 270}.items():
             for half in ("bottom", "top"):
                 for shape in ("straight", "inner_left", "inner_right", "outer_left", "outer_right"):
@@ -629,11 +421,7 @@ def make_roof():
                     if half == "top" and shape.endswith("right"):
                         y += 90
                     kind = "" if shape == "straight" else "_" + shape.split("_")[0]
-                    apply = use(f"roof_{cover}{kind}", y)
-                    if half == "top":
-                        apply["x"] = 180
-                    if len(apply) > 1:
-                        apply["uvlock"] = True
+                    apply = pick(f"roof_{cover}{kind}", cover, y, **({"x": 180} if half == "top" else {}))
                     variants[f"cover={cover},facing={facing},half={half},shape={shape}"] = apply
     blockstate("roof_rafters", {"variants": variants})
     item_model("roof_rafters", tex("roof_rafters"))
@@ -643,9 +431,10 @@ def make_foundation():
     child("compacted_gravel", "minecraft:block/cube_all", {"all": "compacted_gravel"})
     blockstate("compacted_gravel", {"variants": {"": use("compacted_gravel")}})
     item_model("compacted_gravel", tex("compacted_gravel"))
-    for name, side, top in [("poured_concrete", "concrete", "concrete"), ("reinforced_concrete", "concrete_reinforced", "concrete_reinforced"),
-                            ("cinder_block", "cinder_block", "cinder_block_top")]:
-        child(name, "minecraft:block/cube_column", {"side": side, "end": top})
+    child("poured_concrete", "minecraft:block/cube_all", {"all": "concrete"})
+    child("reinforced_concrete", "minecraft:block/cube_all", {"all": "concrete_reinforced"})
+    model("cinder_block", {"front": "cinder_block", "end": "cinder_block_top"}, relief.masonry_block(), **RELIEF)
+    for name in ("poured_concrete", "reinforced_concrete", "cinder_block"):
         blockstate(name, {"variants": {"sealed=false": use(name), "sealed=true": use("damp_proofed")}})
         item_model(name, tex(name))
     child("damp_proofed", "minecraft:block/cube_all", {"all": "damp_proofing"})
@@ -653,9 +442,11 @@ def make_foundation():
              box((0, 0, 1), (1, 16, 15), "form", omit=("north", "south")), box((15, 0, 1), (16, 16, 15), "form", omit=("north", "south"))]
     bars = [e for p in (5, 10) for e in (box((p, 0, p), (p + 1, 16, p + 1), "bar"), box((15 - p, 0, p), (16 - p, 16, p + 1), "bar"),
                                          box((1, p, 4), (15, p + 1, 5), "bar"), box((4, p, 1), (5, p + 1, 15), "bar"))]
+    # Snap ties hold the two faces of the form apart until the pour.
+    ties = [box((5.7 + k * 4, 7.7, 1), (6.1 + k * 4, 8.1, 15), "tie") for k in (0, 1)]
     fill = lambda: [box((1, 0, 1), (15, 15, 15), "fill", omit=("north", "south", "west", "east"))]
-    model("concrete_form_empty", {"form": "formwork"}, walls)
-    model("concrete_form_rebar", {"form": "formwork", "bar": "rebar"}, walls + bars)
+    model("concrete_form_empty", {"form": "formwork", "tie": "steel"}, walls + ties)
+    model("concrete_form_rebar", {"form": "formwork", "bar": "rebar", "tie": "steel"}, walls + ties + bars)
     model("concrete_form_wet", {"form": "formwork", "fill": "wet_concrete"}, walls + fill())
     model("concrete_form_cured", {"form": "formwork", "fill": "concrete"}, walls + fill())
     blockstate("concrete_form", {"variants": {f"stage={s}": use("concrete_form_" + s.replace("_rebar", "")) for s in
@@ -672,48 +463,115 @@ def make_beams():
         item_model(n, tex(n))
 
 
-def make_openings():
-    bars = {"up": ((0, 14, 5), (16, 16, 11)), "down": ((0, 0, 5), (16, 2, 11)), "left": ((0, 0, 5), (2, 16, 11)), "right": ((14, 0, 5), (16, 16, 11))}
-    # A thin jamb runs the full wall depth so the studs and insulation beside the opening stay hidden.
-    jambs = {"up": ((0, 15, 0), (16, 16, 16)), "down": ((0, 0, 0), (16, 1, 16)), "left": ((0, 0, 0), (1, 16, 16)), "right": ((15, 0, 0), (16, 16, 16))}
-    pane = box((0, 0, 7.5), (16, 16, 8.5), "glass", omit=("west", "east", "up", "down"))
-    model("vinyl_window_glass", {"glass": "glass"}, [pane], "vinyl", render_type="minecraft:cutout")
-    parts = [{"when": {"facing": f}, "apply": use("vinyl_window_glass", y)} for f, y in FACING_Y.items()]
-    for side, (a, b) in bars.items():
-        model(f"vinyl_window_{side}", {"vinyl": "vinyl"}, [box(a, b, "vinyl"), box(*jambs[side], "vinyl")])
-        parts += [{"when": {"facing": f, side: "false"}, "apply": use(f"vinyl_window_{side}", y)} for f, y in FACING_Y.items()]
+def window_models():
+    # A thin jamb runs the full wall depth so the studs and insulation beside the opening stay hidden. Casing
+    # laps over the wall around it, on both faces.
+    casing = lambda a, b, thick=.9: [box((a[0], a[1], z), (b[0], b[1], z + thick), "vinyl") for z in (-thick, 16)]
+    sill = lambda x0, x1: [box((x0, -.6, -1.9), (x1, .6, 0), "vinyl"), box((x0, -.6, 16), (x1, .6, 17.9), "vinyl")]
+    sides = {
+        "up": [box((0, 14, 5), (16, 16, 11), "vinyl"), box((0, 13, 6.6), (16, 14, 9.4), "vinyl"), box((0, 15, 0), (16, 16, 16), "vinyl"), *casing((0, 16), (16, 18.5))],
+        "down": [box((0, 0, 5), (16, 2, 11), "vinyl"), box((0, 2, 6.6), (16, 3, 9.4), "vinyl"), box((0, 0, 0), (16, 1, 16), "vinyl"), *casing((0, -2.6), (16, -.6)), *sill(0, 16)],
+        "left": [box((0, 0, 5), (2, 16, 11), "vinyl"), box((2, 0, 6.6), (3, 16, 9.4), "vinyl"), box((0, 0, 0), (1, 16, 16), "vinyl"), *casing((-2.5, .6), (0, 16))],
+        "right": [box((14, 0, 5), (16, 16, 11), "vinyl"), box((13, 0, 6.6), (14, 16, 9.4), "vinyl"), box((15, 0, 0), (16, 16, 16), "vinyl"), *casing((16, .6), (18.5, 16))]}
+    corners = {("left", "up"): casing((-2.5, 16), (0, 18.5)), ("right", "up"): casing((16, 16), (18.5, 18.5)),
+               ("left", "down"): casing((-2.5, -2.6), (0, -.6)) + sill(-3, 0), ("right", "down"): casing((16, -2.6), (18.5, -.6)) + sill(16, 19)}
+    pane = box((0, 0, 7.8), (16, 16, 8.2), "glass", omit=("west", "east", "up", "down"))
+    grille = [box((7.6, 0, 7.4), (8.4, 16, 8.6), "vinyl", omit=("up", "down")), box((0, 7.6, 7.4), (16, 8.4, 8.6), "vinyl", omit=("west", "east"))]
+    flat = {"ambientocclusion": False}
+    model("vinyl_window_glass", {"glass": "glass"}, [pane], "vinyl", render_type="minecraft:translucent", **flat)
+    model("vinyl_window_grille", {"vinyl": "vinyl"}, grille, **flat)
+    parts = [{"when": {"facing": f}, "apply": use(m, y)} for m in ("vinyl_window_glass", "vinyl_window_grille") for f, y in FACING_Y.items()]
+    for names, elements in [((side,), e) for side, e in sides.items()] + list(corners.items()):
+        m = "vinyl_window_" + "_".join(names)
+        model(m, {"vinyl": "vinyl"}, elements, **flat)
+        parts += [{"when": {"facing": f, **{side: "false" for side in names}}, "apply": use(m, y)} for f, y in FACING_Y.items()]
     blockstate("vinyl_window", {"multipart": parts})
-    model("vinyl_window_item", {"vinyl": "vinyl", "glass": "glass"}, [pane, *[box(a, b, "vinyl") for a, b in bars.values()]],
-          render_type="minecraft:cutout")
+    frame = [box((0, 14, 5), (16, 16, 11), "vinyl"), box((0, 0, 5), (16, 2, 11), "vinyl"), box((0, 2, 5), (2, 14, 11), "vinyl"), box((14, 2, 5), (16, 14, 11), "vinyl")]
+    model("vinyl_window_item", {"vinyl": "vinyl", "glass": "glass"}, [pane, *grille, *frame], render_type="minecraft:translucent")
     item_model("vinyl_window", tex("vinyl_window_item"))
 
-    # Door jambs run the full wall depth like the window ones. Set in a hair so they never fight with an open door.
+
+def door_leaf(door, half, flip):
+    """Half a door, 3 units thick at x 0-3, with sunken panels. Without flip the picture's left edge is at z 0."""
+    top = 0 if half == "upper" else 16
+    side = lambda l, r: (r, l) if flip else (l, r)
+
+    def block(l, t, r, b, x0, x1, edges="tblr"):
+        z0, z1 = (16 - r, 16 - l) if flip else (l, r)
+        near, far = side(l, r)
+        faces = {"west": relief.face("door", near, t, far, b), "east": relief.face("door", far, t, near, b)}
+        ends = {"up": ("t", (l, t, r, t + .4)), "down": ("b", (l, b - .4, r, b)), "north": ("r" if flip else "l", (l, t, l + .4, b)), "south": ("l" if flip else "r", (r - .4, t, r, b))}
+        faces.update({name: relief.face("door", *uv) for name, (edge, uv) in ends.items() if edge in edges})
+        return {"from": [x0, 16 - b, z0], "to": [x1, 16 - t, z1], "faces": faces}
+
+    (l1, _, w, _), *_ = panels = textures.door_panels(door)
+    l2 = panels[-1][0]
+    spans = sorted({(y / 4 - top, h / 4) for _, y, _, h in panels if 0 <= y / 4 - top < 16})
+    (t, h), = spans
+    l1, l2, w = l1 / 4, l2 / 4, w / 4
+    out = [block(0, 0, 16, t, 0, 3), block(0, t + h, 16, 16, 0, 3)]
+    out += [block(a, t, b, t + h, 0, 3, "lr") for a, b in ((0, l1), (l1 + w, l2), (l2 + w, 16))]
+    glazed = door == "entry_door" and half == "upper"
+    for l in (l1, l2):
+        if glazed:
+            out.append(block(l, t + h / 2 - .4, l + w, t + h / 2 + .4, .8, 2.2, "tb"))
+        else:
+            out += [block(l, t, l + w, t + h, .8, 2.2, ""), block(l + 1, t + 1, l + w - 1, t + h - 1, .45, 2.55)]
+    if half == "lower":
+        z = side(14.2, 1.8)[0]
+        plain = lambda a, b: box(a, b, "knob")
+        out += [plain((-.3, 13.6, z - .8), (3.3, 15.6, z + .8)), plain((-1, 14.3, z - .3), (4, 14.9, z + .3)), plain((-1.9, 13.9, z - .7), (-1, 15.3, z + .7)), plain((4, 13.9, z - .7), (4.9, 15.3, z + .7))]
+    z = side(.35, 15.65)[0]
+    out += [box((2.8, y, z - .35), (3.4, y + 2, z + .35), "knob") for y in ((2,) if half == "lower" else (3, 11))]
+    glass = [box((1.35, 16 - t - h, min(side(l, 16 - l - w))), (1.65, 16 - t, min(side(l, 16 - l - w)) + w), "glass", omit=("north", "south", "up", "down")) for l in (l1, l2)]
+    return out, glass if glazed else []
+
+
+def door_models():
+    # Door jambs run the full wall depth like the window ones, with casing on both faces of the wall. They are
+    # set in a hair so they never fight with an open door.
     a, b = .02, 15.98
+    lay = {"ambientocclusion": False}
+    casing = lambda y0, z0, y1, z1: [box((x, y0, z0), (x + 1.1, y1, z1), "trim") for x in (-1.1, 16)]
     for half, top in (("lower", 16), ("upper", 15)):
-        model(f"door_jamb_{half}_left", {"trim": "vinyl"}, [box((a, 0, 0), (b, top, 1), "trim", omit=("up", "down"))])
-        model(f"door_jamb_{half}_right", {"trim": "vinyl"}, [box((a, 0, 15), (b, top, 16), "trim", omit=("up", "down"))])
-    model("door_jamb_head", {"trim": "vinyl"}, [box((a, 15, 0), (b, 16, 16), "trim")])
+        reach = 16 if half == "lower" else 18.5
+        model(f"door_jamb_{half}_left", {"trim": "vinyl"}, [box((a, 0, 0), (b, top, 1), "trim", omit=("up", "down")), *casing(0, -2.5, reach, 0)], **lay)
+        model(f"door_jamb_{half}_right", {"trim": "vinyl"}, [box((a, 0, 15), (b, top, 16), "trim", omit=("up", "down")), *casing(0, 16, reach, 18.5)], **lay)
+    model("door_jamb_head", {"trim": "vinyl"}, [box((a, 15, 0), (b, 16, 16), "trim"), *casing(16, 0, 18.5, 16)], **lay)
     for door in ("interior_door", "entry_door"):
         parts = []
+        for half, picture in (("lower", "_bottom"), ("upper", "_top")):
+            for flip in (False, True):
+                m = f"{door}_{half}" + ("_flipped" if flip else "")
+                leaf, glass = door_leaf(door, half, flip)
+                model(m, {"door": door + picture, "knob": "brass"}, leaf, **lay)
+                if glass:
+                    model(m + "_glass", {"glass": "glass"}, glass, "vinyl", render_type="minecraft:translucent", **lay)
         for facing, r in {"east": 0, "south": 90, "west": 180, "north": 270}.items():
             parts.append({"when": {"facing": facing, "half": "upper"}, "apply": use("door_jamb_head", r)})
-            for half, part in (("lower", "bottom"), ("upper", "top")):
+            for half in ("lower", "upper"):
                 for hinge in ("left", "right"):
                     # The jamb on the latch side is left out between double doors.
                     either = {"facing": facing, "half": half}
                     parts.append({"when": {"OR": [{**either, "hinge": hinge}, {**either, "paired": "false"}]}, "apply": use(f"door_jamb_{half}_{hinge}", r)})
                     for is_open in (False, True):
-                        m = f"{part}_{hinge}" + ("_open" if is_open else "")
-                        child(f"{door}_{m}", f"minecraft:block/door_{m}", {"bottom": door + "_bottom", "top": door + "_top"}, render_type="minecraft:cutout")
+                        # Opening swings the leaf a quarter turn, which shows the picture from its other side.
+                        m = f"{door}_{half}" + ("_flipped" if (hinge == "right") != is_open else "")
                         turn = (90 if hinge == "left" else 270) if is_open else 0
-                        parts.append({"when": {**either, "hinge": hinge, "open": str(is_open).lower()}, "apply": use(f"{door}_{m}", r + turn)})
+                        for glass in ("", "_glass") if door == "entry_door" and half == "upper" else ("",):
+                            parts.append({"when": {**either, "hinge": hinge, "open": str(is_open).lower()}, "apply": use(m + glass, r + turn)})
         blockstate(door, {"multipart": parts})
         flat_item(door)
 
+
+def make_openings():
+    window_models()
+    door_models()
     for trim, elements in {
-        "baseboard": [box((0, 0, 0), (16, 3, 1), "trim"), box((0, 3, 0), (16, 4, .5), "trim")],
-        "chair_rail": [box((0, 8, 0), (16, 10, 1), "trim"), box((0, 8.5, 1), (16, 9.5, 1.4), "trim")],
-        "crown_molding": [box((0, 13, 0), (16, 14, .7), "trim"), box((0, 14, 0), (16, 15, 1.4), "trim"), box((0, 15, 0), (16, 16, 2.2), "trim")],
+        "baseboard": [box((0, 0, 0), (16, 2.6, 1), "trim"), box((0, 2.6, 0), (16, 3.3, .7), "trim"), box((0, 3.3, 0), (16, 4, .35), "trim"),
+                      box((0, 0, 1), (16, .8, 1.5), "trim")],
+        "chair_rail": [box((0, 8, 0), (16, 10, .6), "trim"), box((0, 8.4, .6), (16, 9.6, 1.1), "trim"), box((0, 8.8, 1.1), (16, 9.3, 1.5), "trim")],
+        "crown_molding": [box((0, y, 0), (16, y + .5, d), "trim", omit=("north",) if y == 15.5 else ("north", "up")) for y, d in ((13, .5), (13.5, .7), (14, 1.1), (14.5, 1.6), (15, 2.2), (15.5, 2.5))],
     }.items():
         model(trim, {"trim": "vinyl"}, elements)
         blockstate(trim, {"multipart": [{"when": {f: "true"}, "apply": use(trim, y)} for f, y in FACING_Y.items()]})

@@ -1,0 +1,7 @@
+{
+  "parent": "reikosbuilding:block/roof_brown_shingle",
+  "textures": {
+    "top": "reikosbuilding:block/brown_shingle_2",
+    "particle": "reikosbuilding:block/brown_shingle_2"
+  }
+}

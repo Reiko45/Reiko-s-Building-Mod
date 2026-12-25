@@ -1,0 +1,26 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "back": "reikosbuilding:block/subfloor",
+    "particle": "reikosbuilding:block/subfloor"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        14,
+        0
+      ],
+      "to": [
+        16,
+        14,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#back"
+        }
+      }
+    }
+  ]
+}

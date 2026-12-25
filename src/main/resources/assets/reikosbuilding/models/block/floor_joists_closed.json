@@ -1,0 +1,39 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "stud": "reikosbuilding:block/lumber",
+    "particle": "reikosbuilding:block/lumber"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        2,
+        0
+      ],
+      "to": [
+        16,
+        14,
+        16
+      ],
+      "faces": {
+        "east": {
+          "texture": "#stud",
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#stud",
+          "cullface": "west"
+        },
+        "north": {
+          "texture": "#stud",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#stud",
+          "cullface": "south"
+        }
+      }
+    }
+  ]
+}

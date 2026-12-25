@@ -2,7 +2,16 @@
   "multipart": [
     {
       "when": {
-        "facing": "north"
+        "OR": [
+          {
+            "facing": "north",
+            "exterior": "none"
+          },
+          {
+            "facing": "north",
+            "interior": "none"
+          }
+        ]
       },
       "apply": {
         "model": "reikosbuilding:block/steel_frame"
@@ -11,7 +20,27 @@
     {
       "when": {
         "facing": "north",
-        "insulation": "fiberglass"
+        "exterior": "!none",
+        "interior": "!none"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/steel_frame_closed"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "facing": "north",
+            "insulation": "fiberglass",
+            "exterior": "none"
+          },
+          {
+            "facing": "north",
+            "insulation": "fiberglass",
+            "interior": "none"
+          }
+        ]
       },
       "apply": {
         "model": "reikosbuilding:block/insulation_fiberglass"
@@ -19,8 +48,18 @@
     },
     {
       "when": {
-        "facing": "north",
-        "insulation": "mineral_wool"
+        "OR": [
+          {
+            "facing": "north",
+            "insulation": "mineral_wool",
+            "exterior": "none"
+          },
+          {
+            "facing": "north",
+            "insulation": "mineral_wool",
+            "interior": "none"
+          }
+        ]
       },
       "apply": {
         "model": "reikosbuilding:block/insulation_mineral_wool"
@@ -28,11 +67,105 @@
     },
     {
       "when": {
-        "facing": "north",
-        "insulation": "spray_foam"
+        "OR": [
+          {
+            "facing": "north",
+            "insulation": "spray_foam",
+            "exterior": "none"
+          },
+          {
+            "facing": "north",
+            "insulation": "spray_foam",
+            "interior": "none"
+          }
+        ]
       },
       "apply": {
         "model": "reikosbuilding:block/insulation_spray_foam"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "exterior": "!none",
+        "interior": "none"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_back"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "exterior": "none",
+        "interior": "!none"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/interior_back",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "exterior": "none",
+        "insulation": "fiberglass"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/insulation_fiberglass_puffs"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "interior": "none",
+        "insulation": "fiberglass"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/insulation_fiberglass_puffs",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "exterior": "none",
+        "insulation": "mineral_wool"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/insulation_mineral_wool_puffs"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "interior": "none",
+        "insulation": "mineral_wool"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/insulation_mineral_wool_puffs",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "exterior": "none",
+        "insulation": "spray_foam"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/insulation_spray_foam_puffs"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "interior": "none",
+        "insulation": "spray_foam"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/insulation_spray_foam_puffs",
+        "y": 180
       }
     },
     {
@@ -85,9 +218,17 @@
         "facing": "north",
         "exterior": "cedar_shingle"
       },
-      "apply": {
-        "model": "reikosbuilding:block/exterior_cedar_shingle"
-      }
+      "apply": [
+        {
+          "model": "reikosbuilding:block/exterior_cedar_shingle"
+        },
+        {
+          "model": "reikosbuilding:block/exterior_cedar_shingle_2"
+        },
+        {
+          "model": "reikosbuilding:block/exterior_cedar_shingle_3"
+        }
+      ]
     },
     {
       "when": {
@@ -103,18 +244,34 @@
         "facing": "north",
         "exterior": "red_brick"
       },
-      "apply": {
-        "model": "reikosbuilding:block/exterior_red_brick"
-      }
+      "apply": [
+        {
+          "model": "reikosbuilding:block/exterior_red_brick"
+        },
+        {
+          "model": "reikosbuilding:block/exterior_red_brick_2"
+        },
+        {
+          "model": "reikosbuilding:block/exterior_red_brick_3"
+        }
+      ]
     },
     {
       "when": {
         "facing": "north",
         "exterior": "stone_veneer"
       },
-      "apply": {
-        "model": "reikosbuilding:block/exterior_stone_veneer"
-      }
+      "apply": [
+        {
+          "model": "reikosbuilding:block/exterior_stone_veneer"
+        },
+        {
+          "model": "reikosbuilding:block/exterior_stone_veneer_2"
+        },
+        {
+          "model": "reikosbuilding:block/exterior_stone_veneer_3"
+        }
+      ]
     },
     {
       "when": {
@@ -277,7 +434,16 @@
     },
     {
       "when": {
-        "facing": "east"
+        "OR": [
+          {
+            "facing": "east",
+            "exterior": "none"
+          },
+          {
+            "facing": "east",
+            "interior": "none"
+          }
+        ]
       },
       "apply": {
         "model": "reikosbuilding:block/steel_frame",
@@ -287,7 +453,28 @@
     {
       "when": {
         "facing": "east",
-        "insulation": "fiberglass"
+        "exterior": "!none",
+        "interior": "!none"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/steel_frame_closed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "facing": "east",
+            "insulation": "fiberglass",
+            "exterior": "none"
+          },
+          {
+            "facing": "east",
+            "insulation": "fiberglass",
+            "interior": "none"
+          }
+        ]
       },
       "apply": {
         "model": "reikosbuilding:block/insulation_fiberglass",
@@ -296,8 +483,18 @@
     },
     {
       "when": {
-        "facing": "east",
-        "insulation": "mineral_wool"
+        "OR": [
+          {
+            "facing": "east",
+            "insulation": "mineral_wool",
+            "exterior": "none"
+          },
+          {
+            "facing": "east",
+            "insulation": "mineral_wool",
+            "interior": "none"
+          }
+        ]
       },
       "apply": {
         "model": "reikosbuilding:block/insulation_mineral_wool",
@@ -306,12 +503,110 @@
     },
     {
       "when": {
-        "facing": "east",
-        "insulation": "spray_foam"
+        "OR": [
+          {
+            "facing": "east",
+            "insulation": "spray_foam",
+            "exterior": "none"
+          },
+          {
+            "facing": "east",
+            "insulation": "spray_foam",
+            "interior": "none"
+          }
+        ]
       },
       "apply": {
         "model": "reikosbuilding:block/insulation_spray_foam",
         "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "exterior": "!none",
+        "interior": "none"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_back",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "exterior": "none",
+        "interior": "!none"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/interior_back",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "exterior": "none",
+        "insulation": "fiberglass"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/insulation_fiberglass_puffs",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "interior": "none",
+        "insulation": "fiberglass"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/insulation_fiberglass_puffs",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "exterior": "none",
+        "insulation": "mineral_wool"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/insulation_mineral_wool_puffs",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "interior": "none",
+        "insulation": "mineral_wool"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/insulation_mineral_wool_puffs",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "exterior": "none",
+        "insulation": "spray_foam"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/insulation_spray_foam_puffs",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "interior": "none",
+        "insulation": "spray_foam"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/insulation_spray_foam_puffs",
+        "y": 270
       }
     },
     {
@@ -369,10 +664,20 @@
         "facing": "east",
         "exterior": "cedar_shingle"
       },
-      "apply": {
-        "model": "reikosbuilding:block/exterior_cedar_shingle",
-        "y": 90
-      }
+      "apply": [
+        {
+          "model": "reikosbuilding:block/exterior_cedar_shingle",
+          "y": 90
+        },
+        {
+          "model": "reikosbuilding:block/exterior_cedar_shingle_2",
+          "y": 90
+        },
+        {
+          "model": "reikosbuilding:block/exterior_cedar_shingle_3",
+          "y": 90
+        }
+      ]
     },
     {
       "when": {
@@ -389,20 +694,40 @@
         "facing": "east",
         "exterior": "red_brick"
       },
-      "apply": {
-        "model": "reikosbuilding:block/exterior_red_brick",
-        "y": 90
-      }
+      "apply": [
+        {
+          "model": "reikosbuilding:block/exterior_red_brick",
+          "y": 90
+        },
+        {
+          "model": "reikosbuilding:block/exterior_red_brick_2",
+          "y": 90
+        },
+        {
+          "model": "reikosbuilding:block/exterior_red_brick_3",
+          "y": 90
+        }
+      ]
     },
     {
       "when": {
         "facing": "east",
         "exterior": "stone_veneer"
       },
-      "apply": {
-        "model": "reikosbuilding:block/exterior_stone_veneer",
-        "y": 90
-      }
+      "apply": [
+        {
+          "model": "reikosbuilding:block/exterior_stone_veneer",
+          "y": 90
+        },
+        {
+          "model": "reikosbuilding:block/exterior_stone_veneer_2",
+          "y": 90
+        },
+        {
+          "model": "reikosbuilding:block/exterior_stone_veneer_3",
+          "y": 90
+        }
+      ]
     },
     {
       "when": {
@@ -566,7 +891,16 @@
     },
     {
       "when": {
-        "facing": "south"
+        "OR": [
+          {
+            "facing": "south",
+            "exterior": "none"
+          },
+          {
+            "facing": "south",
+            "interior": "none"
+          }
+        ]
       },
       "apply": {
         "model": "reikosbuilding:block/steel_frame",
@@ -576,7 +910,28 @@
     {
       "when": {
         "facing": "south",
-        "insulation": "fiberglass"
+        "exterior": "!none",
+        "interior": "!none"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/steel_frame_closed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "facing": "south",
+            "insulation": "fiberglass",
+            "exterior": "none"
+          },
+          {
+            "facing": "south",
+            "insulation": "fiberglass",
+            "interior": "none"
+          }
+        ]
       },
       "apply": {
         "model": "reikosbuilding:block/insulation_fiberglass",
@@ -585,8 +940,18 @@
     },
     {
       "when": {
-        "facing": "south",
-        "insulation": "mineral_wool"
+        "OR": [
+          {
+            "facing": "south",
+            "insulation": "mineral_wool",
+            "exterior": "none"
+          },
+          {
+            "facing": "south",
+            "insulation": "mineral_wool",
+            "interior": "none"
+          }
+        ]
       },
       "apply": {
         "model": "reikosbuilding:block/insulation_mineral_wool",
@@ -595,12 +960,106 @@
     },
     {
       "when": {
-        "facing": "south",
-        "insulation": "spray_foam"
+        "OR": [
+          {
+            "facing": "south",
+            "insulation": "spray_foam",
+            "exterior": "none"
+          },
+          {
+            "facing": "south",
+            "insulation": "spray_foam",
+            "interior": "none"
+          }
+        ]
       },
       "apply": {
         "model": "reikosbuilding:block/insulation_spray_foam",
         "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "exterior": "!none",
+        "interior": "none"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_back",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "exterior": "none",
+        "interior": "!none"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/interior_back"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "exterior": "none",
+        "insulation": "fiberglass"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/insulation_fiberglass_puffs",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "interior": "none",
+        "insulation": "fiberglass"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/insulation_fiberglass_puffs"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "exterior": "none",
+        "insulation": "mineral_wool"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/insulation_mineral_wool_puffs",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "interior": "none",
+        "insulation": "mineral_wool"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/insulation_mineral_wool_puffs"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "exterior": "none",
+        "insulation": "spray_foam"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/insulation_spray_foam_puffs",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "interior": "none",
+        "insulation": "spray_foam"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/insulation_spray_foam_puffs"
       }
     },
     {
@@ -658,10 +1117,20 @@
         "facing": "south",
         "exterior": "cedar_shingle"
       },
-      "apply": {
-        "model": "reikosbuilding:block/exterior_cedar_shingle",
-        "y": 180
-      }
+      "apply": [
+        {
+          "model": "reikosbuilding:block/exterior_cedar_shingle",
+          "y": 180
+        },
+        {
+          "model": "reikosbuilding:block/exterior_cedar_shingle_2",
+          "y": 180
+        },
+        {
+          "model": "reikosbuilding:block/exterior_cedar_shingle_3",
+          "y": 180
+        }
+      ]
     },
     {
       "when": {
@@ -678,20 +1147,40 @@
         "facing": "south",
         "exterior": "red_brick"
       },
-      "apply": {
-        "model": "reikosbuilding:block/exterior_red_brick",
-        "y": 180
-      }
+      "apply": [
+        {
+          "model": "reikosbuilding:block/exterior_red_brick",
+          "y": 180
+        },
+        {
+          "model": "reikosbuilding:block/exterior_red_brick_2",
+          "y": 180
+        },
+        {
+          "model": "reikosbuilding:block/exterior_red_brick_3",
+          "y": 180
+        }
+      ]
     },
     {
       "when": {
         "facing": "south",
         "exterior": "stone_veneer"
       },
-      "apply": {
-        "model": "reikosbuilding:block/exterior_stone_veneer",
-        "y": 180
-      }
+      "apply": [
+        {
+          "model": "reikosbuilding:block/exterior_stone_veneer",
+          "y": 180
+        },
+        {
+          "model": "reikosbuilding:block/exterior_stone_veneer_2",
+          "y": 180
+        },
+        {
+          "model": "reikosbuilding:block/exterior_stone_veneer_3",
+          "y": 180
+        }
+      ]
     },
     {
       "when": {
@@ -840,7 +1329,16 @@
     },
     {
       "when": {
-        "facing": "west"
+        "OR": [
+          {
+            "facing": "west",
+            "exterior": "none"
+          },
+          {
+            "facing": "west",
+            "interior": "none"
+          }
+        ]
       },
       "apply": {
         "model": "reikosbuilding:block/steel_frame",
@@ -850,7 +1348,28 @@
     {
       "when": {
         "facing": "west",
-        "insulation": "fiberglass"
+        "exterior": "!none",
+        "interior": "!none"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/steel_frame_closed",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "facing": "west",
+            "insulation": "fiberglass",
+            "exterior": "none"
+          },
+          {
+            "facing": "west",
+            "insulation": "fiberglass",
+            "interior": "none"
+          }
+        ]
       },
       "apply": {
         "model": "reikosbuilding:block/insulation_fiberglass",
@@ -859,8 +1378,18 @@
     },
     {
       "when": {
-        "facing": "west",
-        "insulation": "mineral_wool"
+        "OR": [
+          {
+            "facing": "west",
+            "insulation": "mineral_wool",
+            "exterior": "none"
+          },
+          {
+            "facing": "west",
+            "insulation": "mineral_wool",
+            "interior": "none"
+          }
+        ]
       },
       "apply": {
         "model": "reikosbuilding:block/insulation_mineral_wool",
@@ -869,12 +1398,110 @@
     },
     {
       "when": {
-        "facing": "west",
-        "insulation": "spray_foam"
+        "OR": [
+          {
+            "facing": "west",
+            "insulation": "spray_foam",
+            "exterior": "none"
+          },
+          {
+            "facing": "west",
+            "insulation": "spray_foam",
+            "interior": "none"
+          }
+        ]
       },
       "apply": {
         "model": "reikosbuilding:block/insulation_spray_foam",
         "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "exterior": "!none",
+        "interior": "none"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/exterior_back",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "exterior": "none",
+        "interior": "!none"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/interior_back",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "exterior": "none",
+        "insulation": "fiberglass"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/insulation_fiberglass_puffs",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "interior": "none",
+        "insulation": "fiberglass"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/insulation_fiberglass_puffs",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "exterior": "none",
+        "insulation": "mineral_wool"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/insulation_mineral_wool_puffs",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "interior": "none",
+        "insulation": "mineral_wool"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/insulation_mineral_wool_puffs",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "exterior": "none",
+        "insulation": "spray_foam"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/insulation_spray_foam_puffs",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "interior": "none",
+        "insulation": "spray_foam"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/insulation_spray_foam_puffs",
+        "y": 90
       }
     },
     {
@@ -932,10 +1559,20 @@
         "facing": "west",
         "exterior": "cedar_shingle"
       },
-      "apply": {
-        "model": "reikosbuilding:block/exterior_cedar_shingle",
-        "y": 270
-      }
+      "apply": [
+        {
+          "model": "reikosbuilding:block/exterior_cedar_shingle",
+          "y": 270
+        },
+        {
+          "model": "reikosbuilding:block/exterior_cedar_shingle_2",
+          "y": 270
+        },
+        {
+          "model": "reikosbuilding:block/exterior_cedar_shingle_3",
+          "y": 270
+        }
+      ]
     },
     {
       "when": {
@@ -952,20 +1589,40 @@
         "facing": "west",
         "exterior": "red_brick"
       },
-      "apply": {
-        "model": "reikosbuilding:block/exterior_red_brick",
-        "y": 270
-      }
+      "apply": [
+        {
+          "model": "reikosbuilding:block/exterior_red_brick",
+          "y": 270
+        },
+        {
+          "model": "reikosbuilding:block/exterior_red_brick_2",
+          "y": 270
+        },
+        {
+          "model": "reikosbuilding:block/exterior_red_brick_3",
+          "y": 270
+        }
+      ]
     },
     {
       "when": {
         "facing": "west",
         "exterior": "stone_veneer"
       },
-      "apply": {
-        "model": "reikosbuilding:block/exterior_stone_veneer",
-        "y": 270
-      }
+      "apply": [
+        {
+          "model": "reikosbuilding:block/exterior_stone_veneer",
+          "y": 270
+        },
+        {
+          "model": "reikosbuilding:block/exterior_stone_veneer_2",
+          "y": 270
+        },
+        {
+          "model": "reikosbuilding:block/exterior_stone_veneer_3",
+          "y": 270
+        }
+      ]
     },
     {
       "when": {

@@ -1,0 +1,282 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "vinyl": "reikosbuilding:block/vinyl",
+    "particle": "reikosbuilding:block/vinyl"
+  },
+  "elements": [
+    {
+      "from": [
+        16,
+        -2.6,
+        -0.9
+      ],
+      "to": [
+        18.5,
+        -0.6,
+        0.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#vinyl",
+          "uv": [
+            0,
+            14.0,
+            2.5,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#vinyl",
+          "uv": [
+            13.5,
+            14.0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#vinyl",
+          "uv": [
+            0,
+            14.0,
+            0.9,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#vinyl",
+          "uv": [
+            15.1,
+            14.0,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#vinyl",
+          "uv": [
+            13.5,
+            0,
+            16,
+            0.9
+          ]
+        },
+        "down": {
+          "texture": "#vinyl",
+          "uv": [
+            13.5,
+            15.1,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        16,
+        -2.6,
+        16
+      ],
+      "to": [
+        18.5,
+        -0.6,
+        16.9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#vinyl",
+          "uv": [
+            0,
+            14.0,
+            2.5,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#vinyl",
+          "uv": [
+            13.5,
+            14.0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#vinyl",
+          "uv": [
+            15.1,
+            14.0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#vinyl",
+          "uv": [
+            0,
+            14.0,
+            0.9,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#vinyl",
+          "uv": [
+            13.5,
+            15.1,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#vinyl",
+          "uv": [
+            13.5,
+            0,
+            16,
+            0.9
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        16,
+        -0.6,
+        -1.9
+      ],
+      "to": [
+        19,
+        0.6,
+        0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#vinyl",
+          "uv": [
+            0,
+            14.8,
+            3,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#vinyl",
+          "uv": [
+            13,
+            14.8,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#vinyl",
+          "uv": [
+            0,
+            14.8,
+            1.9,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#vinyl",
+          "uv": [
+            14.1,
+            14.8,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#vinyl",
+          "uv": [
+            13,
+            0,
+            16,
+            1.9
+          ]
+        },
+        "down": {
+          "texture": "#vinyl",
+          "uv": [
+            13,
+            14.1,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        16,
+        -0.6,
+        16
+      ],
+      "to": [
+        19,
+        0.6,
+        17.9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#vinyl",
+          "uv": [
+            0,
+            14.8,
+            3,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#vinyl",
+          "uv": [
+            13,
+            14.8,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#vinyl",
+          "uv": [
+            14.1,
+            14.8,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#vinyl",
+          "uv": [
+            0,
+            14.8,
+            1.9,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#vinyl",
+          "uv": [
+            13,
+            14.1,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#vinyl",
+          "uv": [
+            13,
+            0,
+            16,
+            1.9
+          ]
+        }
+      }
+    }
+  ]
+}

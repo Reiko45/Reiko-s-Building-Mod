@@ -1,5 +1,6 @@
 {
   "parent": "minecraft:block/block",
+  "loader": "reikosbuilding:relief",
   "textures": {
     "front": "reikosbuilding:block/red_brick",
     "core": "reikosbuilding:block/sheathing",
@@ -9,17 +10,204 @@
   "elements": [
     {
       "from": [
+        0.34999999999999964,
+        12.5,
+        0
+      ],
+      "to": [
+        16,
+        16.0,
+        0.35
+      ],
+      "front": "north",
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            15.65,
+            3.5
+          ],
+          "texture": "#front",
+          "cullface": "north"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            15.65,
+            0.4
+          ],
+          "texture": "#front",
+          "cullface": "north"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            3.1,
+            15.65,
+            3.5
+          ],
+          "texture": "#front",
+          "cullface": "north"
+        }
+      }
+    },
+    {
+      "from": [
+        0.34999999999999964,
+        8.5,
+        0
+      ],
+      "to": [
+        16,
+        12.0,
+        0.35
+      ],
+      "front": "north",
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            4.0,
+            15.65,
+            7.5
+          ],
+          "texture": "#front",
+          "cullface": "north"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            4.0,
+            15.65,
+            4.4
+          ],
+          "texture": "#front",
+          "cullface": "north"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            7.1,
+            15.65,
+            7.5
+          ],
+          "texture": "#front",
+          "cullface": "north"
+        }
+      }
+    },
+    {
+      "from": [
+        0.34999999999999964,
+        4.5,
+        0
+      ],
+      "to": [
+        16,
+        8.0,
+        0.35
+      ],
+      "front": "north",
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            8.0,
+            15.65,
+            11.5
+          ],
+          "texture": "#front",
+          "cullface": "north"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            8.0,
+            15.65,
+            8.4
+          ],
+          "texture": "#front",
+          "cullface": "north"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            11.1,
+            15.65,
+            11.5
+          ],
+          "texture": "#front",
+          "cullface": "north"
+        }
+      }
+    },
+    {
+      "from": [
+        0.34999999999999964,
+        0.5,
+        0
+      ],
+      "to": [
+        16,
+        4.0,
+        0.35
+      ],
+      "front": "north",
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            12.0,
+            15.65,
+            15.5
+          ],
+          "texture": "#front",
+          "cullface": "north"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            12.0,
+            15.65,
+            12.4
+          ],
+          "texture": "#front",
+          "cullface": "north"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            15.1,
+            15.65,
+            15.5
+          ],
+          "texture": "#front",
+          "cullface": "north"
+        }
+      }
+    },
+    {
+      "from": [
         2,
         0,
-        0
+        0.35
       ],
       "to": [
         16,
         16,
         2
       ],
+      "front": "north",
       "faces": {
         "north": {
+          "uv": [
+            0.0,
+            0.0,
+            14.0,
+            16.0
+          ],
           "texture": "#front",
           "cullface": "north"
         },
@@ -42,17 +230,24 @@
     },
     {
       "from": [
+        0.35,
         0,
-        0,
-        0
+        0.35
       ],
       "to": [
         2,
         16,
         2
       ],
+      "front": "north",
       "faces": {
         "north": {
+          "uv": [
+            14.0,
+            0.0,
+            15.65,
+            16.0
+          ],
           "texture": "#front",
           "cullface": "north"
         }

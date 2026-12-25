@@ -1,5 +1,6 @@
 {
   "parent": "minecraft:block/block",
+  "loader": "reikosbuilding:relief",
   "textures": {
     "front": "reikosbuilding:block/gray_paint",
     "core": "reikosbuilding:block/drywall",
@@ -18,8 +19,15 @@
         16,
         2
       ],
+      "front": "north",
       "faces": {
         "north": {
+          "uv": [
+            0.0,
+            0.0,
+            14.0,
+            16.0
+          ],
           "texture": "#front",
           "cullface": "north"
         },
@@ -51,8 +59,15 @@
         16,
         2
       ],
+      "front": "north",
       "faces": {
         "north": {
+          "uv": [
+            14.0,
+            0.0,
+            16.0,
+            16.0
+          ],
           "texture": "#front",
           "cullface": "north"
         }

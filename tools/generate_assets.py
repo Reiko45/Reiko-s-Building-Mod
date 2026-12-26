@@ -327,10 +327,11 @@ FACING_Y = {"north": 0, "east": 90, "south": 180, "west": 270}
 
 
 def steel_stud(x):
-    """A C-shaped channel: a punched web, two flanges and their returned lips."""
-    return [box((x, 1, 2), (x + .4, 15, 14), "stud", omit=("up", "down"), east="web", west="web")] + [
-        box((x + .4, 1, z), (x + 2, 15, z + .4), "stud", omit=("up", "down", "west")) for z in (2, 13.6)] + [
-        box((x + 1.6, 1, z), (x + 2, 15, z + .8), "stud", omit=("up", "down")) for z in (2.4, 12.8)]
+    """A C-shaped channel: a punched web, two flanges and their returned lips. It stands a hair inside the tracks, or
+    the two would flicker where they overlap."""
+    return [box((x, 1, 2.02), (x + .4, 15, 13.98), "stud", omit=("up", "down"), east="web", west="web")] + [
+        box((x + .4, 1, z), (x + 2, 15, z + .4), "stud", omit=("up", "down", "west")) for z in (2.02, 13.58)] + [
+        box((x + 1.6, 1, z), (x + 2, 15, z + .8), "stud", omit=("up", "down")) for z in (2.42, 12.78)]
 
 
 def steel_track(x0, x1, z0=2, z1=14):
@@ -532,6 +533,13 @@ def window_models():
     item_model("vinyl_window", tex("vinyl_window_item"))
 
 
+def door_knob(flip, away):
+    """A knob on one side of a door. The function turns a distance from that side into a model coordinate."""
+    z = 1.8 if flip else 14.2
+    part = lambda near, far, y0, y1, half: box((min(away(near), away(far)), y0, z - half), (max(away(near), away(far)), y1, z + half), "knob")
+    return [part(-.1, .3, 13.6, 15.6, .8), part(.3, 1, 14.3, 14.9, .3), part(1, 1.9, 13.9, 15.3, .7)]
+
+
 def door_leaf(door, half, flip):
     """Half a door, 3 units thick at x 0-3, with sunken panels. Without flip the picture's left edge is at z 0."""
     top = 0 if half == "upper" else 16
@@ -541,7 +549,10 @@ def door_leaf(door, half, flip):
         z0, z1 = (16 - r, 16 - l) if flip else (l, r)
         near, far = side(l, r)
         faces = {"west": relief.face("door", near, t, far, b), "east": relief.face("door", far, t, near, b)}
-        ends = {"up": ("t", (l, t, r, t + .4)), "down": ("b", (l, b - .4, r, b)), "north": ("r" if flip else "l", (l, t, l + .4, b)), "south": ("l" if flip else "r", (r - .4, t, r, b))}
+        # The ends take their colour from the outermost row of pixels.
+        e = .25
+        left, right = ("l", (l, t, l + e, b)), ("r", (r - e, t, r, b))
+        ends = {"up": ("t", (l, t, r, t + e)), "down": ("b", (l, b - e, r, b)), "north": right if flip else left, "south": left if flip else right}
         faces.update({name: relief.face("door", *uv) for name, (edge, uv) in ends.items() if edge in edges})
         return {"from": [x0, 16 - b, z0], "to": [x1, 16 - t, z1], "faces": faces}
 
@@ -559,26 +570,37 @@ def door_leaf(door, half, flip):
         else:
             out += [block(l, t, l + w, t + h, .8, 2.2, ""), block(l + 1, t + 1, l + w - 1, t + h - 1, .45, 2.55)]
     if half == "lower":
-        z = side(14.2, 1.8)[0]
-        plain = lambda a, b: box(a, b, "knob")
-        out += [plain((-.3, 13.6, z - .8), (3.3, 15.6, z + .8)), plain((-1, 14.3, z - .3), (4, 14.9, z + .3)), plain((-1.9, 13.9, z - .7), (-1, 15.3, z + .7)), plain((4, 13.9, z - .7), (4.9, 15.3, z + .7))]
-    z = side(.35, 15.65)[0]
+        out += door_knob(flip, lambda x: 3 + x)
+    # The hinges sit in a hair from the end of the door, or they would flicker against it.
+    z = side(.4, 15.6)[0]
     out += [box((2.8, y, z - .35), (3.4, y + 2, z + .35), "knob") for y in ((2,) if half == "lower" else (3, 11))]
     glass = [box((1.35, 16 - t - h, min(side(l, 16 - l - w))), (1.65, 16 - t, min(side(l, 16 - l - w)) + w), "glass", omit=("north", "south", "up", "down")) for l in (l1, l2)]
     return out, glass if glazed else []
 
 
 def door_models():
-    # Door jambs run the full wall depth like the window ones, with casing on both faces of the wall. They are
-    # set in a hair so they never fight with an open door.
-    a, b = .02, 15.98
+    # Door jambs run the full wall depth like the window ones, with casing on both faces of the wall. The door shares
+    # its ends, its top and, when open, its whole back with them. So the jambs are a hair shallower than the wall and
+    # a hair wider and higher than the opening, and never lie in the same plane as the door. The casing closes the
+    # hair that this leaves beside it.
+    hair = .02
+    a, b, out, over = hair, 16 - hair, -hair, 16 + hair
     lay = {"ambientocclusion": False}
-    casing = lambda y0, z0, y1, z1: [box((x, y0, z0), (x + 1.1, y1, z1), "trim") for x in (-1.1, 16)]
+    casing = lambda y0, z0, y1, z1: [box((x0, y0, z0), (x1, y1, z1), "trim") for x0, x1 in ((-1.1, .03), (15.97, 17.1))]
     for half, top in (("lower", 16), ("upper", 15)):
         reach = 16 if half == "lower" else 18.5
-        model(f"door_jamb_{half}_left", {"trim": "vinyl"}, [box((a, 0, 0), (b, top, 1), "trim", omit=("up", "down")), *casing(0, -2.5, reach, 0)], **lay)
-        model(f"door_jamb_{half}_right", {"trim": "vinyl"}, [box((a, 0, 15), (b, top, 16), "trim", omit=("up", "down")), *casing(0, 16, reach, 18.5)], **lay)
-    model("door_jamb_head", {"trim": "vinyl"}, [box((a, 15, 0), (b, 16, 16), "trim"), *casing(HEAD, 0, 18.5, 16)], **lay)
+        # The end of the head jamb belongs to the side, as double doors have none between them.
+        cap = lambda z0, z1: [box((a, 15, z0), (b, over, z1), "trim", omit=("down",))] if half == "upper" else []
+        model(f"door_jamb_{half}_left", {"trim": "vinyl"}, [box((a, 0, out), (b, top, 1), "trim", omit=("up", "down")), *cap(out, 0), *casing(0, -2.5, reach, 0)], **lay)
+        model(f"door_jamb_{half}_right", {"trim": "vinyl"}, [box((a, 0, 15), (b, top, over), "trim", omit=("up", "down")), *cap(16, over), *casing(0, 16, reach, 18.5)], **lay)
+    model("door_jamb_head", {"trim": "vinyl"}, [box((a, 15, 0), (b, over, 16), "trim", omit=("north", "south")), *casing(HEAD, 0, 18.5, 16)], **lay)
+    # An open door still reaches up to the wall above, so the head jamb gets a front that hides its two ends.
+    model("door_jamb_head_open", {"trim": "vinyl"}, [box((x0, 15, 0), (x1, over, 16), "trim", omit=("north", "south", side))
+                                                   for x0, x1, side in ((out, a, "east"), (b, over, "west"))], **lay)
+    # The knob on the side that an open door turns to the wall. It would stick through the jamb, so it only shows on a
+    # closed door.
+    for flip in (False, True):
+        model("door_knob" + ("_flipped" if flip else ""), {"knob": "brass"}, door_knob(flip, lambda x: -x), **lay)
     for door in ("interior_door", "entry_door"):
         parts = []
         for half, picture in (("lower", "_bottom"), ("upper", "_top")):
@@ -590,6 +612,7 @@ def door_models():
                     model(m + "_glass", {"glass": "glass"}, glass, "vinyl", render_type="minecraft:translucent", **lay)
         for facing, r in {"east": 0, "south": 90, "west": 180, "north": 270}.items():
             parts.append({"when": {"facing": facing, "half": "upper"}, "apply": use("door_jamb_head", r)})
+            parts.append({"when": {"facing": facing, "half": "upper", "open": "true"}, "apply": use("door_jamb_head_open", r)})
             for half in ("lower", "upper"):
                 for hinge in ("left", "right"):
                     # The jamb on the latch side is left out between double doors.
@@ -601,6 +624,8 @@ def door_models():
                         turn = (90 if hinge == "left" else 270) if is_open else 0
                         for glass in ("", "_glass") if door == "entry_door" and half == "upper" else ("",):
                             parts.append({"when": {**either, "hinge": hinge, "open": str(is_open).lower()}, "apply": use(m + glass, r + turn)})
+                    if half == "lower":
+                        parts.append({"when": {**either, "hinge": hinge, "open": "false"}, "apply": use("door_knob" + ("_flipped" if hinge == "right" else ""), r)})
         blockstate(door, {"multipart": parts})
         flat_item(door)
 
@@ -681,7 +706,7 @@ def make_panel():
     for on in (True, False):
         # The main breaker is thrown up for on. Turned off, it shows its red mark.
         handle = [box((7, 12.1 if on else 11.3, 12.4), (9, 13 if on else 12.2, 13.1), "handle", omit=("south",)),
-                  box((7, 11.3 if on else 12.1, 13), (9, 12.2 if on else 13, 13.1), "handle" if on else "off", omit=("south",))]
+                  box((7, 11.3 if on else 12.2, 13), (9, 12.1 if on else 13, 13.1), "handle" if on else "off", omit=("south",))]
         model("breaker_panel" if on else "breaker_panel_off", pictures, body + handle)
         if on:
             fixture_item("breaker_panel", pictures, body + handle)
@@ -732,7 +757,8 @@ def make_lights():
 def make_plumbing():
     # The main joins the pipes above and behind it, which run through the middle of their blocks.
     pictures = {"pipe": "copper_pipe", "body": "bronze", "dial": "water_meter", "handle": "valve_red", "metal": "chrome"}
-    line = [box((7, 0, 7), (9, 5.4, 9), "pipe", omit=("up",)), box((7, 10.6, 7), (9, 16, 9), "pipe"), box((7, 7, 11), (9, 9, 16), "pipe"),
+    # They end a hair inside the nuts around them.
+    line = [box((7, .02, 7), (9, 5.4, 9), "pipe", omit=("up",)), box((7, 10.6, 7), (9, 15.98, 9), "pipe"), box((7, 7, 11), (9, 9, 15.98), "pipe"),
             box((6.3, 14.6, 6.3), (9.7, 16, 9.7), "body"), box((6.3, 6.3, 14.6), (9.7, 9.7, 16), "body"), box((6.3, 0, 6.3), (9.7, 1.2, 9.7), "body"),
             box((5, 5.4, 5), (11, 10.6, 11), "body"), box((5.6, 6, 4.3), (10.4, 10, 5), "body", omit=("south",), north="dial"),
             box((6.4, 11.6, 6.4), (9.6, 13.8, 9.6), "metal"), box((7.4, 12.1, 5.6), (8.6, 13.3, 6.4), "metal")]

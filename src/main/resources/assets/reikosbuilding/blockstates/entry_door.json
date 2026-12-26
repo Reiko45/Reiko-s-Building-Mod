@@ -11,6 +11,16 @@
     },
     {
       "when": {
+        "facing": "east",
+        "half": "upper",
+        "open": "true"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/door_jamb_head_open"
+      }
+    },
+    {
+      "when": {
         "OR": [
           {
             "facing": "east",
@@ -53,6 +63,17 @@
     },
     {
       "when": {
+        "facing": "east",
+        "half": "lower",
+        "hinge": "left",
+        "open": "false"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/door_knob"
+      }
+    },
+    {
+      "when": {
         "OR": [
           {
             "facing": "east",
@@ -91,6 +112,17 @@
       "apply": {
         "model": "reikosbuilding:block/entry_door_lower",
         "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "half": "lower",
+        "hinge": "right",
+        "open": "false"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/door_knob_flipped"
       }
     },
     {
@@ -235,6 +267,17 @@
     },
     {
       "when": {
+        "facing": "south",
+        "half": "upper",
+        "open": "true"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/door_jamb_head_open",
+        "y": 90
+      }
+    },
+    {
+      "when": {
         "OR": [
           {
             "facing": "south",
@@ -279,6 +322,18 @@
     },
     {
       "when": {
+        "facing": "south",
+        "half": "lower",
+        "hinge": "left",
+        "open": "false"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/door_knob",
+        "y": 90
+      }
+    },
+    {
+      "when": {
         "OR": [
           {
             "facing": "south",
@@ -318,6 +373,18 @@
       },
       "apply": {
         "model": "reikosbuilding:block/entry_door_lower"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "half": "lower",
+        "hinge": "right",
+        "open": "false"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/door_knob_flipped",
+        "y": 90
       }
     },
     {
@@ -466,6 +533,17 @@
     },
     {
       "when": {
+        "facing": "west",
+        "half": "upper",
+        "open": "true"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/door_jamb_head_open",
+        "y": 180
+      }
+    },
+    {
+      "when": {
         "OR": [
           {
             "facing": "west",
@@ -510,6 +588,18 @@
     },
     {
       "when": {
+        "facing": "west",
+        "half": "lower",
+        "hinge": "left",
+        "open": "false"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/door_knob",
+        "y": 180
+      }
+    },
+    {
+      "when": {
         "OR": [
           {
             "facing": "west",
@@ -550,6 +640,18 @@
       "apply": {
         "model": "reikosbuilding:block/entry_door_lower",
         "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "half": "lower",
+        "hinge": "right",
+        "open": "false"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/door_knob_flipped",
+        "y": 180
       }
     },
     {
@@ -700,6 +802,17 @@
     },
     {
       "when": {
+        "facing": "north",
+        "half": "upper",
+        "open": "true"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/door_jamb_head_open",
+        "y": 270
+      }
+    },
+    {
+      "when": {
         "OR": [
           {
             "facing": "north",
@@ -739,6 +852,18 @@
       },
       "apply": {
         "model": "reikosbuilding:block/entry_door_lower_flipped"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "half": "lower",
+        "hinge": "left",
+        "open": "false"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/door_knob",
+        "y": 270
       }
     },
     {
@@ -783,6 +908,18 @@
       "apply": {
         "model": "reikosbuilding:block/entry_door_lower",
         "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "half": "lower",
+        "hinge": "right",
+        "open": "false"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/door_knob_flipped",
+        "y": 270
       }
     },
     {

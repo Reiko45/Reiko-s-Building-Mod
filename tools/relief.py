@@ -210,8 +210,9 @@ def masonry_block():
     base = .35
     # Joints on the edge of the block are only painted. The game hides the ground under a full block, so a real
     # gap there would show the sky.
-    side = [raised(left, top, right, 16 if bottom > 15.4 else bottom, front, base, texture, edges)
-            for left, top, right, bottom, edges, front, texture in rows(CMU)]
+    # The rim of the block belongs to its top and bottom, so the first and last course leave out that edge.
+    courses = [(top, 16 if bottom > 15.4 else bottom) for _, top, _, bottom, *_ in rows(CMU)]
+    side = [raised(0, top, 16, bottom, 0, base, edges="t" * (top > 0) + "b" * (bottom < 16)) for top, bottom in courses]
     side.append({"from": [0, 0, base], "to": [16, 16, 2], "front": "north", "faces": {"north": face("front", 0, 0, 16, 16, cullface="north")}})
     out = [{"from": [0, 0, 0], "to": [16, 16, 16], "faces": {s: {"texture": "#end", "cullface": s} for s in ("up", "down")}}]
     for _ in range(4):

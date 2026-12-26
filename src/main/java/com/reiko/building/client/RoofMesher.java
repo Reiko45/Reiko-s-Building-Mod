@@ -539,6 +539,8 @@ final class RoofMesher {
     private void framing(Facet facet, @Nullable Direction side, double light, double level) {
         Direction uphill = facet.uphill();
         List<BakedQuad> quads = list(side);
+        // The ends in front of a wall lie below the block, where the picture has to be taken from higher up.
+        double shift = level < 0 && shape.base() != Base.OPEN ? 4 : 0;
         for (double left : new double[] {3, 11}) {
             Facet strip = facet.strip(left, left + 2);
             if (strip.isEmpty()) {
@@ -549,7 +551,7 @@ final class RoofMesher {
             if (bare) {
                 double[][] top = strip.between(level + DECK, 99).outline().clone();
                 for (int k = 0; k < top.length; k++) {
-                    top[k] = at(uphill, top[k][0], top[k][1], top[k][1] - DECK, Math.clamp(top[k][0], 0, 16), Math.clamp(16 - top[k][1], 0, 16));
+                    top[k] = at(uphill, top[k][0], top[k][1], top[k][1] - DECK, Math.clamp(top[k][0], 0, 16), Math.clamp(16 - top[k][1] - shift, 0, 16));
                 }
                 Polygons.addFacing(quads, top, sprite("lumber_vertical"), light, 0, 1, 0);
             }
@@ -569,7 +571,7 @@ final class RoofMesher {
                 cheek = level > -99 ? Polygons.clip(cheek, 1, 1, 1, 0, level) : cheek;
                 double[][] corners = new double[cheek.length][];
                 for (int k = 0; k < cheek.length; k++) {
-                    corners[k] = at(uphill, across, cheek[k][0], cheek[k][1], Math.clamp(cheek[k][0], 0, 16), Math.clamp(4 + cheek[k][0] - cheek[k][1], 0, 16));
+                    corners[k] = at(uphill, across, cheek[k][0], cheek[k][1], Math.clamp(cheek[k][0] + shift, 0, 16), Math.clamp(4 + cheek[k][0] - cheek[k][1], 0, 16));
                 }
                 Direction right = uphill.getClockWise();
                 double sign = across == left ? -1 : 1;

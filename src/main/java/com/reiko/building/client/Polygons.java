@@ -16,6 +16,9 @@ final class Polygons {
     private static final int UV = DefaultVertexFormat.BLOCK.getOffset(VertexFormatElement.UV0) / Integer.BYTES;
     private static final int NORMAL = DefaultVertexFormat.BLOCK.getOffset(VertexFormatElement.NORMAL) / Integer.BYTES;
 
+    /** Stays off the very edge of a picture, where its neighbour on the texture sheet shows through. */
+    private static final double INSET = 0.001;
+
     private Polygons() {
     }
 
@@ -107,8 +110,8 @@ final class Polygons {
                     vertices[at + n] = Float.floatToRawIntBits((float) (corner[n] / 16));
                 }
                 vertices[at + COLOR] = color;
-                vertices[at + UV] = Float.floatToRawIntBits(sprite.getU((float) Math.clamp(corner[3] / 16, 0, 1)));
-                vertices[at + UV + 1] = Float.floatToRawIntBits(sprite.getV((float) Math.clamp(corner[4] / 16, 0, 1)));
+                vertices[at + UV] = Float.floatToRawIntBits(sprite.getU((float) Math.clamp(corner[3] / 16, INSET, 1 - INSET)));
+                vertices[at + UV + 1] = Float.floatToRawIntBits(sprite.getV((float) Math.clamp(corner[4] / 16, INSET, 1 - INSET)));
                 vertices[at + NORMAL] = packedNormal;
             }
             out.add(new BakedQuad(vertices, -1, direction, sprite, false, false));

@@ -31,7 +31,7 @@ import net.minecraft.world.phys.Vec3;
  * A material that becomes a layer when used on a frame. Sheets and boards are used up one at a time;
  * cans and tubs have durability instead, and cannot be salvaged.
  */
-public class LayerItem extends Item {
+public class LayerItem extends Item implements FrameTool {
     private static final Map<BuildLayer, Item> SALVAGE = new HashMap<>();
 
     private final Supplier<SoundEvent> sound;
@@ -98,11 +98,11 @@ public class LayerItem extends Item {
         return message("needs_first", layer.atStage(current.stage() + 1).displayName());
     }
 
-    private static Component message(String key, Object... args) {
+    static Component message(String key, Object... args) {
         return Component.translatable("message." + BuildingMod.MODID + "." + key, args);
     }
 
-    private static InteractionResult refuse(Level level, @Nullable Player player, Component why) {
+    static InteractionResult refuse(Level level, @Nullable Player player, Component why) {
         if (level.isClientSide && player != null) {
             player.displayClientMessage(why, true);
         }

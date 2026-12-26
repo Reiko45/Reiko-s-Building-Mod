@@ -6,8 +6,33 @@ plugins {
 version = mod_version
 group = mod_group_id
 
+configurations {
+    // In the development game, but not passed on to anything built against this mod.
+    runtimeClasspath.extendsFrom localRuntime
+}
+
 base {
     archivesName = "${mod_id}-neoforge-${minecraft_version}"
+}
+
+repositories {
+    // BuildCraft Reborn has no Maven repository, so its jar comes from its GitHub releases.
+    exclusiveContent {
+        forRepository {
+            ivy {
+                url = 'https://github.com/Reiko45/BuildCraft-Reborn/releases/download'
+                patternLayout { artifact 'v[revision]/[artifact]-[revision].[ext]' }
+                metadataSources { artifact() }
+            }
+        }
+        filter { includeGroup 'buildcraftreborn' }
+    }
+}
+
+dependencies {
+    // Optional: only com.reiko.building.compat.buildcraft uses it.
+    compileOnly "buildcraftreborn:buildcraftreborn:${buildcraft_version}"
+    localRuntime "buildcraftreborn:buildcraftreborn:${buildcraft_version}"
 }
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
@@ -36,6 +61,7 @@ processResources {
     def props = [
             minecraft_version_range: minecraft_version_range,
             neo_version_range      : neo_version_range,
+            buildcraft_version_range: buildcraft_version_range,
             loader_version_range   : loader_version_range,
             mod_id                 : mod_id,
             mod_name               : mod_name,

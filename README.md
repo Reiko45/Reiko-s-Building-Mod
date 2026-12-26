@@ -9,17 +9,19 @@ NeoForge mod for Minecraft 1.21.1. Houses go up in the order real ones do, and e
 | Foundation | Place Concrete Forms, add Rebar (optional), pour Ready-Mix, wait one minute, strip the form with a Pry Bar. Coat below-grade concrete with Damp-Proofing. |
 | Framing | Place stud walls, partitions, corners, floor joists and rafters. Walls face you when placed, so frame them from outside. |
 | Shell | OSB, then house wrap, then siding, brick, stone or stucco. |
+| Rough-in | While the studs are open: cables, electrical boxes and pipes. See below. |
 | Insulation | Fiberglass, mineral wool or spray foam, while one side of the wall is still open. |
 | Interior | Drywall, then joint compound, then paint, wallpaper, tile or wood. |
+| Fixtures | Outlets and switches go on their boxes. Lights, faucets and shower heads go on the finished wall or ceiling. |
 | Floors and ceilings | On joists: subfloor then flooring on top, drywall then a ceiling finish underneath. |
 | Roof | Place rafters like stairs, one step up per row. They form a true 45° slope. On them: OSB, then underlayment, then shingles, metal, tile, slate or shakes. |
 | Soffit | On the underside of rafters, for the eaves and under the gable ends: White Vented Soffit, Wood Soffit or Beadboard. |
 
 ## Tools
 
-- **Pry Bar** takes the outermost layer off and returns the material.
+- **Pry Bar** takes the outermost layer off and returns the material. With a side open it also takes out boxes, insulation, cables and pipes, in that order.
 - **Framing Hammer** turns a frame a quarter turn, keeping its layers.
-- **Inspection Meter** lists the layers and total R-value of a wall, floor or roof.
+- **Inspection Meter** lists the layers and total R-value of a wall, floor or roof, which cables in it are live, and what its pipe carries.
 
 ## Roof shapes
 
@@ -31,9 +33,38 @@ Roofs work out their shape from the blocks around them:
 
 Worlds from before 0.4.0 need no changes. Their stepped roofs load as slopes.
 
+## Electrical
+
+1. Hang a **Breaker Panel** on a stud wall.
+2. Run **Yellow Cable** from the wall behind it to wherever power is needed. Cable goes into every kind of stud wall, corner and floor joist with an open side, and joins the same color in the next block. The four colors never touch each other.
+3. Put an **Electrical Box** on the open studs wherever an outlet or switch will go.
+4. Run **Red, Blue or White Cable** from a switch box to its lights, through the walls and the joists above.
+5. Close the wall. Then put an **Outlet** or **Light Switch** on each box, and hang the lights.
+
+- A light goes by the switched cables behind it, or by yellow cable if there is no other, which keeps it always on.
+- If several switched cables pass a switch, use one of them on the switch to pick which it controls.
+- Two switches on the same cable work as a three-way pair, for stairs and long rooms.
+- A live outlet gives a redstone signal to whatever stands in front of it.
+- Use the panel to turn the main breaker off and on.
+
+## Plumbing
+
+The pipes are the fluid pipes of [BuildCraft Reborn](https://github.com/Reiko45/BuildCraft-Reborn) 2.1.1 or later. Without that mod everything else here still works, but no pipes go into walls.
+
+1. Use any of its fluid pipes on a stud wall, corner or floor joists with an open side. The pipe goes inside, and joins the pipes around it as it would anywhere else.
+2. Hang a **Water Main** on a wall in front of a pipe, or below one. It gives endless water while its valve is open.
+3. Close the wall. Hang a **Faucet** or **Shower Head** on it, right in front of a pipe.
+
+- A faucet fills buckets, bottles, cauldrons and tanks. A shower puts out fires.
+- Water takes a few seconds to run through each stretch of pipe, so the far end of the house has to wait for it.
+
+Walls from older worlds take cables and pipes too, once one side is pried open.
+
 ## Development
 
 - `./gradlew runClient` starts the game with the mod; `./gradlew build` puts the jar in `build/libs`. Needs Java 21.
 - Textures, models, recipes, loot tables, tags and names are generated. Edit `tools/generate_assets.py` and run `python3 tools/generate_assets.py` instead of editing the JSON or PNG files. It needs numpy and Pillow. `tools/textures.py` paints the block textures and `tools/relief.py` shapes the parts that stand out, such as laps, stones and shingles.
 - Models with `"loader": "reikosbuilding:relief"` light the edges of raised parts from the open side of the wall. Walls covered on both sides leave out their framing, which keeps finished houses cheap to draw.
+- Cables, boxes and pipes are in a block entity (`RoughIn`) that a frame gets with its first cable, box or pipe. With BuildCraft Reborn it is one of that mod's own pipe holders (`compat.buildcraft`), which is the only code here that touches its classes. `Circuits` works out what is live when something changes, and `RoughInLook` draws it all as part of the wall.
+- The build downloads BuildCraft Reborn from its GitHub releases, and `runClient` includes it.
 - Roof blocks save nothing but their state as stairs, their covering and their soffit. `RoofShape` works out the slopes from the neighbours for both the game and the renderer. `RoofLook` decides which edges, boards and caps show, and `RoofMesher` builds the quads. The coverings are drawn flat in `tools/relief.py` and laid on the slopes from `models/block/roof.json`.

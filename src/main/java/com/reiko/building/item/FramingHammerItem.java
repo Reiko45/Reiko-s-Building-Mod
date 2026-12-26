@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** Turns a frame a quarter turn, keeping every layer on it. */
-public class FramingHammerItem extends Item {
+public class FramingHammerItem extends Item implements FrameTool {
     public FramingHammerItem(Properties properties) {
         super(properties);
     }

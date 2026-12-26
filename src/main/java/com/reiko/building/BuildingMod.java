@@ -1,10 +1,15 @@
 package com.reiko.building;
 
+import com.reiko.building.registry.ModBlockEntities;
 import com.reiko.building.registry.ModBlocks;
 import com.reiko.building.registry.ModItems;
 import com.reiko.building.registry.ModTabs;
+import com.reiko.building.roughin.Circuits;
+import com.reiko.building.roughin.RoughIn;
+import com.reiko.building.roughin.RoughInPayload;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.common.NeoForge;
 
 @Mod(BuildingMod.MODID)
 public class BuildingMod {
@@ -13,6 +18,11 @@ public class BuildingMod {
     public BuildingMod(IEventBus modBus) {
         ModBlocks.BLOCKS.register(modBus);
         ModItems.ITEMS.register(modBus);
+        ModBlockEntities.TYPES.register(modBus);
         ModTabs.TABS.register(modBus);
+        modBus.addListener(RoughInPayload::register);
+        modBus.addListener(ModBlockEntities::registerCapabilities);
+        NeoForge.EVENT_BUS.addListener(RoughIn::sendWithChunk);
+        NeoForge.EVENT_BUS.addListener(Circuits::afterTick);
     }
 }

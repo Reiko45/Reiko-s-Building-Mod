@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "reikosbuilding:block/ceiling_light"
+    },
+    "lit=true": {
+      "model": "reikosbuilding:block/ceiling_light_lit"
+    }
+  }
+}

@@ -5,13 +5,11 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.reiko.building.layer.ExteriorLayer;
 import com.reiko.building.layer.Insulation;
 import com.reiko.building.layer.InteriorLayer;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.StringRepresentable;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
@@ -23,7 +21,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
-import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -33,7 +30,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * A stud wall. FACING points outdoors. Four kinds share this class because each needs different
  * coverings: one property per covered side would multiply into far too many block states.
  */
-public class WallFrameBlock extends Block implements Assembly {
+public class WallFrameBlock extends CavityFrameBlock {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     public static final EnumProperty<InteriorLayer> INTERIOR = EnumProperty.create("interior", InteriorLayer.class);
     public static final EnumProperty<ExteriorLayer> EXTERIOR = EnumProperty.create("exterior", ExteriorLayer.class);
@@ -152,7 +149,7 @@ public class WallFrameBlock extends Block implements Assembly {
     /** The two uncovered sides of a corner always leave a way in. */
     @Override
     public boolean isCavityOpen(BlockState state) {
-        return kind.isCorner() || Assembly.super.isCavityOpen(state);
+        return kind.isCorner() || super.isCavityOpen(state);
     }
 
     @Override
@@ -200,15 +197,6 @@ public class WallFrameBlock extends Block implements Assembly {
     @Override
     protected VoxelShape getVisualShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return Shapes.empty();
-    }
-
-    @Override
-    protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
-        List<ItemStack> drops = new ArrayList<>(super.getDrops(state, params));
-        if (!drops.isEmpty()) {
-            addLayerDrops(state, drops);
-        }
-        return drops;
     }
 
     @Override

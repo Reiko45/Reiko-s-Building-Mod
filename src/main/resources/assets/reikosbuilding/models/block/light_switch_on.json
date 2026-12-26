@@ -1,0 +1,125 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "front": "reikosbuilding:block/light_switch",
+    "edge": "reikosbuilding:block/vinyl",
+    "particle": "reikosbuilding:block/light_switch"
+  },
+  "elements": [
+    {
+      "from": [
+        6,
+        5,
+        -0.35
+      ],
+      "to": [
+        10,
+        11,
+        0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#front"
+        },
+        "west": {
+          "texture": "#edge",
+          "uv": [
+            0,
+            5,
+            0.35,
+            11
+          ]
+        },
+        "east": {
+          "texture": "#edge",
+          "uv": [
+            15.65,
+            5,
+            16,
+            11
+          ]
+        },
+        "up": {
+          "texture": "#edge",
+          "uv": [
+            6,
+            0,
+            10,
+            0.35
+          ]
+        },
+        "down": {
+          "texture": "#edge",
+          "uv": [
+            6,
+            15.65,
+            10,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7.45,
+        7.35,
+        -1.7
+      ],
+      "to": [
+        8.55,
+        8.65,
+        -0.2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#edge"
+        },
+        "west": {
+          "texture": "#edge",
+          "uv": [
+            0,
+            7.35,
+            1.5,
+            8.65
+          ]
+        },
+        "east": {
+          "texture": "#edge",
+          "uv": [
+            14.5,
+            7.35,
+            16,
+            8.65
+          ]
+        },
+        "up": {
+          "texture": "#edge",
+          "uv": [
+            7.45,
+            0,
+            8.55,
+            1.5
+          ]
+        },
+        "down": {
+          "texture": "#edge",
+          "uv": [
+            7.45,
+            14.5,
+            8.55,
+            16
+          ]
+        }
+      },
+      "rotation": {
+        "axis": "x",
+        "angle": 22.5,
+        "origin": [
+          8,
+          8,
+          0
+        ]
+      }
+    }
+  ]
+}

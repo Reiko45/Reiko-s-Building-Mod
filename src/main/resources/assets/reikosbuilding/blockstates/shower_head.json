@@ -1,0 +1,90 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north",
+        "running": "false"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/shower_head"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "true"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/shower_head_running"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "false"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/shower_head",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "true"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/shower_head_running",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "false"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/shower_head",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "true"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/shower_head_running",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "false"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/shower_head",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "true"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/shower_head_running",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "running": "true"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/shower_head_water"
+      }
+    }
+  ]
+}

@@ -1,8 +1,11 @@
 package com.reiko.building.registry;
 
 import com.reiko.building.BuildingMod;
+import com.reiko.building.item.CableItem;
 import com.reiko.building.item.DampProofingItem;
+import com.reiko.building.item.DeviceItem;
 import com.reiko.building.item.FramingHammerItem;
+import com.reiko.building.item.HintedBlockItem;
 import com.reiko.building.item.InspectionMeterItem;
 import com.reiko.building.item.LayerItem;
 import com.reiko.building.item.PryBarItem;
@@ -14,11 +17,16 @@ import com.reiko.building.layer.Insulation;
 import com.reiko.building.layer.InteriorLayer;
 import com.reiko.building.layer.RoofLayer;
 import com.reiko.building.layer.SoffitLayer;
+import com.reiko.building.roughin.Cable;
+import com.reiko.building.roughin.Device;
+import java.util.EnumMap;
+import java.util.Map;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DoubleHighBlockItem;
 import net.minecraft.world.item.Item;
+import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -62,6 +70,12 @@ public final class ModItems {
     public static final DeferredItem<LayerItem> OSB_SHEATHING = layer("osb_sheathing", SoundEvents.WOOD_PLACE, ExteriorLayer.SHEATHING, RoofLayer.DECKING);
     public static final DeferredItem<LayerItem> HOUSE_WRAP = layer("house_wrap", SoundEvents.WOOL_PLACE, ExteriorLayer.WRAPPED);
     public static final DeferredItem<LayerItem> ROOFING_UNDERLAYMENT = layer("roofing_underlayment", SoundEvents.WOOL_PLACE, RoofLayer.UNDERLAYMENT);
+
+    // Rough-in: what goes into the open walls
+    public static final DeferredItem<HintedBlockItem> BREAKER_PANEL = hinted(ModBlocks.BREAKER_PANEL, "breaker_panel");
+    public static final Map<Cable, DeferredItem<CableItem>> CABLES = cables();
+    public static final DeferredItem<DeviceItem> ELECTRICAL_BOX = device("electrical_box", Device.BOX);
+    public static final DeferredItem<HintedBlockItem> WATER_MAIN = hinted(ModBlocks.WATER_MAIN, "water_main");
 
     // Insulation
     public static final DeferredItem<LayerItem> FIBERGLASS_BATT = layer("fiberglass_batt", SoundEvents.WOOL_PLACE, Insulation.FIBERGLASS);
@@ -116,6 +130,17 @@ public final class ModItems {
     public static final DeferredItem<LayerItem> CERAMIC_TILE = layer("ceramic_tile", SoundEvents.STONE_PLACE, FloorLayer.CERAMIC_TILE);
     public static final DeferredItem<LayerItem> MARBLE_TILE = layer("marble_tile", SoundEvents.STONE_PLACE, FloorLayer.MARBLE_TILE);
 
+    // Outlets, switches, lights and faucets
+    public static final DeferredItem<DeviceItem> OUTLET = device("outlet", Device.OUTLET);
+    public static final DeferredItem<DeviceItem> LIGHT_SWITCH = device("light_switch", Device.SWITCH);
+    public static final DeferredItem<HintedBlockItem> RECESSED_LIGHT = hinted(ModBlocks.RECESSED_LIGHT, "light");
+    public static final DeferredItem<HintedBlockItem> CEILING_LIGHT = hinted(ModBlocks.CEILING_LIGHT, "light");
+    public static final DeferredItem<HintedBlockItem> PENDANT_LIGHT = hinted(ModBlocks.PENDANT_LIGHT, "light");
+    public static final DeferredItem<HintedBlockItem> WALL_SCONCE = hinted(ModBlocks.WALL_SCONCE, "light");
+    public static final DeferredItem<HintedBlockItem> PORCH_LIGHT = hinted(ModBlocks.PORCH_LIGHT, "light");
+    public static final DeferredItem<HintedBlockItem> FAUCET = hinted(ModBlocks.FAUCET, "water_fixture");
+    public static final DeferredItem<HintedBlockItem> SHOWER_HEAD = hinted(ModBlocks.SHOWER_HEAD, "water_fixture");
+
     // Openings and trim
     public static final DeferredItem<BlockItem> VINYL_WINDOW = ITEMS.registerSimpleBlockItem(ModBlocks.VINYL_WINDOW);
     public static final DeferredItem<DoubleHighBlockItem> INTERIOR_DOOR = ITEMS.registerItem("interior_door",
@@ -127,6 +152,32 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> CROWN_MOLDING = ITEMS.registerSimpleBlockItem(ModBlocks.CROWN_MOLDING);
 
     private ModItems() {
+    }
+
+    /** The item for a box, or for what is mounted on one. */
+    public static DeviceItem deviceItem(Device device) {
+        return switch (device) {
+            case BOX -> ELECTRICAL_BOX.get();
+            case OUTLET -> OUTLET.get();
+            case SWITCH -> LIGHT_SWITCH.get();
+            case NONE -> throw new IllegalArgumentException("There is no item for nothing");
+        };
+    }
+
+    private static DeferredItem<HintedBlockItem> hinted(DeferredBlock<?> block, String hint) {
+        return ITEMS.registerItem(block.getId().getPath(), properties -> new HintedBlockItem(block.get(), hint, properties));
+    }
+
+    private static DeferredItem<DeviceItem> device(String name, Device device) {
+        return ITEMS.registerItem(name, properties -> new DeviceItem(device, properties));
+    }
+
+    private static Map<Cable, DeferredItem<CableItem>> cables() {
+        Map<Cable, DeferredItem<CableItem>> cables = new EnumMap<>(Cable.class);
+        for (Cable cable : Cable.values()) {
+            cables.put(cable, ITEMS.registerItem(cable.getSerializedName() + "_cable", properties -> new CableItem(cable, properties)));
+        }
+        return cables;
     }
 
     /** A sheet, board or roll: one item covers one block and can be salvaged. */

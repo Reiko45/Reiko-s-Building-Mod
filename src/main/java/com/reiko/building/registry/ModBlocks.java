@@ -1,14 +1,20 @@
 package com.reiko.building.registry;
 
 import com.reiko.building.BuildingMod;
+import com.reiko.building.block.BreakerPanelBlock;
 import com.reiko.building.block.CasedDoorBlock;
+import com.reiko.building.block.CeilingLightBlock;
 import com.reiko.building.block.ConcreteFormBlock;
 import com.reiko.building.block.FloorFrameBlock;
 import com.reiko.building.block.FoundationBlock;
+import com.reiko.building.block.LightFixture;
 import com.reiko.building.block.RoofFrameBlock;
 import com.reiko.building.block.TrimBlock;
 import com.reiko.building.block.WallFrameBlock;
 import com.reiko.building.block.WallFrameBlock.Kind;
+import com.reiko.building.block.WallLightBlock;
+import com.reiko.building.block.WaterFixtureBlock;
+import com.reiko.building.block.WaterMainBlock;
 import com.reiko.building.block.WindowBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RotatedPillarBlock;
@@ -16,6 +22,7 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -46,6 +53,21 @@ public final class ModBlocks {
     public static final DeferredBlock<FloorFrameBlock> FLOOR_JOISTS = BLOCKS.registerBlock("floor_joists", FloorFrameBlock::new, wood());
     public static final DeferredBlock<RoofFrameBlock> ROOF_RAFTERS = BLOCKS.registerBlock("roof_rafters", RoofFrameBlock::new, wood());
 
+    // Electrical
+    public static final DeferredBlock<BreakerPanelBlock> BREAKER_PANEL = BLOCKS.registerBlock("breaker_panel", BreakerPanelBlock::new, fixture());
+    public static final DeferredBlock<CeilingLightBlock> RECESSED_LIGHT = ceilingLight("recessed_light", CeilingLightBlock.Kind.RECESSED);
+    public static final DeferredBlock<CeilingLightBlock> CEILING_LIGHT = ceilingLight("ceiling_light", CeilingLightBlock.Kind.FLUSH);
+    public static final DeferredBlock<CeilingLightBlock> PENDANT_LIGHT = ceilingLight("pendant_light", CeilingLightBlock.Kind.PENDANT);
+    public static final DeferredBlock<WallLightBlock> WALL_SCONCE = wallLight("wall_sconce", WallLightBlock.Kind.SCONCE);
+    public static final DeferredBlock<WallLightBlock> PORCH_LIGHT = wallLight("porch_light", WallLightBlock.Kind.PORCH_LIGHT);
+
+    // Plumbing
+    public static final DeferredBlock<WaterMainBlock> WATER_MAIN = BLOCKS.registerBlock("water_main", WaterMainBlock::new, fixture());
+    public static final DeferredBlock<WaterFixtureBlock> FAUCET = BLOCKS.registerBlock("faucet",
+            properties -> new WaterFixtureBlock(WaterFixtureBlock.Kind.FAUCET, properties), fixture());
+    public static final DeferredBlock<WaterFixtureBlock> SHOWER_HEAD = BLOCKS.registerBlock("shower_head",
+            properties -> new WaterFixtureBlock(WaterFixtureBlock.Kind.SHOWER_HEAD, properties), fixture());
+
     // Openings and trim
     public static final DeferredBlock<WindowBlock> VINYL_WINDOW = BLOCKS.registerBlock("vinyl_window", WindowBlock::new,
             Properties.of().mapColor(MapColor.NONE).strength(0.6F).sound(SoundType.GLASS).noOcclusion());
@@ -67,6 +89,19 @@ public final class ModBlocks {
     private static DeferredBlock<TrimBlock> trim(String name, int bottom, int top) {
         return BLOCKS.registerBlock(name, p -> new TrimBlock(bottom, top, p),
                 wood().strength(0.4F).noOcclusion().noCollission());
+    }
+
+    private static DeferredBlock<CeilingLightBlock> ceilingLight(String name, CeilingLightBlock.Kind kind) {
+        return BLOCKS.registerBlock(name, p -> new CeilingLightBlock(kind, p), LightFixture.shining(fixture()));
+    }
+
+    private static DeferredBlock<WallLightBlock> wallLight(String name, WallLightBlock.Kind kind) {
+        return BLOCKS.registerBlock(name, p -> new WallLightBlock(kind, p), LightFixture.shining(fixture()));
+    }
+
+    /** Small metal things that come off by hand. */
+    private static Properties fixture() {
+        return Properties.of().mapColor(MapColor.METAL).strength(0.6F, 3).sound(SoundType.METAL).noOcclusion().pushReaction(PushReaction.DESTROY);
     }
 
     private static Properties wood() {

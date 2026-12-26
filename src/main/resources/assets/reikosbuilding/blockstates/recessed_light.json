@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "reikosbuilding:block/recessed_light"
+    },
+    "lit=true": {
+      "model": "reikosbuilding:block/recessed_light_lit"
+    }
+  }
+}

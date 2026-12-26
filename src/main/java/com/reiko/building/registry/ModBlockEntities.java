@@ -1,0 +1,58 @@
+package com.reiko.building.registry;
+
+import com.reiko.building.BuildingMod;
+import com.reiko.building.compat.BuildCraft;
+import com.reiko.building.plumbing.WaterFixtureBlockEntity;
+import com.reiko.building.plumbing.WaterMainBlockEntity;
+import java.util.function.Supplier;
+import javax.annotation.Nullable;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class ModBlockEntities {
+    public static final DeferredRegister<BlockEntityType<?>> TYPES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, BuildingMod.MODID);
+
+    /** The cables, boxes and pipes in a wall, corner or floor. Which class it is depends on whether BuildCraft Reborn is there. */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BlockEntity>> FRAME = register("frame", BuildCraft::newFrame,
+            ModBlocks.WOOD_WALL_FRAME, ModBlocks.WOOD_PARTITION_FRAME, ModBlocks.WOOD_OUTSIDE_CORNER, ModBlocks.WOOD_INSIDE_CORNER,
+            ModBlocks.STEEL_WALL_FRAME, ModBlocks.STEEL_PARTITION_FRAME, ModBlocks.STEEL_OUTSIDE_CORNER, ModBlocks.STEEL_INSIDE_CORNER,
+            ModBlocks.FLOOR_JOISTS);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WaterMainBlockEntity>> WATER_MAIN =
+            register("water_main", WaterMainBlockEntity::new, ModBlocks.WATER_MAIN);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WaterFixtureBlockEntity>> WATER_FIXTURE =
+            register("water_fixture", WaterFixtureBlockEntity::new, ModBlocks.FAUCET, ModBlocks.SHOWER_HEAD);
+
+    private ModBlockEntities() {
+    }
+
+    @SafeVarargs
+    private static <T extends BlockEntity> DeferredHolder<BlockEntityType<?>, BlockEntityType<T>> register(
+            String name, BlockEntityType.BlockEntitySupplier<T> factory, Supplier<? extends Block>... blocks) {
+        return TYPES.register(name, () -> {
+            Block[] valid = new Block[blocks.length];
+            for (int i = 0; i < blocks.length; i++) {
+                valid[i] = blocks[i].get();
+            }
+            return BlockEntityType.Builder.of(factory, valid).build(null);
+        });
+    }
+
+    public static void registerCapabilities(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, WATER_MAIN.get(), WaterMainBlockEntity::outletAt);
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, WATER_FIXTURE.get(), WaterFixtureBlockEntity::inletAt);
+        BuildCraft.registerCapabilities(event);
+    }
+
+    @Nullable
+    @SuppressWarnings("unchecked")
+    public static <T extends BlockEntity, E extends BlockEntity> BlockEntityTicker<T> ticker(BlockEntityType<T> type, BlockEntityType<E> expected, BlockEntityTicker<? super E> ticker) {
+        return type == expected ? (BlockEntityTicker<T>) ticker : null;
+    }
+}

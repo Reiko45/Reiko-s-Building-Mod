@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " D ",
+    "CCC",
+    " P "
+  ],
+  "key": {
+    "D": {
+      "tag": "c:dyes/red"
+    },
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "P": {
+      "item": "minecraft:paper"
+    }
+  },
+  "result": {
+    "id": "reikosbuilding:red_cable",
+    "count": 16
+  }
+}

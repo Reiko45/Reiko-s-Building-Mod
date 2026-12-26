@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexFormatElement;
+import com.reiko.building.block.CavityFrameBlock;
 import com.reiko.building.block.FloorFrameBlock;
 import com.reiko.building.block.RoofFrameBlock;
 import com.reiko.building.block.WallFrameBlock;
@@ -64,7 +65,7 @@ import org.apache.commons.lang3.tuple.Pair;
  */
 public class ReliefModel implements IUnbakedGeometry<ReliefModel> {
     /** Vanilla draws grass blocks in this layer, so it is rarely an extra one. No other model of this mod uses it. */
-    private static final RenderType EDGE_LAYER = RenderType.cutoutMipped();
+    static final RenderType EDGE_LAYER = RenderType.cutoutMipped();
     private static final int VERTEX_SIZE = DefaultVertexFormat.BLOCK.getVertexSize() / Integer.BYTES;
     private static final int COLOR = DefaultVertexFormat.BLOCK.getOffset(VertexFormatElement.COLOR) / Integer.BYTES;
 
@@ -74,6 +75,8 @@ public class ReliefModel implements IUnbakedGeometry<ReliefModel> {
 
     /** The side of an outside corner that a roof hides. The other side still needs the edge of its finish. */
     private static final ModelProperty<Direction> HIDDEN_AT_CORNER = new ModelProperty<>();
+
+    private static final ModelProperty<RoughInLook> ROUGH_IN = new ModelProperty<>();
 
     private static final Set<Direction> ALL_SIDES = EnumSet.allOf(Direction.class);
 
@@ -131,7 +134,11 @@ public class ReliefModel implements IUnbakedGeometry<ReliefModel> {
         return new BakedModel[] {faces.build(), edges.build()};
     }
 
-    private static BakedQuad litFrom(BakedQuad edge, Direction front) {
+    /** Lights a face from the block in front of the wall, but shades it by the way that it faces itself. */
+    static BakedQuad litFrom(BakedQuad edge, Direction front) {
+        if (edge.getDirection() == front || !edge.isShade()) {
+            return new BakedQuad(edge.getVertices(), edge.getTintIndex(), front, edge.getSprite(), edge.isShade(), false);
+        }
         int shade = switch (edge.getDirection()) {
             case UP -> 240;
             case DOWN -> 140;
@@ -207,7 +214,7 @@ public class ReliefModel implements IUnbakedGeometry<ReliefModel> {
         }
     }
 
-    /** A multipart asks only its first part about smooth lighting, so it has to be told about the edges. It also looks above walls. */
+    /** A multipart asks only its first part about smooth lighting, so it has to be told about the edges. It also looks above walls, and adds what runs through them. */
     static final class MultiPart extends MultiPartBakedModel {
         MultiPart(List<Pair<Predicate<BlockState>, BakedModel>> selectors) {
             super(selectors);
@@ -215,11 +222,17 @@ public class ReliefModel implements IUnbakedGeometry<ReliefModel> {
 
         @Override
         public TriState useAmbientOcclusion(BlockState state, ModelData data, RenderType layer) {
-            return smoothLighting(super.useAmbientOcclusion(state, data, layer), layer);
+            return layer == RenderType.cutout() && data.has(ROUGH_IN) ? TriState.FALSE : smoothLighting(super.useAmbientOcclusion(state, data, layer), layer);
         }
 
         @Override
         public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource random, ModelData data, @Nullable RenderType layer) {
+            List<BakedQuad> frame = frameQuads(state, side, random, data, layer);
+            RoughInLook roughIn = side == null ? data.get(ROUGH_IN) : null;
+            return roughIn == null ? frame : ConcatenatedListView.of(frame, roughIn.quads(layer));
+        }
+
+        private List<BakedQuad> frameQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource random, ModelData data, @Nullable RenderType layer) {
             Integer slopes = data.get(SLOPES_ABOVE);
             Direction hidden = data.get(HIDDEN_AT_CORNER);
             if (slopes == null && hidden == null || side == Direction.UP || side == Direction.DOWN || layer != null && layer != EDGE_LAYER) {
@@ -244,12 +257,20 @@ public class ReliefModel implements IUnbakedGeometry<ReliefModel> {
         @Override
         public ChunkRenderTypeSet getRenderTypes(BlockState state, RandomSource random, ModelData data) {
             ChunkRenderTypeSet usual = super.getRenderTypes(state, random, data);
-            return data.has(SLOPES_ABOVE) || data.has(HIDDEN_AT_CORNER) ? ChunkRenderTypeSet.union(usual, ChunkRenderTypeSet.of(EDGE_LAYER)) : usual;
+            if (data.has(SLOPES_ABOVE) || data.has(HIDDEN_AT_CORNER)) {
+                usual = ChunkRenderTypeSet.union(usual, ChunkRenderTypeSet.of(EDGE_LAYER));
+            }
+            RoughInLook roughIn = data.get(ROUGH_IN);
+            return roughIn == null ? usual : ChunkRenderTypeSet.union(usual, roughIn.layers());
         }
 
         @Override
         public ModelData getModelData(BlockAndTintGetter level, BlockPos pos, BlockState state, ModelData data) {
             ModelData own = super.getModelData(level, pos, state, data);
+            RoughInLook roughIn = state.getBlock() instanceof CavityFrameBlock ? RoughInLook.of(level, pos, state, data) : null;
+            if (roughIn != null) {
+                own = own.derive().with(ROUGH_IN, roughIn).build();
+            }
             if (!(state.getBlock() instanceof WallFrameBlock wall)) {
                 return own;
             }

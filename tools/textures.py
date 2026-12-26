@@ -469,6 +469,103 @@ def make(paints):
     return t
 
 
+CABLES = {"yellow": (232, 190, 44), "red": (196, 50, 42), "blue": (46, 104, 188), "white": (232, 231, 224)}
+
+
+def rounded(x, y, w, h, r):
+    """1 inside a rounded rectangle, soft at its rim."""
+    yy, xx = np.mgrid[0:N, 0:N] + .5
+    dx, dy = np.abs(xx - x - w / 2) - w / 2 + r, np.abs(yy - y - h / 2) - h / 2 + r
+    d = np.hypot(np.maximum(dx, 0), np.maximum(dy, 0)) + np.minimum(np.maximum(dx, dy), 0) - r
+    return np.clip(.5 - d, 0, 1)[..., None]
+
+
+def paste(a, color, mask):
+    a[:] = a * (1 - mask) + np.array(color, float) * mask
+
+
+def fixtures():
+    """Cables, devices, lights and plumbing. Fronts are painted where the part sits on the block, seen from the front."""
+    t = {}
+    yy, xx = np.mgrid[0:N, 0:N] + .5
+    metal = lambda name, *colors: ramp(.5 + .07 * field(rng(name), .7, 9) + .04 * field(rng(name + " 2"), 5), *colors)
+    for name, rgb in CABLES.items():
+        # Four pixels are the width of a cable. Every now and then there is print on the jacket.
+        round_ = np.array([.8, 1.04, 1.0, .72])[(yy.astype(int)) % 4]
+        t[name + "_cable"] = tint(rgb, round_ * (1 - .14 * ((xx.astype(int) % 23 < 9) & (xx.astype(int) % 2 == 0) & (yy.astype(int) % 4 == 1))))
+    t["chrome"] = metal("chrome", (164, 170, 178), (218, 222, 227), (252, 253, 254))
+    t["black_metal"] = metal("black", (30, 31, 34), (46, 47, 51), (66, 68, 72))
+    t["copper_pipe"] = metal("copper", (150, 82, 50), (194, 116, 76), (226, 156, 112))
+    t["bronze"] = tint((190, 156, 84), 1 + .05 * fractal(rng("bronze"), 6, 3))
+    t["valve_red"] = metal("valve", (150, 26, 24), (190, 38, 34), (214, 66, 58))
+    t["enamel"] = metal("enamel", (124, 129, 133), (146, 151, 155), (160, 165, 169))
+    t["box_blue"] = metal("box", (30, 72, 138), (44, 94, 170), (70, 122, 196))
+
+    # An empty box in finished drywall: its rim, a dark inside and the ends of the wires.
+    a = t["box_opening"] = t["box_blue"].copy()
+    paste(a, (22, 30, 44), rounded(25.2, 23.2, 13.6, 17.6, 1))
+    for x, rgb in ((28, (222, 222, 216)), (31, (40, 40, 42)), (34, (196, 120, 70))):
+        a[26:36, x:x + 2] = rgb
+        a[34:36, x:x + 2] = (206, 128, 82)
+
+    plastic = lambda: tint((243, 241, 234), 1 + .008 * field(rng("plate"), 4))
+    a = t["outlet"] = plastic()
+    for y in (22, 33):
+        paste(a, (196, 193, 184), rounded(26, y, 12, 9.4, 3.4))
+        paste(a, (250, 249, 244), rounded(26.6, y + .6, 10.8, 8.2, 3))
+        a[y + 2:y + 5, 29] = a[y + 2:y + 5, 34] = (40, 38, 36)
+        a[y + 6:y + 8, 31:33] = (58, 55, 52)
+    paste(a, (150, 150, 148), rounded(31, 31, 2, 2, 1))
+    a = t["light_switch"] = plastic()
+    paste(a, (190, 187, 178), rounded(28.5, 26.5, 7, 11, 1))
+    paste(a, (120, 117, 110), rounded(29.5, 27.5, 5, 9, 1))
+    for y in (22.5, 39.5):
+        paste(a, (150, 150, 148), rounded(31, y, 2, 2, 1))
+
+    # Two rows of breakers under the main one, with the list of rooms beside them.
+    a = t["breaker_panel"] = t["enamel"].copy()
+    paste(a, (52, 54, 58), rounded(15, 9, 34, 48, 1.5))
+    for x in (18, 33):
+        for y in range(23, 55, 4):
+            paste(a, (24, 25, 27), rounded(x, y, 13, 3.4, .6))
+            paste(a, (206, 206, 200), rounded(x + (9 if x < 30 else 1), y + .7, 3, 2, .4))
+            a[y + 1, x + (2 if x < 30 else 6):x + (7 if x < 30 else 11)] = (128, 130, 132)
+    paste(a, (24, 25, 27), rounded(23, 11, 18, 9, 1))
+    a[13, 25:28] = a[17, 25:28] = (190, 190, 186)
+
+    # Meter: a white dial with a ring of marks, a red hand and the counter.
+    a = t["water_meter"] = t["bronze"].copy()
+    paste(a, (70, 54, 30), rounded(24, 25, 16, 14, 6))
+    paste(a, (240, 240, 234), rounded(25, 26, 14, 12, 5))
+    for k in range(12):
+        x, y = 32 + 5.6 * np.sin(k * np.pi / 6), 32 - 4.8 * np.cos(k * np.pi / 6)
+        a[int(y), int(x)] = (90, 90, 92)
+    a[29:31, 28:36] = (34, 34, 38)
+    a[29:31, 29:35:2] = (232, 232, 226)
+    for k in range(4):
+        a[33 + k // 2, 32 + k] = (200, 40, 36)
+
+    # Lamps, off and on. The recessed one shows its trim ring from below.
+    disc = np.hypot(xx - 32, yy - 32)
+    for state, middle, rim in (("", (206, 205, 198), (176, 175, 168)), ("_on", (255, 252, 236), (255, 226, 166))):
+        t["lamp" + state] = ramp(np.clip(disc / 40, 0, 1) + .02 * field(rng("lamp"), 5), middle, rim)
+        a = t["recessed_light" + state] = tint((240, 240, 237), 1 - .1 * (disc > 14.6))
+        baffle = ramp(np.clip((disc - 5) / 7, 0, 1), (255, 253, 242), (255, 238, 196)) if state else ramp(np.clip((disc - 5) / 7, 0, 1), middle, (120, 119, 115))
+        a[disc < 11.6] = baffle[disc < 11.6]
+        a[(disc > 10.6) & (disc < 12)] = (255, 222, 160) if state else (92, 91, 88)
+        a = t["lantern" + state] = ramp(np.clip(np.hypot(xx - 32, (yy - 32) * .8) / 14, 0, 1), middle, (246, 178, 84) if state else (140, 142, 138))
+    a = t["shower_nozzles"] = t["chrome"] * .82
+    for x in range(24, 41, 3):
+        for y in range(24, 41, 3):
+            a[y, x] = (44, 46, 50)
+
+    # Running water, as eight frames that move down by an eighth of the picture each.
+    streaks = .5 + .22 * field(rng("stream"), .6, 6)
+    water = np.concatenate([ramp(streaks, (104, 156, 214), (168, 206, 240), (236, 247, 255)), 130 + 90 * np.clip(streaks, 0, 1)[..., None]], 2)
+    t["water_stream"] = np.concatenate([np.roll(water, 8 * k, 0) for k in range(8)])
+    return t
+
+
 def doors():
     """Front view of each door as one 64x128 picture: flat stiles and rails, sunken panels with raised fields."""
     out = {}

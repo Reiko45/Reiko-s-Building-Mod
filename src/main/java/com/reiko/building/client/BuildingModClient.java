@@ -1,6 +1,7 @@
 package com.reiko.building.client;
 
 import com.reiko.building.BuildingMod;
+import com.reiko.building.compat.BuildCraftClient;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.client.resources.model.MultiPartBakedModel;
@@ -16,6 +17,9 @@ public class BuildingModClient {
     public BuildingModClient(IEventBus modBus) {
         modBus.addListener(BuildingModClient::registerLoaders);
         modBus.addListener(BuildingModClient::sharePartLists);
+        modBus.addListener(RoughInLook::registerModels);
+        modBus.addListener(RoughInLook::collectModels);
+        modBus.addListener(BuildCraftClient::registerRenderers);
         NeoForge.EVENT_BUS.addListener(RoofOutline::draw);
     }
 

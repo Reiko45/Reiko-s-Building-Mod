@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,open=true": {
+      "model": "reikosbuilding:block/water_main"
+    },
+    "facing=north,open=false": {
+      "model": "reikosbuilding:block/water_main_closed"
+    },
+    "facing=east,open=true": {
+      "model": "reikosbuilding:block/water_main",
+      "y": 90
+    },
+    "facing=east,open=false": {
+      "model": "reikosbuilding:block/water_main_closed",
+      "y": 90
+    },
+    "facing=south,open=true": {
+      "model": "reikosbuilding:block/water_main",
+      "y": 180
+    },
+    "facing=south,open=false": {
+      "model": "reikosbuilding:block/water_main_closed",
+      "y": 180
+    },
+    "facing=west,open=true": {
+      "model": "reikosbuilding:block/water_main",
+      "y": 270
+    },
+    "facing=west,open=false": {
+      "model": "reikosbuilding:block/water_main_closed",
+      "y": 270
+    }
+  }
+}

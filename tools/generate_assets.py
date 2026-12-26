@@ -34,7 +34,7 @@ INSULATION = ["fiberglass", "mineral_wool", "spray_foam"]
 
 def make_textures():
     """Paints and saves every block texture. The doors come back whole as well, for their item icons."""
-    t = textures.make(INTERIOR_PAINTS)
+    t = {**textures.make(INTERIOR_PAINTS), **textures.fixtures()}
     for door, picture in textures.doors().items():
         t[door + "_top"], t[door + "_bottom"] = picture[:textures.N], picture[textures.N:]
         icon = np.concatenate([picture, np.full((*picture.shape[:2], 1), 255.0)], 2)
@@ -44,6 +44,7 @@ def make_textures():
         save("item/" + door, np.array(to_image(icon).resize((16, 32), Image.BOX).crop((-8, 0, 24, 32)), float))
     for name, a in t.items():
         save("block/" + name, a)
+    dump(ASSETS / "textures/block/water_stream.png.mcmeta", {"animation": {"frametime": 1}})
     return t
 
 
@@ -161,8 +162,55 @@ def tool_icons():
     save("item/inspection_meter", im)
 
 
+def coil_icon(color):
+    """A loop of cable with both ends sticking out."""
+    im = Image.new("RGBA", (N, N))
+    d = ImageDraw.Draw(im)
+    d.line([20, 24, 29, 28], fill=shade(color, .7), width=2)
+    d.line([24, 7, 28, 3], fill=shade(color, .85), width=2)
+    d.line([28, 28, 30, 29], fill=(208, 132, 84, 255), width=1)
+    d.line([28, 3, 29, 2], fill=(208, 132, 84, 255), width=1)
+    for k, f in ((0, .55), (1, .8), (2, 1.0), (3, .72), (4, .95), (5, 1.08), (6, .7)):
+        d.ellipse([3 + k, 5 + k * .8, 27 - k, 27 - k * .8], outline=shade(color, f), width=1)
+    for y0, y1 in ((3, 10), (22, 29)):
+        d.line([15, y0 + 1, 15, y1 - 1], fill=(52, 54, 58, 255), width=2)
+    return im
+
+
+def plate_icon(tex, lever=False):
+    """The middle of a wall plate, straight from its picture."""
+    im = Image.new("RGBA", (N, N))
+    d = ImageDraw.Draw(im)
+    d.rectangle([6, 1, 26, 30], fill=(150, 148, 140, 255))
+    im.paste(to_image(tex[..., :3]).crop((24, 20, 40, 44)).resize((19, 28), Image.BICUBIC), (6, 1))
+    if lever:
+        d.rectangle([13, 9, 18, 16], fill=(252, 251, 246, 255), outline=(168, 165, 156, 255))
+        d.line([13, 17, 18, 17], fill=(110, 107, 100, 255))
+    return im
+
+
+def electrical_box_icon():
+    im = Image.new("RGBA", (N, N))
+    d = ImageDraw.Draw(im)
+    d.polygon([(6, 8), (12, 3), (28, 3), (22, 8)], fill=(84, 138, 212, 255))
+    d.polygon([(22, 8), (28, 3), (28, 23), (22, 29)], fill=(28, 66, 126, 255))
+    d.rectangle([5, 8, 22, 29], fill=(48, 100, 180, 255), outline=(28, 66, 126, 255))
+    d.rectangle([8, 11, 19, 26], fill=(20, 30, 48, 255))
+    d.line([8, 11, 19, 11], fill=(12, 18, 30, 255))
+    for x, c in ((10, (226, 226, 220, 255)), (13, (60, 60, 62, 255)), (16, (208, 132, 84, 255))):
+        d.line([x, 12, x + 1, 20], fill=c, width=1)
+    d.rectangle([12, 7, 15, 9], fill=(120, 170, 232, 255))
+    d.rectangle([12, 27, 15, 30], fill=(120, 170, 232, 255))
+    return im
+
+
 def make_icons(t):
     tool_icons()
+    for name, rgb in textures.CABLES.items():
+        save(f"item/{name}_cable", coil_icon(rgb))
+    save("item/electrical_box", electrical_box_icon())
+    save("item/outlet", plate_icon(t["outlet"]))
+    save("item/light_switch", plate_icon(t["light_switch"], lever=True))
     save("item/lumber", bars_icon((214, 178, 122), 2, 5))
     save("item/metal_stud", bars_icon((178, 184, 190), 2, 5, True))
     save("item/rebar", bars_icon((134, 86, 64), 3, 2))
@@ -574,6 +622,154 @@ def make_openings():
         model(trim + "_item", {"trim": "vinyl"}, [box((0, 6 + (e["from"][1] - lo) * 1.5, 6), (16, 6 + (e["to"][1] - lo) * 1.5, 6 + e["to"][2] * 3), "trim") for e in elements])
 
 
+# ---------------------------------------------------------------- electrical and plumbing
+
+def turned(element, axis, angle, origin):
+    return {**element, "rotation": {"axis": axis, "angle": angle, "origin": list(origin)}}
+
+
+def glowing(*elements):
+    return [{**e, "shade": False} for e in elements]
+
+
+def enlarged(elements):
+    """A copy that fills a block from its middle, for item icons. The pictures stay as they are on the placed piece."""
+    lo = [min(e["from"][k] for e in elements) for k in range(3)]
+    hi = [max(e["to"][k] for e in elements) for k in range(3)]
+    f = min(2, 14 / max(b - a for a, b in zip(lo, hi)))
+    move = lambda p: [round(8 + (c - (a + b) / 2) * f, 3) for c, a, b in zip(p, lo, hi)]
+    out = []
+    for e in elements:
+        (x0, y0, z0), (x1, y1, z1) = e["from"], e["to"]
+        own = {"down": (x0, 16 - z1, x1, 16 - z0), "up": (x0, z0, x1, z1), "north": (16 - x1, 16 - y1, 16 - x0, 16 - y0),
+               "south": (x0, 16 - y1, x1, 16 - y0), "west": (z0, 16 - y1, z1, 16 - y0), "east": (16 - z1, 16 - y1, 16 - z0, 16 - y0)}
+        copy = {**e, "from": move(e["from"]), "to": move(e["to"]),
+                "faces": {s: {"uv": [round(c, 3) for c in own[s]], **{k: v for k, v in face.items() if k != "cullface"}} for s, face in e["faces"].items()}}
+        if "rotation" in e:
+            copy["rotation"] = {**e["rotation"], "origin": move(e["rotation"]["origin"])}
+        out.append(copy)
+    return out
+
+
+def fixture_item(name, pictures, elements):
+    model(name + "_item", pictures, enlarged(elements))
+    item_model(name, tex(name + "_item"))
+
+
+def make_devices():
+    """What is mounted in a wall. These are made for the north side, and the game draws them with the wall, see RoughInLook."""
+    x0, y0, z0, x1, y1, z1, w = 6, 5.5, .1, 10, 10.5, 4.4, .35
+    model("electrical_box_open", {"box": "box_blue"}, [
+        box((x0, y0, z0), (x0 + w, y1, z1), "box"), box((x1 - w, y0, z0), (x1, y1, z1), "box"),
+        box((x0 + w, y0, z0), (x1 - w, y0 + w, z1), "box", omit=("west", "east")), box((x0 + w, y1 - w, z0), (x1 - w, y1, z1), "box", omit=("west", "east")),
+        box((x0 + w, y0 + w, z1 - w), (x1 - w, y1 - w, z1), "box", omit=("west", "east", "up", "down"))])
+    model("electrical_box_covered", {"front": "box_opening"}, [box((x0, y0, -.05), (x1, y1, 0), "front", omit=("south", "west", "east", "up", "down"))])
+    plate = lambda front: box((6, 5, -.35), (10, 11, 0), "edge", omit=("south",), north=front)
+    model("outlet", {"front": "outlet", "edge": "vinyl"}, [plate("front")])
+    for state, angle in (("on", 22.5), ("off", -22.5)):
+        model(f"light_switch_{state}", {"front": "light_switch", "edge": "vinyl"},
+              [plate("front"), turned(box((7.45, 7.35, -1.7), (8.55, 8.65, -.2), "edge", omit=("south",)), "x", angle, (8, 8, 0))])
+
+
+def make_panel():
+    pictures = {"front": "breaker_panel", "body": "enamel", "dark": "black_metal", "handle": "vinyl", "off": "valve_red"}
+    rim = [box((2.5, y0, 13), (13.5, y1, 13.5), "front") for y0, y1 in ((1, 1.8), (13.8, 15))] + [
+        box((x0, 1.8, 13), (x1, 13.8, 13.5), "front", omit=("up", "down")) for x0, x1 in ((2.5, 3.8), (12.2, 13.5))]
+    body = [box((2.5, 1, 13.5), (13.5, 15, 16), "body", omit=("south",), north="front"), *rim,
+            *[box((x, 2.2, 13.2), (x + 3.3, 10.3, 13.5), "dark", omit=("south",), north="front") for x in (4.4, 8.3)],
+            box((5.7, 11, 13.1), (10.3, 13.3, 13.5), "dark", omit=("south",), north="front")]
+    for on in (True, False):
+        # The main breaker is thrown up for on. Turned off, it shows its red mark.
+        handle = [box((7, 12.1 if on else 11.3, 12.4), (9, 13 if on else 12.2, 13.1), "handle", omit=("south",)),
+                  box((7, 11.3 if on else 12.1, 13), (9, 12.2 if on else 13, 13.1), "handle" if on else "off", omit=("south",))]
+        model("breaker_panel" if on else "breaker_panel_off", pictures, body + handle)
+        if on:
+            fixture_item("breaker_panel", pictures, body + handle)
+    blockstate("breaker_panel", {"variants": {f"facing={f},on={str(on).lower()}": use("breaker_panel" if on else "breaker_panel_off", y)
+                                              for f, y in FACING_Y.items() for on in (True, False)}})
+
+
+def make_lights():
+    disc = lambda y0, y1, key, side: [box((5, y0, 4), (11, y1, 12), side, down=key), box((4, y0, 5), (5, y1, 11), side, omit=("east",), down=key),
+                                      box((11, y0, 5), (12, y1, 11), side, omit=("west",), down=key)]
+    for lit in (False, True):
+        lamp = lambda name: name + ("_on" if lit else "")
+        glass = glowing if lit else lambda *e: list(e)
+        fixtures = {
+            "recessed_light": ({"lens": lamp("recessed_light"), "trim": "vinyl"}, glass(*disc(15.4, 16, "lens", "trim"))),
+            "ceiling_light": ({"lamp": lamp("lamp"), "metal": "brass"}, [
+                box((3.4, 15.2, 3.4), (12.6, 16, 12.6), "metal"), *glass(box((4, 13.2, 4), (12, 15.2, 12), "lamp", omit=("up",)),
+                                                                         box((5, 12.3, 5), (11, 13.2, 11), "lamp", omit=("up",))),
+                box((7.6, 11.9, 7.6), (8.4, 12.3, 8.4), "metal", omit=("up",))]),
+            "pendant_light": ({"lamp": lamp("lamp"), "metal": "black_metal", "accent": "brass"}, [
+                box((6.2, 15.4, 6.2), (9.8, 16, 9.8), "metal"), box((7.8, 7.4, 7.8), (8.2, 15.4, 8.2), "metal", omit=("up", "down")),
+                box((7.2, 6.4, 7.2), (8.8, 7.4, 8.8), "accent"), box((6, 5.4, 6), (10, 6.4, 10), "metal"),
+                box((5, 4.2, 5), (11, 5.4, 11), "metal"), box((4.2, 2.8, 4.2), (4.7, 4.2, 11.8), "metal"), box((11.3, 2.8, 4.2), (11.8, 4.2, 11.8), "metal"),
+                box((4.7, 2.8, 4.2), (11.3, 4.2, 4.7), "metal", omit=("west", "east")), box((4.7, 2.8, 11.3), (11.3, 4.2, 11.8), "metal", omit=("west", "east")),
+                *glass(box((4.7, 4, 4.7), (11.3, 4.2, 11.3), "lamp", omit=("up", "north", "south", "west", "east")),
+                       box((7, 2.4, 7), (9, 4, 9), "lamp", omit=("up",)))]),
+            "wall_sconce": ({"lamp": lamp("lamp"), "metal": "brass"}, [
+                box((6, 4.6, 15.3), (10, 10.6, 16), "metal"), box((7.4, 6, 12.2), (8.6, 7.2, 15.3), "metal", omit=("south",)),
+                box((7.4, 7.2, 12.2), (8.6, 8, 13.4), "metal", omit=("down",)), box((6.4, 8, 11.2), (9.6, 8.6, 14.4), "metal"),
+                *glass(box((5.8, 8.6, 10.6), (10.2, 11, 15), "lamp"), box((5.3, 11, 10.1), (10.7, 13, 15.5), "lamp"))]),
+            "porch_light": ({"glass": lamp("lantern"), "metal": "black_metal"}, [
+                box((6.4, 5, 15.3), (9.6, 12.4, 16), "metal"), box((7.5, 12.4, 11), (8.5, 13.2, 16), "metal"),
+                box((5.2, 11, 8.4), (10.8, 11.7, 14), "metal"), box((6.2, 11.7, 9.4), (9.8, 12.4, 13), "metal", omit=("down",)),
+                box((5.2, 3.8, 8.4), (10.8, 4.5, 14), "metal"), box((7, 3, 10.2), (9, 3.8, 12.2), "metal", omit=("up",)),
+                *[box((x, 4.5, z), (x + .7, 11, z + .7), "metal", omit=("up", "down")) for x in (5.3, 10) for z in (8.5, 13.2)],
+                *glass(box((5.7, 4.5, 8.9), (10.3, 11, 13.5), "glass", omit=("up", "down")))]),
+        }
+        for name, (pictures, elements) in fixtures.items():
+            model(name + ("_lit" if lit else ""), pictures, elements)
+            if lit:
+                fixture_item(name, pictures, elements)
+    for name in ("recessed_light", "ceiling_light", "pendant_light"):
+        blockstate(name, {"variants": {"lit=false": use(name), "lit=true": use(name + "_lit")}})
+    for name in ("wall_sconce", "porch_light"):
+        blockstate(name, {"variants": {f"facing={f},lit={str(lit).lower()}": use(name + "_lit" * lit, y) for f, y in FACING_Y.items() for lit in (False, True)}})
+
+
+def make_plumbing():
+    # The main joins the pipes above and behind it, which run through the middle of their blocks.
+    pictures = {"pipe": "copper_pipe", "body": "bronze", "dial": "water_meter", "handle": "valve_red", "metal": "chrome"}
+    line = [box((7, 0, 7), (9, 5.4, 9), "pipe", omit=("up",)), box((7, 10.6, 7), (9, 16, 9), "pipe"), box((7, 7, 11), (9, 9, 16), "pipe"),
+            box((6.3, 14.6, 6.3), (9.7, 16, 9.7), "body"), box((6.3, 6.3, 14.6), (9.7, 9.7, 16), "body"), box((6.3, 0, 6.3), (9.7, 1.2, 9.7), "body"),
+            box((5, 5.4, 5), (11, 10.6, 11), "body"), box((5.6, 6, 4.3), (10.4, 10, 5), "body", omit=("south",), north="dial"),
+            box((6.4, 11.6, 6.4), (9.6, 13.8, 9.6), "metal"), box((7.4, 12.1, 5.6), (8.6, 13.3, 6.4), "metal")]
+    open_, closed = box((7.5, 12.2, 5), (8.5, 15.9, 5.6), "handle"), box((7.5, 12.2, 5), (12.4, 13.2, 5.6), "handle")
+    model("water_main", pictures, line + [open_])
+    model("water_main_closed", pictures, line + [closed])
+    fixture_item("water_main", pictures, line + [open_])
+    blockstate("water_main", {"variants": {f"facing={f},open={o}": use("water_main" if o == "true" else "water_main_closed", y)
+                                           for f, y in FACING_Y.items() for o in ("true", "false")}})
+
+    chrome = {"metal": "chrome", "cold": "box_blue", "hot": "valve_red", "nozzles": "shower_nozzles"}
+    def handle(x, mark, on):
+        w, h = (1.7, .45) if on else (.45, 1.7)
+        return [box((x - .5, 7.1, 13.9), (x + .5, 8.1, 15.2), "metal"), box((x - w, 7.6 - h, 13), (x + w, 7.6 + h, 13.9), "metal"),
+                box((x - .35, 7.25, 12.9), (x + .35, 7.95, 13), mark, omit=("south",))]
+    spout = [box((4, 6.2, 15.2), (12, 9, 16), "metal"), box((7.3, 7, 7.3), (8.7, 8.2, 15.2), "metal"), box((7.3, 5.6, 7.3), (8.7, 7, 8.7), "metal", omit=("up",)),
+             box((7.1, 5.3, 7.1), (8.9, 5.6, 8.9), "metal")]
+    head = [box((6.4, 11.4, 15.2), (9.6, 14.6, 16), "metal"), box((7.5, 12.5, 7.5), (8.5, 13.5, 15.2), "metal"), box((7.5, 11, 7.5), (8.5, 12.5, 8.5), "metal", omit=("up",)),
+            box((6.6, 10.4, 6.6), (9.4, 11, 9.4), "metal"), box((5.4, 9.6, 5.4), (10.6, 10.4, 10.6), "metal", down="nozzles")]
+    valve = [box((6, 2, 15.4), (10, 6, 16), "metal"), box((7.2, 3.2, 14), (8.8, 4.8, 15.4), "metal")]
+    lever = box((7.6, 1.4, 13.6), (8.4, 4.4, 14.2), "metal")
+    for on in (False, True):
+        model("faucet" + "_running" * on, chrome, spout + handle(5.3, "hot", on) + handle(10.7, "cold", on))
+        model("shower_head" + "_running" * on, chrome, head + valve + [turned(lever, "z", 45, (8, 4, 14)) if on else lever])
+    fixture_item("faucet", chrome, spout + handle(5.3, "hot", False) + handle(10.7, "cold", False))
+    fixture_item("shower_head", chrome, head + valve + [lever])
+    # A faucet's stream reaches a little into the sink below. A shower's is thin, as the drops do the rest.
+    stream = lambda x, z, w, top, bottom: {**box((x - w, bottom, z - w), (x + w, top, z + w), "water", omit=("up",)), "shade": False}
+    water = {"render_type": "minecraft:translucent", "ambientocclusion": False}
+    model("faucet_water", {"water": "water_stream"}, [stream(8, 8, .5, 5.3, -4)], **water)
+    model("shower_head_water", {"water": "water_stream"}, [stream(8 + dx, 8 + dz, .09, 9.6, -8) for dx in (-2, 0, 2) for dz in (-2, 0, 2)], **water)
+    for name in ("faucet", "shower_head"):
+        blockstate(name, {"multipart": [{"when": {"facing": f, "running": r}, "apply": use(name + ("_running" if r == "true" else ""), y)}
+                                        for f, y in FACING_Y.items() for r in ("false", "true")]
+                                       + [{"when": {"running": "true"}, "apply": use(name + "_water")}]})
+
+
 # ---------------------------------------------------------------- names, recipes, loot, tags
 
 WOOD = ["wall_frame", "partition_frame", "outside_corner", "inside_corner"]
@@ -583,8 +779,11 @@ BLOCKS = {
     "wood_wall_frame": "Wood Stud Wall", "wood_partition_frame": "Wood Stud Partition", "wood_outside_corner": "Wood Stud Outside Corner",
     "wood_inside_corner": "Wood Stud Inside Corner", "steel_wall_frame": "Steel Stud Wall", "steel_partition_frame": "Steel Stud Partition",
     "steel_outside_corner": "Steel Stud Outside Corner", "steel_inside_corner": "Steel Stud Inside Corner", "floor_joists": "Floor Joists",
-    "roof_rafters": "Roof Rafters", "vinyl_window": "Vinyl Window", "interior_door": "Interior Door", "entry_door": "Entry Door",
+    "roof_rafters": "Roof Rafters", "breaker_panel": "Breaker Panel", "recessed_light": "Recessed Light", "ceiling_light": "Ceiling Light",
+    "pendant_light": "Pendant Light", "wall_sconce": "Wall Sconce", "porch_light": "Porch Light", "water_main": "Water Main",
+    "faucet": "Faucet", "shower_head": "Shower Head", "vinyl_window": "Vinyl Window", "interior_door": "Interior Door", "entry_door": "Entry Door",
     "baseboard": "Baseboard", "chair_rail": "Chair Rail", "crown_molding": "Crown Molding"}
+FIXTURES = ["breaker_panel", "recessed_light", "ceiling_light", "pendant_light", "wall_sconce", "porch_light", "water_main", "faucet", "shower_head"]
 ITEMS = {
     "framing_hammer": "Framing Hammer", "pry_bar": "Pry Bar", "inspection_meter": "Inspection Meter", "lumber": "2x4 Lumber",
     "metal_stud": "Metal Stud", "rebar": "Rebar", "ready_mix": "Ready-Mix Concrete", "damp_proofing": "Damp-Proofing",
@@ -595,7 +794,9 @@ ITEMS = {
     "cedar_shingle": "Cedar Shingle Siding", "board_batten": "Board and Batten Siding", "red_brick": "Brick Veneer", "stone_veneer": "Stone Veneer",
     "charcoal_shingle": "Charcoal Asphalt Shingles", "brown_shingle": "Brown Asphalt Shingles", "standing_seam": "Standing Seam Metal Roofing",
     "clay_tile": "Clay Roof Tiles", "slate": "Slate Roof Tiles", "cedar_shake": "Cedar Shakes",
-    "white_soffit": "White Vented Soffit", "wood_soffit": "Wood Soffit"}
+    "white_soffit": "White Vented Soffit", "wood_soffit": "Wood Soffit",
+    "yellow_cable": "Yellow Cable (Power)", "red_cable": "Red Cable (Switched)", "blue_cable": "Blue Cable (Switched)", "white_cable": "White Cable (Switched)",
+    "electrical_box": "Electrical Box", "outlet": "Outlet", "light_switch": "Light Switch"}
 
 
 def title(n):
@@ -625,11 +826,27 @@ def make_lang():
     layer("roof", "decking", "roof decking (OSB)")
     layer("roof", "underlayment", "roofing underlayment")
     for k, v in {"wrong_side": "That doesn't go on this side", "cavity_closed": "Both sides are closed up. Pry one open to insulate",
-                 "already_covered": "Already finished with %s. Use a pry bar to change it", "needs_first": "Needs %s first", "r_value": "R-%s"}.items():
+                 "already_covered": "Already finished with %s. Use a pry bar to change it", "needs_first": "Needs %s first", "r_value": "R-%s",
+                 "wall_closed": "Both sides are closed up. Pry one open to get into the wall", "cable_present": "%s already runs through here",
+                 "switch_controls": "This switch now controls the %s", "no_box_here": "Boxes go on the flat side of a stud wall",
+                 "box_taken": "There is already a box here", "needs_box": "Needs an electrical box, which goes in before the drywall",
+                 "box_too_late": "This side is covered. Boxes go on the open studs", "light_without_cable": "No cable in the frame behind this light yet, so it will stay dark",
+                 "cable_live": "%s: live", "cable_dead": "%s: off", "pipe": "%s: %s", "pipe_dry": "empty", "pipe_present": "There is already a pipe in here",
+                 "no_water": "No water. It needs a fluid pipe in the wall right behind it that leads to an open water main",
+                 "not_enough_water": "The water is still coming in, try again in a moment"}.items():
         lang[f"message.{MOD}.{k}"] = v
     for k, v in {"insulation": "Fits between studs or joists while one side is open", "interior": "Interior wall, over %s", "exterior": "Exterior wall, over %s",
-                 "floor": "Floor, over %s", "ceiling": "Ceiling, over %s", "roof": "Roof, over %s", "soffit": "Underside of a roof", "r_value": "R-%s"}.items():
+                 "floor": "Floor, over %s", "ceiling": "Ceiling, over %s", "roof": "Roof, over %s", "soffit": "Underside of a roof", "r_value": "R-%s",
+                 "power_cable.1": "Runs from the breaker panel through open studs and joists", "power_cable.2": "Feeds outlets, switches and lights without a switch",
+                 "switched_cable.1": "Runs from a switch to its lights through open studs and joists", "switched_cable.2": "Use it on a switch to pick the cable that switch controls",
+                 "box": "Goes on open studs, before the drywall", "outlet": "Goes on an electrical box. Gives a redstone signal while it has power",
+                 "switch": "Goes on an electrical box, with yellow and one other cable behind it",
+                 "breaker_panel": "Hang it on a stud wall with yellow cable in it. Use it to turn the power on and off",
+                 "light": "Goes on a wall or ceiling that has a cable inside", "water_main": "Gives endless water to the fluid pipes behind and above it. Use it to open and close",
+                 "water_fixture": "Goes on a wall with a BuildCraft Reborn fluid pipe inside"}.items():
         lang[f"tooltip.{MOD}.{k}"] = v
+    for k, v in {"breaker_panel.on": "Power on", "breaker_panel.off": "Power off", "water_main.open": "Water on", "water_main.closed": "Water off"}.items():
+        lang[f"block.{MOD}.{k}"] = v
     dump(ASSETS / "lang/en_us.json", lang)
 
 
@@ -714,6 +931,21 @@ def make_recipes():
     shaped("beige_carpet", 8, ["CCC"], C=m + "white_wool")
     shaped("ceramic_tile", 8, ["BB", "BB"], B=m + "terracotta")
     shaped("marble_tile", 8, ["BB", "BB"], B=m + "polished_diorite")
+    red, cop, glow = m + "redstone", m + "copper_ingot", m + "glowstone_dust"
+    shaped("breaker_panel", 1, ["III", "RLR", "III"], I=iron, R=red, L=m + "lever")
+    for c in textures.CABLES:
+        shaped(c + "_cable", 16, [" D ", "CCC", " P "], D="#c:dyes/" + c, C=cop, P=paper)
+    shaped("electrical_box", 4, ["N N", "NDN"], N=nug, D="#c:dyes/blue")
+    shapeless("outlet", 2, "electrical_box", m + "calcite", cop)
+    shapeless("light_switch", 1, m + "calcite", m + "lever", cop)
+    shaped("recessed_light", 2, ["NIN", "NGN"], N=nug, I=iron, G=glow)
+    shaped("ceiling_light", 2, ["III", "GSG", " G "], I=m + "gold_nugget", G=m + "glass_pane", S=glow)
+    shaped("pendant_light", 2, [" C ", " I ", "IGI"], C=m + "chain", I=iron, G=glow)
+    shaped("wall_sconce", 2, ["PGP", " N "], P=m + "glass_pane", G=glow, N=m + "gold_ingot")
+    shaped("porch_light", 2, ["NIN", "PGP", "NIN"], N=nug, I=iron, P=m + "glass_pane", G=glow)
+    shaped("water_main", 1, [" C ", "RWC", " C "], C=cop, R="#c:dyes/red", W=m + "water_bucket")
+    shaped("faucet", 1, ["I I", "NIN", " N "], I=iron, N=nug)
+    shaped("shower_head", 1, ["II ", " I ", "NNN"], I=iron, N=nug)
     shaped("vinyl_window", 4, ["LLL", "GGG", "LLL"], L="lumber", G=m + "glass_pane")
     shaped("interior_door", 3, ["LL", "PP", "LL"], L="lumber", P=planks_)
     shaped("entry_door", 3, ["LL", "GP", "LL"], L="lumber", G=m + "glass_pane", P=planks_)
@@ -737,7 +969,7 @@ def make_loot():
 
 
 def make_tags():
-    pick = ["poured_concrete", "reinforced_concrete", "cinder_block", "steel_beam", *["steel_" + k for k in WOOD]]
+    pick = ["poured_concrete", "reinforced_concrete", "cinder_block", "steel_beam", *["steel_" + k for k in WOOD], *FIXTURES]
     shovel = ["compacted_gravel"]
     axe = [b for b in BLOCKS if b not in pick + shovel + ["vinyl_window"]]
     tag = lambda path, names: dump(DATA / "minecraft/tags" / f"{path}.json", {"values": [f"{MOD}:{n}" for n in names]})
@@ -759,6 +991,10 @@ def main():
     make_foundation()
     make_beams()
     make_openings()
+    make_devices()
+    make_panel()
+    make_lights()
+    make_plumbing()
     for name in ITEMS:
         flat_item(name)
     make_lang()

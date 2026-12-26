@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "reikosbuilding:block/pendant_light"
+    },
+    "lit=true": {
+      "model": "reikosbuilding:block/pendant_light_lit"
+    }
+  }
+}

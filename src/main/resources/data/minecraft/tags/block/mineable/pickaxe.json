@@ -7,6 +7,15 @@
     "reikosbuilding:steel_wall_frame",
     "reikosbuilding:steel_partition_frame",
     "reikosbuilding:steel_outside_corner",
-    "reikosbuilding:steel_inside_corner"
+    "reikosbuilding:steel_inside_corner",
+    "reikosbuilding:breaker_panel",
+    "reikosbuilding:recessed_light",
+    "reikosbuilding:ceiling_light",
+    "reikosbuilding:pendant_light",
+    "reikosbuilding:wall_sconce",
+    "reikosbuilding:porch_light",
+    "reikosbuilding:water_main",
+    "reikosbuilding:faucet",
+    "reikosbuilding:shower_head"
   ]
 }

@@ -1,0 +1,14 @@
+{
+  "loader": "reikosbuilding:railing",
+  "parent": "minecraft:block/block",
+  "filling": "turned",
+  "bottom_rail": false,
+  "slim": false,
+  "textures": {
+    "rail": "reikosbuilding:block/oak_tread",
+    "post": "reikosbuilding:block/oak_tread",
+    "baluster": "reikosbuilding:block/vinyl",
+    "bracket": "reikosbuilding:block/brass",
+    "particle": "reikosbuilding:block/oak_tread"
+  }
+}

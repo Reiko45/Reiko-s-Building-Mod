@@ -1,0 +1,14 @@
+{
+  "loader": "reikosbuilding:railing",
+  "parent": "minecraft:block/block",
+  "filling": "iron",
+  "bottom_rail": false,
+  "slim": false,
+  "textures": {
+    "rail": "reikosbuilding:block/walnut_tread",
+    "post": "reikosbuilding:block/walnut_tread",
+    "baluster": "reikosbuilding:block/black_metal",
+    "bracket": "reikosbuilding:block/black_metal",
+    "particle": "reikosbuilding:block/walnut_tread"
+  }
+}

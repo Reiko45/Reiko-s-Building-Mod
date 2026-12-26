@@ -26,6 +26,8 @@ public class BuildingModClient {
     private static void registerLoaders(ModelEvent.RegisterGeometryLoaders event) {
         event.register(ResourceLocation.fromNamespaceAndPath(BuildingMod.MODID, "relief"), new ReliefModel.Loader());
         event.register(ResourceLocation.fromNamespaceAndPath(BuildingMod.MODID, "roof"), new RoofModel.Loader());
+        event.register(ResourceLocation.fromNamespaceAndPath(BuildingMod.MODID, "stairs"), new StairModel.Loader());
+        event.register(ResourceLocation.fromNamespaceAndPath(BuildingMod.MODID, "railing"), new RailingModel.Loader());
     }
 
     /**

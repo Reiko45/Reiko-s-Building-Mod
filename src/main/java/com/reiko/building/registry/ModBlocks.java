@@ -8,7 +8,9 @@ import com.reiko.building.block.ConcreteFormBlock;
 import com.reiko.building.block.FloorFrameBlock;
 import com.reiko.building.block.FoundationBlock;
 import com.reiko.building.block.LightFixture;
+import com.reiko.building.block.RailingBlock;
 import com.reiko.building.block.RoofFrameBlock;
+import com.reiko.building.block.StairFrameBlock;
 import com.reiko.building.block.TrimBlock;
 import com.reiko.building.block.WallFrameBlock;
 import com.reiko.building.block.WallFrameBlock.Kind;
@@ -52,6 +54,7 @@ public final class ModBlocks {
     public static final DeferredBlock<WallFrameBlock> STEEL_INSIDE_CORNER = wall("steel_inside_corner", Kind.INSIDE_CORNER, steel());
     public static final DeferredBlock<FloorFrameBlock> FLOOR_JOISTS = BLOCKS.registerBlock("floor_joists", FloorFrameBlock::new, wood());
     public static final DeferredBlock<RoofFrameBlock> ROOF_RAFTERS = BLOCKS.registerBlock("roof_rafters", RoofFrameBlock::new, wood());
+    public static final DeferredBlock<StairFrameBlock> STAIR_STRINGERS = BLOCKS.registerBlock("stair_stringers", StairFrameBlock::new, wood());
 
     // Electrical
     public static final DeferredBlock<BreakerPanelBlock> BREAKER_PANEL = BLOCKS.registerBlock("breaker_panel", BreakerPanelBlock::new, fixture());
@@ -79,6 +82,13 @@ public final class ModBlocks {
     public static final DeferredBlock<TrimBlock> CHAIR_RAIL = trim("chair_rail", 8, 10);
     public static final DeferredBlock<TrimBlock> CROWN_MOLDING = trim("crown_molding", 13, 16);
 
+    // Railings
+    public static final DeferredBlock<RailingBlock> OAK_RAILING = railing("oak_railing", wood());
+    public static final DeferredBlock<RailingBlock> WALNUT_RAILING = railing("walnut_railing", wood());
+    public static final DeferredBlock<RailingBlock> WHITE_RAILING = railing("white_railing", wood());
+    public static final DeferredBlock<RailingBlock> IRON_RAILING = railing("iron_railing", steel());
+    public static final DeferredBlock<RailingBlock> GLASS_RAILING = railing("glass_railing", steel().sound(SoundType.GLASS));
+
     private ModBlocks() {
     }
 
@@ -89,6 +99,11 @@ public final class ModBlocks {
     private static DeferredBlock<TrimBlock> trim(String name, int bottom, int top) {
         return BLOCKS.registerBlock(name, p -> new TrimBlock(bottom, top, p),
                 wood().strength(0.4F).noOcclusion().noCollission());
+    }
+
+    /** What a railing looks like and how it can be walked past depends on the blocks around it, so its shape is worked out each time. */
+    private static DeferredBlock<RailingBlock> railing(String name, Properties properties) {
+        return BLOCKS.registerBlock(name, RailingBlock::new, properties.strength(1, 3).noOcclusion().dynamicShape());
     }
 
     private static DeferredBlock<CeilingLightBlock> ceilingLight(String name, CeilingLightBlock.Kind kind) {

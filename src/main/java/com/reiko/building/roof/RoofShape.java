@@ -82,6 +82,11 @@ public record RoofShape(int slopes, Base base, int eaves, boolean reach) {
         };
     }
 
+    /** Slopes that all rise the same way. */
+    public static int uniform(Direction uphill) {
+        return uphill.get2DDataValue() * 0x5555;
+    }
+
     public static Direction slope(int slopes, int sector) {
         return SIDES[slopes >> 2 * sector & 3];
     }

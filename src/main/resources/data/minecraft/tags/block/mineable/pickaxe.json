@@ -16,6 +16,8 @@
     "reikosbuilding:porch_light",
     "reikosbuilding:water_main",
     "reikosbuilding:faucet",
-    "reikosbuilding:shower_head"
+    "reikosbuilding:shower_head",
+    "reikosbuilding:iron_railing",
+    "reikosbuilding:glass_railing"
   ]
 }

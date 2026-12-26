@@ -9,6 +9,8 @@ import com.reiko.building.item.HintedBlockItem;
 import com.reiko.building.item.InspectionMeterItem;
 import com.reiko.building.item.LayerItem;
 import com.reiko.building.item.PryBarItem;
+import com.reiko.building.item.RailingItem;
+import com.reiko.building.item.StairStringersItem;
 import com.reiko.building.layer.BuildLayer;
 import com.reiko.building.layer.CeilingLayer;
 import com.reiko.building.layer.ExteriorLayer;
@@ -65,6 +67,8 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> STEEL_INSIDE_CORNER = ITEMS.registerSimpleBlockItem(ModBlocks.STEEL_INSIDE_CORNER);
     public static final DeferredItem<BlockItem> FLOOR_JOISTS = ITEMS.registerSimpleBlockItem(ModBlocks.FLOOR_JOISTS);
     public static final DeferredItem<BlockItem> ROOF_RAFTERS = ITEMS.registerSimpleBlockItem(ModBlocks.ROOF_RAFTERS);
+    public static final DeferredItem<StairStringersItem> STAIR_STRINGERS = ITEMS.registerItem("stair_stringers",
+            properties -> new StairStringersItem(ModBlocks.STAIR_STRINGERS.get(), properties));
 
     // Shell
     public static final DeferredItem<LayerItem> OSB_SHEATHING = layer("osb_sheathing", SoundEvents.WOOD_PLACE, ExteriorLayer.SHEATHING, RoofLayer.DECKING);
@@ -150,6 +154,11 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> BASEBOARD = ITEMS.registerSimpleBlockItem(ModBlocks.BASEBOARD);
     public static final DeferredItem<BlockItem> CHAIR_RAIL = ITEMS.registerSimpleBlockItem(ModBlocks.CHAIR_RAIL);
     public static final DeferredItem<BlockItem> CROWN_MOLDING = ITEMS.registerSimpleBlockItem(ModBlocks.CROWN_MOLDING);
+    public static final DeferredItem<RailingItem> OAK_RAILING = railing(ModBlocks.OAK_RAILING);
+    public static final DeferredItem<RailingItem> WALNUT_RAILING = railing(ModBlocks.WALNUT_RAILING);
+    public static final DeferredItem<RailingItem> WHITE_RAILING = railing(ModBlocks.WHITE_RAILING);
+    public static final DeferredItem<RailingItem> IRON_RAILING = railing(ModBlocks.IRON_RAILING);
+    public static final DeferredItem<RailingItem> GLASS_RAILING = railing(ModBlocks.GLASS_RAILING);
 
     private ModItems() {
     }
@@ -166,6 +175,10 @@ public final class ModItems {
 
     private static DeferredItem<HintedBlockItem> hinted(DeferredBlock<?> block, String hint) {
         return ITEMS.registerItem(block.getId().getPath(), properties -> new HintedBlockItem(block.get(), hint, properties));
+    }
+
+    private static DeferredItem<RailingItem> railing(DeferredBlock<?> block) {
+        return ITEMS.registerItem(block.getId().getPath(), properties -> new RailingItem(block.get(), properties));
     }
 
     private static DeferredItem<DeviceItem> device(String name, Device device) {

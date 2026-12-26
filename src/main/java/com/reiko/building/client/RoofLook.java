@@ -168,7 +168,8 @@ record RoofLook(RoofLayer cover, SoffitLayer soffit, RoofShape shape, boolean up
         return new RoofLook(RoofLayer.RAFTERS, soffit, new RoofShape(shape.slopes(), base, shape.eaves(), shape.reach()), false, sides, phase, 0, 0);
     }
 
-    private static boolean hides(BlockAndTintGetter level, BlockPos pos, BlockState state, Direction side) {
+    /** Whether a block other than a roof covers a whole side of the block next to it. */
+    static boolean hides(BlockAndTintGetter level, BlockPos pos, BlockState state, Direction side) {
         return !(state.getBlock() instanceof RoofFrameBlock) && state.canOcclude() && Block.isShapeFullBlock(state.getFaceOcclusionShape(level, pos, side));
     }
 

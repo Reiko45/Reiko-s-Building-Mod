@@ -17,7 +17,7 @@ final class Polygons {
     private static final int NORMAL = DefaultVertexFormat.BLOCK.getOffset(VertexFormatElement.NORMAL) / Integer.BYTES;
 
     /** Stays off the very edge of a picture, where its neighbour on the texture sheet shows through. */
-    private static final double INSET = 0.001;
+    static final double INSET = 0.001;
 
     private Polygons() {
     }
@@ -92,7 +92,10 @@ final class Polygons {
         return 0xFF000000 | level << 16 | level << 8 | level;
     }
 
-    /** Adds a polygon that faces the way its corners turn. Like every quad here it carries its own shading. */
+    /**
+     * Adds a polygon that faces the way its corners turn. Like every quad here it carries its own shading.
+     * A corner is x, y, z, the place on the picture and, if it has one, how light it is.
+     */
     static void add(List<BakedQuad> out, double[][] corners, TextureAtlasSprite sprite, double light) {
         double[] normal = corners.length < 3 ? null : normal(corners);
         if (normal == null) {
@@ -109,7 +112,7 @@ final class Polygons {
                 for (int n = 0; n < 3; n++) {
                     vertices[at + n] = Float.floatToRawIntBits((float) (corner[n] / 16));
                 }
-                vertices[at + COLOR] = color;
+                vertices[at + COLOR] = corner.length > 5 ? shade(normal, light * corner[5]) : color;
                 vertices[at + UV] = Float.floatToRawIntBits(sprite.getU((float) Math.clamp(corner[3] / 16, INSET, 1 - INSET)));
                 vertices[at + UV + 1] = Float.floatToRawIntBits(sprite.getV((float) Math.clamp(corner[4] / 16, INSET, 1 - INSET)));
                 vertices[at + NORMAL] = packedNormal;

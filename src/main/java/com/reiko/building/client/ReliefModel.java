@@ -9,6 +9,7 @@ import com.mojang.blaze3d.vertex.VertexFormatElement;
 import com.reiko.building.block.CavityFrameBlock;
 import com.reiko.building.block.FloorFrameBlock;
 import com.reiko.building.block.RoofFrameBlock;
+import com.reiko.building.block.StairFrameBlock;
 import com.reiko.building.block.WallFrameBlock;
 import com.reiko.building.roof.RoofShape;
 import java.util.ArrayList;
@@ -73,8 +74,8 @@ public class ReliefModel implements IUnbakedGeometry<ReliefModel> {
     private static final int COLOR = DefaultVertexFormat.BLOCK.getOffset(VertexFormatElement.COLOR) / Integer.BYTES;
 
     private static final ModelProperty<Set<Direction>> OPEN_TOP = new ModelProperty<>();
-    /** The slopes of the roof block that rests on a wall. The wall carries on up to it. */
-    private static final ModelProperty<Integer> SLOPES_ABOVE = new ModelProperty<>();
+    /** The roof or stairs that rest on a wall. The wall carries on up to them. */
+    private static final ModelProperty<SlopeAbove> SLOPE_ABOVE = new ModelProperty<>();
 
     /** The side of an outside corner that a roof hides. The other side still needs the edge of its finish. */
     private static final ModelProperty<Direction> HIDDEN_AT_CORNER = new ModelProperty<>();
@@ -82,6 +83,10 @@ public class ReliefModel implements IUnbakedGeometry<ReliefModel> {
     private static final ModelProperty<RoughInLook> ROUGH_IN = new ModelProperty<>();
 
     private static final Set<Direction> ALL_SIDES = EnumSet.allOf(Direction.class);
+
+    /** @param gap how far below the slope the wall stops */
+    private record SlopeAbove(int slopes, double gap) {
+    }
 
     private record Part(BlockElement element, @Nullable Direction front, boolean onlyOpenTop) {
         boolean isEdge(Direction side, BlockElementFace face) {
@@ -289,9 +294,9 @@ public class ReliefModel implements IUnbakedGeometry<ReliefModel> {
         }
 
         private List<BakedQuad> frameQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource random, ModelData data, @Nullable RenderType layer) {
-            Integer slopes = data.get(SLOPES_ABOVE);
+            SlopeAbove above = data.get(SLOPE_ABOVE);
             Direction hidden = data.get(HIDDEN_AT_CORNER);
-            if (slopes == null && hidden == null || side == Direction.UP || side == Direction.DOWN || layer != null && layer != EDGE_LAYER) {
+            if (above == null && hidden == null || side == Direction.UP || side == Direction.DOWN || layer != null && layer != EDGE_LAYER) {
                 return super.getQuads(state, side, random, data, layer);
             }
             List<BakedQuad> quads = new ArrayList<>(super.getQuads(state, side, random, data, layer));
@@ -302,18 +307,18 @@ public class ReliefModel implements IUnbakedGeometry<ReliefModel> {
                     }
                 }
             }
-            if (slopes == null) {
+            if (above == null) {
                 return quads;
             }
             // The top goes with the edges, as smooth lighting only works inside the block.
-            Polygons.carryUp(super.getQuads(state, side, random, data, null), slopes, 16, RoofMesher.DECK, 1, quads);
+            Polygons.carryUp(super.getQuads(state, side, random, data, null), above.slopes, 16, above.gap, 1, quads);
             return quads;
         }
 
         @Override
         public ChunkRenderTypeSet getRenderTypes(BlockState state, RandomSource random, ModelData data) {
             ChunkRenderTypeSet usual = super.getRenderTypes(state, random, data);
-            if (data.has(SLOPES_ABOVE) || data.has(HIDDEN_AT_CORNER)) {
+            if (data.has(SLOPE_ABOVE) || data.has(HIDDEN_AT_CORNER)) {
                 usual = ChunkRenderTypeSet.union(usual, ChunkRenderTypeSet.of(EDGE_LAYER));
             }
             RoughInLook roughIn = data.get(ROUGH_IN);
@@ -340,7 +345,10 @@ public class ReliefModel implements IUnbakedGeometry<ReliefModel> {
             }
             BlockState above = level.getBlockState(pos.above());
             if (RoofLook.carriesWall(state, above)) {
-                return own.derive().with(SLOPES_ABOVE, RoofShape.slopes(level, pos.above(), above)).build();
+                return own.derive().with(SLOPE_ABOVE, new SlopeAbove(RoofShape.slopes(level, pos.above(), above), RoofMesher.DECK)).build();
+            }
+            if (above.getBlock() instanceof StairFrameBlock) {
+                return own.derive().with(SLOPE_ABOVE, new SlopeAbove(RoofShape.uniform(above.getValue(StairFrameBlock.FACING)), StairFrameBlock.DEPTH)).build();
             }
             Set<Direction> open = openTops(level, pos, state);
             return open.isEmpty() ? own : own.derive().with(OPEN_TOP, open).build();

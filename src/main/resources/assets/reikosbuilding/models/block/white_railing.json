@@ -1,0 +1,14 @@
+{
+  "loader": "reikosbuilding:railing",
+  "parent": "minecraft:block/block",
+  "filling": "turned",
+  "bottom_rail": true,
+  "slim": false,
+  "textures": {
+    "rail": "reikosbuilding:block/vinyl",
+    "post": "reikosbuilding:block/vinyl",
+    "baluster": "reikosbuilding:block/vinyl",
+    "bracket": "reikosbuilding:block/chrome",
+    "particle": "reikosbuilding:block/vinyl"
+  }
+}

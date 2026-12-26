@@ -1,0 +1,7 @@
+{
+  "parent": "reikosbuilding:block/floor_joists_closed",
+  "textures": {
+    "stud": "reikosbuilding:block/vinyl",
+    "particle": "reikosbuilding:block/vinyl"
+  }
+}

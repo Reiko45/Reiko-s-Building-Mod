@@ -14,6 +14,8 @@ NeoForge mod for Minecraft 1.21.1. Houses go up in the order real ones do, and e
 | Interior | Drywall, then joint compound, then paint, wallpaper, tile or wood. |
 | Fixtures | Outlets and switches go on their boxes. Lights, faucets and shower heads go on the finished wall or ceiling. |
 | Floors and ceilings | On joists: subfloor then flooring on top, drywall then a ceiling finish underneath. |
+| Stairs | Place Stair Stringers from the lower floor to the upper one. On them: subfloor then flooring for the steps, drywall then a ceiling finish underneath. See below. |
+| Railings | On the edges of stairs and upper floors, once the floors are done. |
 | Roof | Place rafters like stairs, one step up per row. They form a true 45° slope. On them: OSB, then underlayment, then shingles, metal, tile, slate or shakes. |
 | Soffit | On the underside of rafters, for the eaves and under the gable ends: White Vented Soffit, Wood Soffit or Beadboard. |
 
@@ -22,6 +24,21 @@ NeoForge mod for Minecraft 1.21.1. Houses go up in the order real ones do, and e
 - **Pry Bar** takes the outermost layer off and returns the material. With a side open it also takes out boxes, insulation, cables and pipes, in that order.
 - **Framing Hammer** turns a frame a quarter turn, keeping its layers.
 - **Inspection Meter** lists the layers and total R-value of a wall, floor or roof, which cables in it are live, and what its pipe carries.
+
+## Stairs and railings
+
+1. Stand where the stairs should start and place **Stair Stringers** on the floor. They rise away from you, two steps to a block.
+2. Use more stringers on the same stairs. Each one adds the next block at the top, so you can stay at the bottom. Use them on the side of the stairs to make the stairs wider.
+3. Leave an opening in the upper floor over the whole flight. The top step ends level with a floor of joists.
+4. Finish the steps with subfloor and any flooring, and the underside with drywall and any ceiling finish. Bare stringers can stay open underneath.
+5. Use a **Railing** on the left or right half of a step, or near the edge of a floor. Used on a railing, the next one carries on the way you look, up or down the stairs and along the floor above.
+
+- Wood steps get white risers, a rounded nose and a molding under it. Along a wall there is a white skirt board.
+- A stud wall under the stairs runs up to the slope, to close off the space below.
+- For a turn, build a landing from floor joists and start the next flight from there.
+- Railings place their own posts at ends, corners and the foot of the stairs. Next to a finished wall they turn into a handrail on brackets.
+- There are five: oak with white balusters, walnut with iron balusters, white, iron, and glass. They work on Minecraft's own stairs and floors as well.
+- One block holds railings on up to four of its edges. A baseboard needs a block of its own.
 
 ## Roof shapes
 
@@ -66,5 +83,6 @@ Walls from older worlds take cables and pipes too, once one side is pried open.
 - Textures, models, recipes, loot tables, tags and names are generated. Edit `tools/generate_assets.py` and run `python3 tools/generate_assets.py` instead of editing the JSON or PNG files. It needs numpy and Pillow. `tools/textures.py` paints the block textures and `tools/relief.py` shapes the parts that stand out, such as laps, stones and shingles.
 - Models with `"loader": "reikosbuilding:relief"` light the edges of raised parts from the open side of the wall. Walls covered on both sides leave out their framing, which keeps finished houses cheap to draw.
 - Cables, boxes and pipes are in a block entity (`RoughIn`) that a frame gets with its first cable, box or pipe. With BuildCraft Reborn it is one of that mod's own pipe holders (`compat.buildcraft`), which is the only code here that touches its classes. `Circuits` works out what is live when something changes, and `RoughInLook` draws it all as part of the wall.
+- Stairs and railings are drawn from code. `BuiltModel` keeps the quads for every look it has seen, `StairLook` and `Railings` work out the look from the neighbours, and `Joinery` has the boards, rods and rails they are made of. Faces with smooth lighting must stay inside their block, or the game turns them black.
 - The build downloads BuildCraft Reborn from its GitHub releases, and `runClient` includes it.
 - Roof blocks save nothing but their state as stairs, their covering and their soffit. `RoofShape` works out the slopes from the neighbours for both the game and the renderer. `RoofLook` decides which edges, boards and caps show, and `RoofMesher` builds the quads. The coverings are drawn flat in `tools/relief.py` and laid on the slopes from `models/block/roof.json`.

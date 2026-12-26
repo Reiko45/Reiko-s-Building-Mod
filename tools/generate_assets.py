@@ -434,9 +434,14 @@ def make_walls():
 def make_floor():
     model("floor_joists", {"joist": "lumber", "end": "lumber_end"}, [box((x, 2, 0), (x + 2, 14, 16), "joist", north="end", south="end") for x in (3, 11)])
     model("floor_joists_closed", {"stud": "lumber"}, relief.facing_up([{**e, "faces": {s: {**f, "texture": "#stud"} for s, f in e["faces"].items()}} for e in relief.closed()]))
+    # Around a stairwell the edge of a finished floor shows, so it is painted like the ceiling.
+    child("floor_joists_painted", tex("floor_joists_closed"), {"stud": "vinyl", "particle": "vinyl"})
+    painted = {"floor": "|".join(FLOOR[1:]), "ceiling": "|".join(CEILING[2:])}
     parts = []
     for a, y in (("z", 0), ("x", 90)):
-        parts += framing({"axis": a}, ("floor", "ceiling"), use("floor_joists", y), use("floor_joists_closed"), {n: use(f"insulation_{n}_floor", y) for n in INSULATION})
+        frame, closed, *insulated = framing({"axis": a}, ("floor", "ceiling"), use("floor_joists", y), use("floor_joists_closed"), {n: use(f"insulation_{n}_floor", y) for n in INSULATION})
+        rough = {"OR": [{**closed["when"], "floor": "subfloor"}, {**closed["when"], "ceiling": "|".join(CEILING[:2])}]}
+        parts += [frame, {**closed, "when": rough}, {"when": {"axis": a, **painted}, "apply": use("floor_joists_painted")}, *insulated]
         parts += [{"when": {"axis": a, side: "none", "insulation": n}, "apply": use(f"insulation_{n}_puffs_{way}", y)}
                   for n in INSULATION for side, way in (("floor", "up"), ("ceiling", "down"))]
     model("floor_back", {"back": "subfloor"}, relief.facing_up(relief.back()))
@@ -463,6 +468,30 @@ def make_roof():
                                 "caps": relief.ROOF_CAPS, "panels": relief.ROOF_PANELS}, separators=(",", ":")) + "\n")
     blockstate("roof_rafters", {"variants": {"": use("roof")}})
     item_model("roof_rafters", tex("roof"))
+
+
+RAILINGS = {
+    # What is under the handrail, whether it stands on a bottom rail, whether posts and rails are thin bars, and the pictures.
+    "oak_railing": ("turned", False, False, {"rail": "oak_tread", "post": "oak_tread", "baluster": "vinyl", "bracket": "brass"}),
+    "walnut_railing": ("iron", False, False, {"rail": "walnut_tread", "post": "walnut_tread", "baluster": "black_metal", "bracket": "black_metal"}),
+    "white_railing": ("turned", True, False, {"rail": "vinyl", "post": "vinyl", "baluster": "vinyl", "bracket": "chrome"}),
+    "iron_railing": ("iron", True, True, {"rail": "black_metal", "post": "black_metal", "baluster": "black_metal", "bracket": "black_metal"}),
+    "glass_railing": ("glass", False, True, {"rail": "chrome", "post": "chrome", "glass": "glass", "bracket": "chrome"})}
+
+
+def built_model(name, loader, pictures, **extra):
+    """A model that the game builds from code, because it depends on the blocks around it."""
+    dump(ASSETS / f"models/block/{name}.json", {"loader": f"{MOD}:{loader}", "parent": "minecraft:block/block", **extra,
+                                                "textures": {k: tex(v) for k, v in pictures.items()}})
+    blockstate(name, {"variants": {"": use(name)}})
+    item_model(name, tex(name))
+
+
+def make_stairs():
+    """See StairModel and RailingModel."""
+    built_model("stair_stringers", "stairs", {**{n: n for n in ["lumber", "vinyl", "steel", "subfloor", "oak_tread", "walnut_tread", *FLOOR[3:], *CEILING]}, "particle": "lumber"})
+    for name, (filling, bottom_rail, slim, pictures) in RAILINGS.items():
+        built_model(name, "railing", {**pictures, "particle": pictures["rail"]}, filling=filling, bottom_rail=bottom_rail, slim=slim)
 
 
 def make_foundation():
@@ -806,7 +835,8 @@ BLOCKS = {
     "wood_wall_frame": "Wood Stud Wall", "wood_partition_frame": "Wood Stud Partition", "wood_outside_corner": "Wood Stud Outside Corner",
     "wood_inside_corner": "Wood Stud Inside Corner", "steel_wall_frame": "Steel Stud Wall", "steel_partition_frame": "Steel Stud Partition",
     "steel_outside_corner": "Steel Stud Outside Corner", "steel_inside_corner": "Steel Stud Inside Corner", "floor_joists": "Floor Joists",
-    "roof_rafters": "Roof Rafters", "breaker_panel": "Breaker Panel", "recessed_light": "Recessed Light", "ceiling_light": "Ceiling Light",
+    "roof_rafters": "Roof Rafters", "stair_stringers": "Stair Stringers", "oak_railing": "Oak Railing", "walnut_railing": "Walnut and Iron Railing",
+    "white_railing": "White Railing", "iron_railing": "Iron Railing", "glass_railing": "Glass Railing", "breaker_panel": "Breaker Panel", "recessed_light": "Recessed Light", "ceiling_light": "Ceiling Light",
     "pendant_light": "Pendant Light", "wall_sconce": "Wall Sconce", "porch_light": "Porch Light", "water_main": "Water Main",
     "faucet": "Faucet", "shower_head": "Shower Head", "vinyl_window": "Vinyl Window", "interior_door": "Interior Door", "entry_door": "Entry Door",
     "baseboard": "Baseboard", "chair_rail": "Chair Rail", "crown_molding": "Crown Molding"}
@@ -840,7 +870,7 @@ def make_lang():
     lang.update({f"item.{MOD}.{k}": v for k, v in ITEMS.items()})
     layer = lambda s, k, v: lang.__setitem__(f"layer.{MOD}.{s}.{k}", v)
     for s, names in [("interior", INTERIOR), ("exterior", EXTERIOR), ("floor", FLOOR), ("ceiling", CEILING), ("roof", ROOF), ("soffit", SOFFIT), ("insulation", INSULATION)]:
-        layer(s, "none", "open studs" if s in ("interior", "exterior") else "no insulation" if s == "insulation" else "no soffit" if s == "soffit" else "open joists")
+        layer(s, "none", "open studs" if s in ("interior", "exterior") else "no insulation" if s == "insulation" else "no soffit" if s == "soffit" else "open framing")
         for n in names:
             layer(s, n, ITEMS.get(n, title(n)).lower().replace("osb", "OSB"))
         if "taped" in names:
@@ -863,13 +893,15 @@ def make_lang():
                  "not_enough_water": "The water is still coming in, try again in a moment"}.items():
         lang[f"message.{MOD}.{k}"] = v
     for k, v in {"insulation": "Fits between studs or joists while one side is open", "interior": "Interior wall, over %s", "exterior": "Exterior wall, over %s",
-                 "floor": "Floor, over %s", "ceiling": "Ceiling, over %s", "roof": "Roof, over %s", "soffit": "Underside of a roof", "r_value": "R-%s",
+                 "floor": "Floor or stairs, over %s", "ceiling": "Ceiling or underside of stairs, over %s", "roof": "Roof, over %s", "soffit": "Underside of a roof", "r_value": "R-%s",
                  "power_cable.1": "Runs from the breaker panel through open studs and joists", "power_cable.2": "Feeds outlets, switches and lights without a switch",
                  "switched_cable.1": "Runs from a switch to its lights through open studs and joists", "switched_cable.2": "Use it on a switch to pick the cable that switch controls",
                  "box": "Goes on open studs, before the drywall", "outlet": "Goes on an electrical box. Gives a redstone signal while it has power",
                  "switch": "Goes on an electrical box, with yellow and one other cable behind it",
                  "breaker_panel": "Hang it on a stud wall with yellow cable in it. Use it to turn the power on and off",
                  "light": "Goes on a wall or ceiling that has a cable inside", "water_main": "Gives endless water to the fluid pipes behind and above it. Use it to open and close",
+                 "stair_stringers": "Rises away from you. Use it on stairs to add the next step up. Takes the same plywood and finishes as a floor",
+                 "railing": "Goes on the edge of a floor or stairs nearest to where you click. Use it on a railing to carry on",
                  "water_fixture": "Goes on a wall with a BuildCraft Reborn fluid pipe inside"}.items():
         lang[f"tooltip.{MOD}.{k}"] = v
     for k, v in {"breaker_panel.on": "Power on", "breaker_panel.off": "Power off", "water_main.open": "Water on", "water_main.closed": "Water off"}.items():
@@ -917,6 +949,12 @@ def make_recipes():
             "result": {"id": f"{MOD}:{mat}_wall_frame", "count": 1}})
     shaped("floor_joists", 4, ["LLL", "   ", "LLL"], L="lumber")
     shaped("roof_rafters", 4, ["L  ", "LL ", "LLL"], L="lumber")
+    shaped("stair_stringers", 4, ["L  ", "LL ", " LL"], L="lumber")
+    shaped("oak_railing", 6, ["PPP", "SSS"], P=m + "oak_planks", S=stick)
+    shaped("walnut_railing", 6, ["PPP", "BBB"], P=m + "dark_oak_planks", B=m + "iron_bars")
+    shaped("white_railing", 6, ["LLL", "SDS", "LLL"], L="lumber", S=stick, D="#c:dyes/white")
+    shaped("iron_railing", 6, ["I I", "BBB"], I=iron, B=m + "iron_bars")
+    shaped("glass_railing", 6, ["III", "GGG"], I=iron, G=m + "glass_pane")
     shaped("osb_sheathing", 8, ["SSS", "SHS", "SSS"], S=planks_, H=m + "slime_ball")
     shaped("subfloor", 8, ["SSS", "SHS", "SSS"], S=planks_, H=m + "honeycomb")
     shaped("house_wrap", 8, ["PPP", "PSP", "PPP"], P=paper, S=m + "string")
@@ -988,7 +1026,7 @@ def make_loot():
     for n in BLOCKS:
         if n.endswith("_door"):
             pools = [{"rolls": 1, "entries": entry(n), "conditions": [survives, state(n, half="lower")]}]
-        elif n in ("baseboard", "chair_rail", "crown_molding"):
+        elif n in ("baseboard", "chair_rail", "crown_molding", *RAILINGS):
             pools = [{"rolls": 1, "entries": entry(n), "conditions": [survives, state(n, **{side: "true"})]} for side in FACING_Y]
         else:
             pools = [{"rolls": 1, "entries": entry(n), "conditions": [survives]}]
@@ -996,7 +1034,7 @@ def make_loot():
 
 
 def make_tags():
-    pick = ["poured_concrete", "reinforced_concrete", "cinder_block", "steel_beam", *["steel_" + k for k in WOOD], *FIXTURES]
+    pick = ["poured_concrete", "reinforced_concrete", "cinder_block", "steel_beam", *["steel_" + k for k in WOOD], *FIXTURES, "iron_railing", "glass_railing"]
     shovel = ["compacted_gravel"]
     axe = [b for b in BLOCKS if b not in pick + shovel + ["vinyl_window"]]
     tag = lambda path, names: dump(DATA / "minecraft/tags" / f"{path}.json", {"values": [f"{MOD}:{n}" for n in names]})
@@ -1015,6 +1053,7 @@ def main():
     make_walls()
     make_floor()
     make_roof()
+    make_stairs()
     make_foundation()
     make_beams()
     make_openings()

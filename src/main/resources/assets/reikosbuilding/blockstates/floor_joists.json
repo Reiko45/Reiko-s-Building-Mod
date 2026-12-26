@@ -19,12 +19,31 @@
     },
     {
       "when": {
-        "axis": "z",
-        "floor": "!none",
-        "ceiling": "!none"
+        "OR": [
+          {
+            "axis": "z",
+            "floor": "subfloor",
+            "ceiling": "!none"
+          },
+          {
+            "axis": "z",
+            "floor": "!none",
+            "ceiling": "drywall|taped"
+          }
+        ]
       },
       "apply": {
         "model": "reikosbuilding:block/floor_joists_closed"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "floor": "oak_hardwood|walnut_hardwood|gray_carpet|beige_carpet|ceramic_tile|marble_tile",
+        "ceiling": "white_paint|popcorn|beadboard"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/floor_joists_painted"
       }
     },
     {
@@ -164,12 +183,31 @@
     },
     {
       "when": {
-        "axis": "x",
-        "floor": "!none",
-        "ceiling": "!none"
+        "OR": [
+          {
+            "axis": "x",
+            "floor": "subfloor",
+            "ceiling": "!none"
+          },
+          {
+            "axis": "x",
+            "floor": "!none",
+            "ceiling": "drywall|taped"
+          }
+        ]
       },
       "apply": {
         "model": "reikosbuilding:block/floor_joists_closed"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "floor": "oak_hardwood|walnut_hardwood|gray_carpet|beige_carpet|ceramic_tile|marble_tile",
+        "ceiling": "white_paint|popcorn|beadboard"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/floor_joists_painted"
       }
     },
     {

@@ -1,0 +1,14 @@
+{
+  "loader": "reikosbuilding:railing",
+  "parent": "minecraft:block/block",
+  "filling": "glass",
+  "bottom_rail": false,
+  "slim": true,
+  "textures": {
+    "rail": "reikosbuilding:block/chrome",
+    "post": "reikosbuilding:block/chrome",
+    "glass": "reikosbuilding:block/glass",
+    "bracket": "reikosbuilding:block/chrome",
+    "particle": "reikosbuilding:block/chrome"
+  }
+}

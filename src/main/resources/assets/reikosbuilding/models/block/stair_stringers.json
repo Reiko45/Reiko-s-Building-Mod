@@ -1,0 +1,22 @@
+{
+  "loader": "reikosbuilding:stairs",
+  "parent": "minecraft:block/block",
+  "textures": {
+    "lumber": "reikosbuilding:block/lumber",
+    "vinyl": "reikosbuilding:block/vinyl",
+    "steel": "reikosbuilding:block/steel",
+    "subfloor": "reikosbuilding:block/subfloor",
+    "oak_tread": "reikosbuilding:block/oak_tread",
+    "walnut_tread": "reikosbuilding:block/walnut_tread",
+    "gray_carpet": "reikosbuilding:block/gray_carpet",
+    "beige_carpet": "reikosbuilding:block/beige_carpet",
+    "ceramic_tile": "reikosbuilding:block/ceramic_tile",
+    "marble_tile": "reikosbuilding:block/marble_tile",
+    "drywall": "reikosbuilding:block/drywall",
+    "taped": "reikosbuilding:block/taped",
+    "white_paint": "reikosbuilding:block/white_paint",
+    "popcorn": "reikosbuilding:block/popcorn",
+    "beadboard": "reikosbuilding:block/beadboard",
+    "particle": "reikosbuilding:block/lumber"
+  }
+}

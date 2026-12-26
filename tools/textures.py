@@ -400,6 +400,9 @@ def make(paints):
     t["subfloor"] = screws(wood("ply", (192, 154, 102), (222, 188, 138), 2, .85, rings=3), [(8, y) for y in (12, 44)] + [(40, y) for y in (12, 44)], False)
     for s, f in ((np.s_[0, :], .6), (np.s_[:, 0], .6), (np.s_[1, :], .9), (np.s_[:, 1], .9)):
         t["subfloor"][s] *= f
+    # Treads and handrails are single planed boards.
+    t["oak_tread"] = wood("oak tread", (166, 114, 64), (208, 158, 98), 0, .8, rings=4)
+    t["walnut_tread"] = wood("walnut tread", (78, 50, 33), (124, 84, 56), 0, .85, rings=4)
     t["gray_carpet"] = carpet("gc", (146, 146, 151))
     t["beige_carpet"] = carpet("bc", (208, 193, 166))
     t["ceramic_tile"] = masonry("ct", TILE, [(208, 198, 182), (202, 191, 174), (214, 204, 188)], (150, 144, 136), 2, .035, 9, variation=.015)

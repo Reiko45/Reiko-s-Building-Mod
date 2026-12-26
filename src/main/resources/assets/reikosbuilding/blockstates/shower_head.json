@@ -77,14 +77,6 @@
         "model": "reikosbuilding:block/shower_head_running",
         "y": 270
       }
-    },
-    {
-      "when": {
-        "running": "true"
-      },
-      "apply": {
-        "model": "reikosbuilding:block/shower_head_water"
-      }
     }
   ]
 }

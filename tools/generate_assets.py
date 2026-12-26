@@ -789,15 +789,12 @@ def make_plumbing():
         model("shower_head" + "_running" * on, chrome, head + valve + [turned(lever, "z", 45, (8, 4, 14)) if on else lever])
     fixture_item("faucet", chrome, spout + handle(5.3, "hot", False) + handle(10.7, "cold", False))
     fixture_item("shower_head", chrome, head + valve + [lever])
-    # A faucet's stream reaches a little into the sink below. A shower's is thin, as the drops do the rest.
-    stream = lambda x, z, w, top, bottom: {**box((x - w, bottom, z - w), (x + w, top, z + w), "water", omit=("up",)), "shade": False}
-    water = {"render_type": "minecraft:translucent", "ambientocclusion": False}
-    model("faucet_water", {"water": "water_stream"}, [stream(8, 8, .5, 5.3, -4)], **water)
-    model("shower_head_water", {"water": "water_stream"}, [stream(8 + dx, 8 + dz, .09, 9.6, -8) for dx in (-2, 0, 2) for dz in (-2, 0, 2)], **water)
-    for name in ("faucet", "shower_head"):
+    # A faucet's stream reaches a little into the sink below. A shower's water is all falling drops, see WaterFixtureBlock.
+    model("faucet_water", {"water": "water_stream"}, [{**box((7.5, -4, 7.5), (8.5, 5.3, 8.5), "water", omit=("up",)), "shade": False}],
+          render_type="minecraft:translucent", ambientocclusion=False)
+    for name, water in (("faucet", [{"when": {"running": "true"}, "apply": use("faucet_water")}]), ("shower_head", [])):
         blockstate(name, {"multipart": [{"when": {"facing": f, "running": r}, "apply": use(name + ("_running" if r == "true" else ""), y)}
-                                        for f, y in FACING_Y.items() for r in ("false", "true")]
-                                       + [{"when": {"running": "true"}, "apply": use(name + "_water")}]})
+                                        for f, y in FACING_Y.items() for r in ("false", "true")] + water})
 
 
 # ---------------------------------------------------------------- names, recipes, loot, tags

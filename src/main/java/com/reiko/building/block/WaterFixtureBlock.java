@@ -12,6 +12,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
@@ -45,6 +46,10 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 public class WaterFixtureBlock extends WallMountedBlock implements EntityBlock {
     public static final BooleanProperty RUNNING = BooleanProperty.create("running");
     private static final int BOTTLE = 250;
+    /** Per tick. */
+    private static final int SHOWER_DROPS = 6;
+    /** How far from the middle of a shower head its water comes out. */
+    private static final double NOZZLES = 0.14;
 
     public enum Kind implements StringRepresentable {
         FAUCET(box(3.5, 5, 7, 12.5, 9, 16)),
@@ -153,10 +158,14 @@ public class WaterFixtureBlock extends WallMountedBlock implements EntityBlock {
         RandomSource random = level.random;
         boolean isShower = kind == Kind.SHOWER_HEAD;
         // The spout hangs in front of the wall.
-        Vec3 spout = Vec3.atLowerCornerWithOffset(pos, 0.5, isShower ? 0.58 : 0.1, 0.5);
+        Vec3 spout = Vec3.atLowerCornerWithOffset(pos, 0.5, isShower ? 0.5 : 0.1, 0.5);
         if (isShower) {
-            for (int drop = 0; drop < 3; drop++) {
-                level.addParticle(ParticleTypes.FALLING_WATER, spout.x + random.triangle(0, 0.25), spout.y, spout.z + random.triangle(0, 0.25), 0, 0, 0);
+            for (int drop = 0; drop < SHOWER_DROPS; drop++) {
+                // Drops that all start at one height would fall in layers, with gaps in between. The spray widens a little on its way down.
+                double fallen = random.nextDouble() * 0.45;
+                double reach = NOZZLES + fallen * 0.2;
+                level.addParticle(ParticleTypes.FALLING_WATER, spout.x + Mth.nextDouble(random, -reach, reach), spout.y - fallen,
+                        spout.z + Mth.nextDouble(random, -reach, reach), 0, 0, 0);
             }
         } else if (random.nextInt(4) == 0) {
             level.addParticle(ParticleTypes.SPLASH, spout.x, spout.y - 0.1, spout.z, 0, 0, 0);

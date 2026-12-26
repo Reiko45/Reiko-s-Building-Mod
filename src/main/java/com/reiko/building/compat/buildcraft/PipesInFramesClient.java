@@ -4,6 +4,7 @@ import buildcraftreborn.transport.client.model.ModelPipe;
 import buildcraftreborn.transport.client.render.RenderPipeHolder;
 import buildcraftreborn.transport.tile.TilePipeHolder;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.reiko.building.client.BehindBoards;
 import com.reiko.building.client.RoughInLook;
 import com.reiko.building.registry.ModBlockEntities;
 import java.util.List;
@@ -29,12 +30,13 @@ public final class PipesInFramesClient {
         event.registerBlockEntityRenderer(ModBlockEntities.FRAME.get(), context -> new OpenFrameRenderer(new RenderPipeHolder(context)));
     }
 
-    /** Leaves out what goes on inside walls that are closed. */
+    /** Leaves out what goes on inside walls that are closed, and keeps the rest behind the boards that are up. */
     private record OpenFrameRenderer(RenderPipeHolder pipes) implements BlockEntityRenderer<BlockEntity> {
         @Override
         public void render(BlockEntity frame, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
             if (frame instanceof PlumbedFrameBlockEntity plumbed && plumbed.getPipe() != null && RoughInLook.isOpen(plumbed.getBlockState())) {
-                pipes.render(plumbed, partialTick, pose, buffers, light, overlay);
+                MultiBufferSource behindBoards = BehindBoards.of(buffers, pose.last(), RoughInLook.closedSides(plumbed.getBlockState()));
+                pipes.render(plumbed, partialTick, pose, behindBoards, light, overlay);
             }
         }
     }

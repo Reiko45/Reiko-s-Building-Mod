@@ -57,6 +57,8 @@ import org.joml.Vector3f;
  * @param glass the clear parts of a pipe
  */
 public record RoughInLook(List<BakedQuad> wiring, List<BakedQuad> pipe, List<BakedQuad> glass) {
+    /** How deep the boards on a frame reach into its block. */
+    public static final float BOARDS = 2;
     private static final float THICKNESS = 0.8F;
     /** Each cable has a corner of the frame to itself, so that colors never touch and always line up from frame to frame. */
     private static final float NEAR = 2.6F;
@@ -161,23 +163,32 @@ public record RoughInLook(List<BakedQuad> wiring, List<BakedQuad> pipe, List<Bak
 
     /** The sides through which one can look between the studs or joists. */
     private static Set<Direction> openSides(BlockState state) {
-        Set<Direction> open = EnumSet.noneOf(Direction.class);
+        return sides(state, false);
+    }
+
+    /** The sides that are hidden behind boards of BOARDS thickness, whatever finish is on them. */
+    public static Set<Direction> closedSides(BlockState state) {
+        return sides(state, true);
+    }
+
+    private static Set<Direction> sides(BlockState state, boolean closed) {
+        Set<Direction> sides = EnumSet.noneOf(Direction.class);
         if (state.getBlock() instanceof WallFrameBlock wall) {
             Direction facing = state.getValue(WallFrameBlock.FACING);
             for (Direction side : new Direction[] {facing, wall.kind().isCorner() ? facing.getClockWise() : facing.getOpposite()}) {
-                if (!wall.covers(state, side)) {
-                    open.add(side);
+                if (wall.covers(state, side) == closed) {
+                    sides.add(side);
                 }
             }
         } else if (state.getBlock() instanceof FloorFrameBlock) {
-            if (state.getValue(FloorFrameBlock.FLOOR) == FloorLayer.NONE) {
-                open.add(Direction.UP);
+            if (state.getValue(FloorFrameBlock.FLOOR) != FloorLayer.NONE == closed) {
+                sides.add(Direction.UP);
             }
-            if (state.getValue(FloorFrameBlock.CEILING) == CeilingLayer.NONE) {
-                open.add(Direction.DOWN);
+            if (state.getValue(FloorFrameBlock.CEILING) != CeilingLayer.NONE == closed) {
+                sides.add(Direction.DOWN);
             }
         }
-        return open;
+        return sides;
     }
 
     private static void light(List<BakedQuad> quads, Set<Direction> open, Direction brightest, List<BakedQuad> lit) {
@@ -237,9 +248,12 @@ public record RoughInLook(List<BakedQuad> wiring, List<BakedQuad> pipe, List<Bak
 
         private void draw(BlockAndTintGetter level, BlockPos pos, BlockState state, Wiring wiring) {
             Vector3f lane = LANES.get(cable);
+            Set<Direction> closed = closedSides(state);
             for (Direction side : Direction.values()) {
                 if (leadsOn(level, pos.relative(side), side, wiring)) {
-                    float end = side.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 16 + THICKNESS / 2 : -THICKNESS / 2;
+                    // Behind boards the end must not come out beside the light or the panel that hides the hole.
+                    float beyond = closed.contains(side) ? -BOARDS / 2 : THICKNESS / 2;
+                    float end = side.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 16 + beyond : -beyond;
                     run(lane, with(lane, side.getAxis(), end), false);
                 }
             }

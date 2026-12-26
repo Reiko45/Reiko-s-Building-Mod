@@ -68,7 +68,7 @@ public class LayerItem extends Item {
         for (BuildLayer layer : layers) {
             EnumProperty<?> property = layer instanceof Insulation && assembly.hasCavity(state)
                     ? Assembly.INSULATION
-                    : assembly.surfaceFor(layer, state, context.getClickedFace(), local);
+                    : assembly.surfaceFor(layer, level, pos, state, context.getClickedFace(), local);
             if (property == null || !property.getValueClass().isInstance(layer)) {
                 continue;
             }

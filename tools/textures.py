@@ -400,7 +400,7 @@ def make(paints):
     for x in (0, 32):
         for k, f in enumerate((1.3, 1.45, 1.2, .62, .8, .92)):
             t["standing_seam"][:, x + k] *= f
-    clay = shingles("cl", tabs(16, 32), [(188, 100, 64), (204, 116, 76), (170, 88, 58), (194, 108, 74)], .05, 0, 0)
+    clay = shingles("cl", [(x, y, 15, 32) for y in (0, 32) for x in range(0, N, 16)], [(188, 100, 64), (204, 116, 76), (170, 88, 58), (194, 108, 74)], .05, 0, 0)
     t["clay_tile"] = clay * (.8 + .34 * np.sin((np.arange(N) % 16 + .5) / 16 * np.pi))[None, :, None]
     under = t["sheathing"] * .82
     for x in (12, 44):

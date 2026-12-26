@@ -41,7 +41,7 @@ public class PryBarItem extends Item {
         }
 
         Vec3 local = context.getClickLocation().subtract(Vec3.atLowerCornerOf(pos));
-        EnumProperty<?> surface = assembly.surfaceAt(state, context.getClickedFace(), local);
+        EnumProperty<?> surface = assembly.surfaceAt(level, pos, state, context.getClickedFace(), local);
         if (surface != null) {
             BuildLayer layer = Assembly.get(state, surface);
             if (layer.stage() > 0) {

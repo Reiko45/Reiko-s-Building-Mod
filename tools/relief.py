@@ -7,7 +7,6 @@ pixels per unit. Depth counts back from the face: 0 is the face of the block, 2 
 from textures import BATTENS, BOARD, BRICK, CMU, LAP, SHAKE, STONE, SUBWAY, TILE, rng
 
 SIDES = ["north", "south", "west", "east", "up", "down"]
-OPPOSITE = {"north": "south", "south": "north", "west": "east", "east": "west", "up": "down", "down": "up"}
 
 
 def face(texture, u0, v0, u1, v1, **extra):
@@ -223,164 +222,103 @@ def masonry_block():
 
 # ---------------------------------------------------------------- roofs
 
-def tabs(width, offset=0, lift=(.25, .5)):
-    """A course of equal tabs, one of them standing proud of the rest."""
-    def course(row, r):
-        low = round(r.uniform(*lift), 2)
-        left = offset * (row % 2) + width * int(r.integers(16 // width - row % 2))
-        return [(0, 16, low), (left, left + width - .25, round(low + r.uniform(.15, .3), 2))]
-    return course
+# Roof panels are flat sheets that the game lays on a slope of any outline, see RoofMesher. Each face is a list of
+# corners, counter-clockwise from outside: right, down the slope, out from the roof, and the place on the picture.
+
+def sheet(u0, v0, u1, v1, top, bottom):
+    """A strip lying on the roof that tilts from one height at its upper edge to another at its lower edge."""
+    return [[u0, v0, top, u0, v0], [u0, v1, bottom, u0, v1], [u1, v1, bottom, u1, v1], [u1, v0, top, u1, v0]]
 
 
-def shake_course(row, r):
-    shakes = [split(x, 0, w, 16) for x, y, w, h in SHAKE if y == row % 4 * 16]
-    return [(0, 16, .3)] + [(u0, u1, front) for piece in shakes[::2] for front in [round(r.uniform(.45, .75), 2)] for u0, _, u1, _, _ in piece]
+def butt(u0, u1, v, top, bottom):
+    """The lower end of such a strip, coloured by the last bit of its picture."""
+    return [[u0, v, top, u0, v - .4], [u0, v, bottom, u0, v], [u1, v, bottom, u1, v], [u1, v, top, u1, v - .4]]
 
 
-# For each covering: the length of one course down the slope, how much of it stands proud, and its pieces.
-COURSES = {"charcoal_shingle": (4, 2.4, tabs(4, 2)), "brown_shingle": (4, 2.4, tabs(4, 2)), "slate": (4, 2.6, tabs(8, 4)), "cedar_shake": (4, 2.6, shake_course)}
-
-
-def roof(cover, shape):
-    """Rafters rise to the east. Down the slope the picture runs over a tread, down the riser, and starts again."""
-    r = rng(cover + shape)
-    treads, risers = {
-        "": ([("w", 0, 0, 16), ("w", 1, 0, 16)], [("w", 0, 0, 16), ("w", 1, 0, 16)]),
-        "_outer": ([("w", 0, 0, 16), ("n", 0, 0, 8), ("w", 1, 8, 16)], [("w", 0, 0, 16), ("n", 0, 0, 16), ("w", 1, 8, 16), ("n", 1, 0, 8)]),
-        "_inner": ([("w", 0, 0, 8), ("w", 1, 0, 16), ("n", 1, 8, 16)], [("w", 0, 0, 16), ("n", 0, 0, 16), ("w", 1, 0, 8), ("n", 1, 8, 16)]),
-    }[shape]
+def lapped(length, pieces, lift):
+    """Courses that each lie over the top of the next one, with some pieces standing proud of the rest."""
     out = []
-    for a, b in solids(shape):
-        faces = {side: {"texture": "#side", "cullface": side} for side, back in flush_sides(a, b, shape) if not back}
-        if faces:
-            out.append({"from": list(a), "to": list(b), "faces": faces})
-    for direction, level, u0, u1 in treads:
-        out.append(slope(direction, level, "tread", u0, 0, u1, 8, 0, "f"))
-    for direction, level, u0, u1 in risers:
-        out.append(slope(direction, level, "riser", u0, 8, u1, 16, 0, "f"))
-    for kind, surfaces in (("tread", treads), ("riser", risers)):
-        for direction, level, u0, u1 in surfaces:
-            out += covering(cover, direction, level, kind, u0, u1, r)
+    for row in range(16 // length):
+        v0, v1 = row * length, (row + 1) * length
+        out += [sheet(0, v0, 16, v1, .05, lift), butt(0, 16, v1, lift, .05)]
+        for left, right, proud in pieces(row):
+            top = round(.05 + proud * .4, 2)
+            out += [sheet(left, v0 + .1, right, v1, top, lift + proud), butt(left, right, v1, lift + proud, lift)]
     return out
 
 
-def solids(shape):
-    """The stepped body of a roof block."""
-    return [((0, 0, 0), (16, 8, 16))] + {"": [((8, 8, 0), (16, 16, 16))], "_outer": [((8, 8, 8), (16, 16, 16))],
-                                         "_inner": [((8, 8, 0), (16, 16, 16)), ((0, 8, 8), (8, 16, 16))]}[shape]
+def proud_tab(name, width, offset, lift):
+    r = rng(name + " tabs")
+    def pieces(row):
+        left = offset * (row % 2) + width * int(r.integers(16 // width - row % 2))
+        return [(left, left + width - .25, round(r.uniform(*lift), 2))]
+    return pieces
 
 
-def flush_sides(a, b, shape):
-    """The upright sides of one solid that lie on the edge of the block, and whether each is at the back, under the roof."""
-    for side, flush in (("west", a[0] == 0), ("north", a[2] == 0), ("east", b[0] == 16), ("south", b[2] == 16)):
-        sloping = a[1] == 0 and (side == "west" or side == "north" and shape)
-        if flush and not sloping:
-            yield side, not (side in ("west", "north") or side == "south" and not shape)
+def proud_shakes(row):
+    r = rng(f"roof shakes {row}")
+    shakes = [split(x, 0, w, 16) for x, y, w, h in SHAKE if y == row * 16]
+    return [(u0, u1, proud) for piece in shakes[::2] for proud in [round(r.uniform(.15, .4), 2)] for u0, _, u1, _, _ in piece]
 
 
-def underside():
-    """The bare bottom of a decked roof. This and the back are models of their own because a soffit takes their place."""
-    return [{"from": [0, 0, 0], "to": [16, 1, 16], "faces": {"down": {"texture": "#bottom", "rotation": 90, "cullface": "down"}}}]
+def barrels():
+    """Clay tiles: a row of half round barrels over flat pans."""
+    out = []
+    arc = [(.2, 0), (.75, .8), (1.9, 1.2), (3.05, .8), (3.6, 0)]
+    for v0 in (0, 8):
+        v1 = v0 + 8
+        out += [sheet(0, v0, 16, v1, .05, .45), butt(0, 16, v1, .45, .05)]
+        for u in range(0, 16, 4):
+            top = [(u + a, h * .8) for a, h in arc]
+            low = [(u + a, h + .4) for a, h in arc]
+            out += [[[a, v0, h, a, v0], [c, v1, k, c, v1], [d, v1, m, d, v1], [b, v0, j, b, v0]]
+                    for (a, h), (b, j), (c, k), (d, m) in zip(top, top[1:], low, low[1:])]
+            out.append([[a, v1, h, a, v1 - .4 * (h > .5)] for a, h in reversed(low)])
+    return out
+
+
+def seams():
+    """Metal pans with a folded rib where two of them meet."""
+    out = [sheet(0, 0, 16, 16, 0, 0)]
+    for u in (0, 8):
+        out += [sheet(u, 0, u + .75, 16, .9, .9),
+                [[u, 0, .9, u, 0], [u, 0, 0, u + .3, 0], [u, 16, 0, u + .3, 16], [u, 16, .9, u, 16]],
+                [[u + .75, 16, .9, u + 1, 16], [u + .75, 16, 0, u + 1.25, 16], [u + .75, 0, 0, u + 1.25, 0], [u + .75, 0, .9, u + 1, 0]]]
+    return out
 
 
 def soffit(name):
-    """The visible face of a soffit. A decked roof has sides of its own, so a soffit brings none."""
-    def on_the_rim(e, side):
-        return {"west": e["from"][0] <= 0, "east": e["to"][0] >= 16, "down": e["from"][1] <= 0, "up": e["to"][1] >= 16}.get(side, side == "south")
-    return facing_down([{**e, "faces": {s: f for s, f in e["faces"].items() if not on_the_rim(e, s)}} for e in panel(name)])
-
-
-def soffit_rim(name):
-    """The sides and top of a soffit, seen while the rafters above it are bare."""
-    base = FINISHES[name][0]
-    return facing_down(back() + [{"from": [0, 0, base], "to": [16, 16, 2], "faces": {
-        s: {"texture": "#rim", "cullface": s} for s in ("west", "east", "up", "down")}}])
-
-
-def roof_back(shape, **extra):
-    return [{"from": list(a), "to": list(b), "faces": faces} for a, b in solids(shape)
-            for faces in [{side: {"texture": "#back", "cullface": side, **extra} for side, back in flush_sides(a, b, shape) if back}] if faces]
-
-
-def covering(cover, direction, level, kind, u0, u1, r):
-    v0 = 0 if kind == "tread" else 8
-    # The last course on a tread hangs over the riser below it.
-    lip = lambda v1: .5 if kind == "tread" and v1 >= 8 else 0
-    # The lower ends on a riser face the ground and are only painted, which saves a third of the faces.
-    butt = "fb" if kind == "tread" else "f"
-    under = "u" if lip(v0 + 8) else ""
-    out = []
-    if cover in COURSES:
-        length, proud, pieces = COURSES[cover]
-        for row in range(v0 // length, v0 // length + 8 // length):
-            v1 = (row + 1) * length
-            course = pieces(row, r)
-            low = course[0][2]
-            for left, right, lift in course:
-                left, right = max(left, u0), min(right, u1)
-                if right > left:
-                    # Only the strip under the tabs needs an underside, where it hangs over.
-                    under = "u" if lip(v1) and lift == low else ""
-                    out.append(slope(direction, level, kind, left, v1 - proud, right, v1, lift, butt + under, lip(v1)))
-    elif cover == "clay_tile":
-        for u in range(u0, u1, 4):
-            for left, right, lift, edges in ((u + .3, u + 3.6, .45, butt + "lr" + under), (u + 1, u + 2.9, .95, butt + "lr")):
-                out.append(slope(direction, level, kind, left, v0, right, v0 + 8, lift, edges, lip(v0 + 8) * 1.4))
-    elif cover == "standing_seam":
-        for u in range(u0, u1, 8):
-            out.append(slope(direction, level, kind, u, v0, u + .75, v0 + 8, .9, butt + "lr" + under, lip(v0 + 8) * 1.8))
-        out.append(slope(direction, level, kind, u0, v0 + 7.4, u1, v0 + 8, .15, butt, lip(v0 + 8) * .8))
+    """Boards under a roof. The first number runs along them."""
+    joint = -FINISHES[name][0]
+    bead = name == "beadboard"
+    width, gap = (2, .25) if bead else (4, .25)
+    # Beadboard is painted with its boards running the other way.
+    place = lambda u, v, lift: [u, v, lift, v, u] if bead else [u, v, lift, u, v]
+    out = [[place(0, 0, joint), place(0, 16, joint), place(16, 16, joint), place(16, 0, joint)]]
+    for v0 in range(0, 16, width):
+        v1 = v0 + width - gap
+        out += [[place(0, v0, 0), place(0, v1, 0), place(16, v1, 0), place(16, v0, 0)],
+                [place(0, v1, 0), place(0, v1, joint), place(16, v1, joint), place(16, v1, 0)],
+                [place(16, v0, 0), place(16, v0, joint), place(0, v0, joint), place(0, v0, 0)]]
     return out
 
 
-def slope(direction, level, kind, u0, v0, u1, v1, lift, edges, lip=0):
-    """A box on one step of the roof: u runs along the eave, v down the slope. Edges: f face, b butt end, l and r sides, u underside."""
-    e = .4
-    high = 8 * (level + 1)
-    if kind == "tread":
-        a, b = [high - v1 - lip, high, u0], [high - v0, high + lift, u1]
-        faces = {"up": face("top", u0, v0, u1, v1, rotation=90), "west": face("top", u0, v1 - e, u1, v1)}
-    else:
-        a, b = [8 * level - lift, high - (v1 - 8), u0], [8 * level, high - (v0 - 8), u1]
-        faces = {"west": face("top", u0, v0, u1, v1), "down": face("top", u0, v1 - e, u1, v1, rotation=90)}
-    front, butt = list(faces)
-    keep = {front} | ({butt} if "b" in edges else set())
-    lie = {"rotation": 90} if kind == "tread" else {}
-    faces["north"], faces["south"] = face("top", u0, v0, u0 + e, v1, **lie), face("top", u1 - e, v0, u1, v1, **lie)
-    keep |= {"north", "south"} if "l" in edges else set()
-    if "u" in edges:
-        faces["down"] = face("top", u0, v1 - e, u1, v1, rotation=90)
-        keep.add("down")
-    element = {"from": a, "to": b, "faces": {s: f for s, f in faces.items() if s in keep}}
-    if direction == "n":
-        element = quarter([element])[0]
-        if "up" in element["faces"]:
-            element["faces"]["up"]["rotation"] = 180
-        if "down" in element["faces"]:
-            element["faces"]["down"].pop("rotation", None)
-    return element
-
-
-def rafter(offset, along="x"):
-    """One sloping rafter, cut square where the next one up the roof takes over."""
-    out = []
-    for lower in (True, False):
-        s0, s1 = (-3.314, 8) if lower else (8, 19.314)
-        u0, u1 = (0, 11.3) if lower else (4.7, 16)
-        across = (offset, offset + 2)
-        if along == "x":
-            a, b = [s0, 6.4, across[0]], [s1, 9.6, across[1]]
-            sides, ends, axis, angle = ("north", "south"), ("west", "east"), "z", 45
-        else:
-            a, b = [across[0], 6.4, s0], [across[1], 9.6, s1]
-            sides, ends, axis, angle = ("west", "east"), ("north", "south"), "x", -45
-        faces = {s: face("board", u0, 2, u1, 5.2) for s in sides}
-        for s, v in (("up", 7), ("down", 11)):
-            faces[s] = face("board", u0, v, u1, v + 2, **({} if along == "x" else {"rotation": 90}))
-        faces[ends[0] if lower else ends[1]] = face("end", 3, 3, 5, 6.2)
-        out.append({"from": a, "to": b, "rotation": {"origin": [8, 8, 8], "axis": axis, "angle": angle}, "faces": faces})
-    return out
-
-
-def rafters(shape):
-    return {"": lambda: rafter(3) + rafter(11), "_outer": lambda: rafter(11) + rafter(11, "z"), "_inner": lambda: rafter(3) + rafter(3, "z")}[shape]()
+ROOF_PANELS = {
+    "charcoal_shingle": lapped(4, proud_tab("charcoal_shingle", 4, 2, (.15, .3)), .4),
+    "brown_shingle": lapped(4, proud_tab("brown_shingle", 4, 2, (.15, .3)), .4),
+    "slate": lapped(4, proud_tab("slate", 8, 4, (.15, .3)), .45),
+    "cedar_shake": lapped(4, proud_shakes, .5),
+    "clay_tile": barrels(),
+    "standing_seam": seams(),
+    **{name: soffit(name) for name in ("white_soffit", "wood_soffit", "beadboard")},
+}
+# How a covering ends: the thickness of its edge, then the caps on its ridges, which rise from low to high under the
+# next cap, reach this far down each side, and take their picture from this far right on the covering's.
+ROOF_CAPS = {
+    "charcoal_shingle": dict(edge=.5, low=.6, high=.95, width=2.4, left=0),
+    "brown_shingle": dict(edge=.5, low=.6, high=.95, width=2.4, left=0),
+    "slate": dict(edge=.5, low=.7, high=1.05, width=2.4, left=0),
+    "cedar_shake": dict(edge=.6, low=.8, high=1.2, width=2.4, left=0),
+    "standing_seam": dict(edge=.3, low=.95, high=.95, width=1.8, left=2),
+    "clay_tile": dict(edge=.6, low=1.4, high=1.8, width=2.2, left=0),
+}

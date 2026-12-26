@@ -5,10 +5,12 @@ import com.reiko.building.layer.BuildLayer;
 import com.reiko.building.layer.Insulation;
 import java.util.List;
 import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.Vec3;
@@ -22,12 +24,12 @@ public interface Assembly {
 
     /** The covering on the side that was clicked, or null if that side takes none. */
     @Nullable
-    EnumProperty<?> surfaceAt(BlockState state, Direction face, Vec3 local);
+    EnumProperty<?> surfaceAt(BlockGetter level, BlockPos pos, BlockState state, Direction face, Vec3 local);
 
     /** The covering a new layer would go on when that side is clicked. */
     @Nullable
-    default EnumProperty<?> surfaceFor(BuildLayer layer, BlockState state, Direction face, Vec3 local) {
-        return surfaceAt(state, face, local);
+    default EnumProperty<?> surfaceFor(BuildLayer layer, BlockGetter level, BlockPos pos, BlockState state, Direction face, Vec3 local) {
+        return surfaceAt(level, pos, state, face, local);
     }
 
     default boolean hasCavity(BlockState state) {

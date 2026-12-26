@@ -1,7 +1,0 @@
-{
-  "parent": "reikosbuilding:block/roof_slate",
-  "textures": {
-    "top": "reikosbuilding:block/slate_2",
-    "particle": "reikosbuilding:block/slate_2"
-  }
-}

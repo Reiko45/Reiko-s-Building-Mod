@@ -1,7 +1,0 @@
-{
-  "parent": "reikosbuilding:block/roof_cedar_shake_outer",
-  "textures": {
-    "top": "reikosbuilding:block/cedar_shake_2",
-    "particle": "reikosbuilding:block/cedar_shake_2"
-  }
-}

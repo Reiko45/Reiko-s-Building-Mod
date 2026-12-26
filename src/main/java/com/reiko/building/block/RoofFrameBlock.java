@@ -4,11 +4,13 @@ import com.mojang.serialization.MapCodec;
 import com.reiko.building.layer.BuildLayer;
 import com.reiko.building.layer.RoofLayer;
 import com.reiko.building.layer.SoffitLayer;
+import com.reiko.building.roof.RoofShape;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -24,7 +26,10 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Rafters, decked and roofed in place. Being stairs, they form hips and valleys at corners by themselves. */
+/**
+ * Rafters, decked and roofed in place. To the game they are stairs, which gives them hips and valleys at corners, but
+ * they look and feel like a slope. See {@link RoofShape}.
+ */
 public class RoofFrameBlock extends StairBlock implements Assembly {
     public static final MapCodec<RoofFrameBlock> CODEC = simpleCodec(RoofFrameBlock::new);
     public static final EnumProperty<RoofLayer> COVER = EnumProperty.create("cover", RoofLayer.class);
@@ -50,6 +55,19 @@ public class RoofFrameBlock extends StairBlock implements Assembly {
         builder.add(COVER, SOFFIT);
     }
 
+    /** Against the side of another roof block it goes on the same way up, wherever on the slope that was clicked. */
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        BlockState state = super.getStateForPlacement(context);
+        Direction toward = context.getClickedFace().getOpposite();
+        BlockPos beside = context.getClickedPos().relative(toward);
+        BlockState neighbor = context.getLevel().getBlockState(beside);
+        if (state == null || toward.getAxis() == Direction.Axis.Y || !(neighbor.getBlock() instanceof RoofFrameBlock)) {
+            return state;
+        }
+        return state.setValue(HALF, neighbor.getValue(HALF)).updateShape(toward, neighbor, context.getLevel(), context.getClickedPos(), beside);
+    }
+
     @Override
     public List<EnumProperty<?>> surfaces() {
         return SURFACES;
@@ -57,24 +75,38 @@ public class RoofFrameBlock extends StairBlock implements Assembly {
 
     /** What the pry bar takes off: from below or behind, the soffit goes first. */
     @Override
-    public EnumProperty<?> surfaceAt(BlockState state, Direction face, Vec3 local) {
-        return isUnderside(state, face) && state.getValue(SOFFIT) != SoffitLayer.NONE ? SOFFIT : COVER;
+    public EnumProperty<?> surfaceAt(BlockGetter level, BlockPos pos, BlockState state, Direction face, Vec3 local) {
+        return isUnderside(level, pos, state, face, local) && state.getValue(SOFFIT) != SoffitLayer.NONE ? SOFFIT : COVER;
     }
 
     /** Roofing goes on from any side, as rafters are hard to reach from above. A soffit only goes on from below or behind. */
     @Override
-    public EnumProperty<?> surfaceFor(BuildLayer layer, BlockState state, Direction face, Vec3 local) {
-        return layer instanceof SoffitLayer && isUnderside(state, face) ? SOFFIT : COVER;
+    public EnumProperty<?> surfaceFor(BuildLayer layer, BlockGetter level, BlockPos pos, BlockState state, Direction face, Vec3 local) {
+        return layer instanceof SoffitLayer && isUnderside(level, pos, state, face, local) ? SOFFIT : COVER;
     }
 
-    private static boolean isUnderside(BlockState state, Direction face) {
-        return face == (state.getValue(HALF) == Half.BOTTOM ? Direction.DOWN : Direction.UP) || face == state.getValue(FACING);
+    private static boolean isUnderside(BlockGetter level, BlockPos pos, BlockState state, Direction face, Vec3 local) {
+        if (face.getAxis() == Direction.Axis.Y) {
+            return face == (state.getValue(HALF) == Half.BOTTOM ? Direction.DOWN : Direction.UP);
+        }
+        return face == RoofShape.slopeAt(RoofShape.slopes(level, pos, state), local.x * 16, local.z * 16);
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return RoofShape.of(level, pos, state).steps(state.getValue(HALF) == Half.TOP);
+    }
+
+    /** Lanterns and the like hang from a roof whatever its underside looks like. */
+    @Override
+    protected VoxelShape getBlockSupportShape(BlockState state, BlockGetter level, BlockPos pos) {
+        return RoofShape.cover(state);
     }
 
     @Override
     protected VoxelShape getOcclusionShape(BlockState state, BlockGetter level, BlockPos pos) {
         if (state.getValue(COVER) != RoofLayer.RAFTERS) {
-            return super.getOcclusionShape(state, level, pos);
+            return RoofShape.cover(state);
         }
         if (state.getValue(SOFFIT) == SoffitLayer.NONE) {
             return Shapes.empty();

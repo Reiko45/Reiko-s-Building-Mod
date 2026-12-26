@@ -404,50 +404,16 @@ def make_floor():
 
 
 def make_roof():
-    parts = []
-    quarters = {"east": 0, "south": 90, "west": 180, "north": 270}
-    halves = {"bottom": {}, "top": {"x": 180}}
-    for cover in ["rafters", *ROOF]:
-        for shape in ("", "_inner", "_outer"):
-            if cover == "rafters":
-                model(f"roof_rafters{shape}", {"board": "lumber", "end": "lumber_end"}, relief.rafters(shape))
-            else:
-                surface = "sheathing" if cover == "decking" else cover
-                side = "sheathing" if cover == "decking" else cover if cover == "underlayment" else "vinyl"
-                finish(f"roof_{cover}{shape}", surface, {"top": surface, "side": side}, relief.roof(cover, shape))
-        for facing, r in quarters.items():
-            for half, flip in halves.items():
-                for shape in ("straight", "inner_left", "inner_right", "outer_left", "outer_right"):
-                    y = r
-                    if half == "bottom" and shape.endswith("left"):
-                        y -= 90
-                    if half == "top" and shape.endswith("right"):
-                        y += 90
-                    kind = "" if shape == "straight" else "_" + shape.split("_")[0]
-                    where = {"facing": facing, "half": half, "shape": shape}
-                    parts.append({"when": {**where, "cover": cover}, "apply": pick(f"roof_{cover}{kind}", cover, y, **flip)})
-                    if cover == "rafters":
-                        parts += [{"when": {**where, "cover": "!rafters", "soffit": n}, "apply": use(f"roof_back_{n}{kind}", y, **flip)} for n in ("none", *SOFFIT)]
-    for shape in ("", "_inner", "_outer"):
-        model(f"roof_back_none{shape}", {"back": "roof_underside"}, relief.roof_back(shape))
-        for n in SOFFIT:
-            # Turned so that the boards carry on upward from the underside.
-            model(f"roof_back_{n}{shape}", {"back": n}, relief.roof_back(shape, **({} if n == "beadboard" else {"rotation": 90})))
-    model("roof_underside", {"bottom": "roof_underside"}, relief.underside())
-    for n in SOFFIT:
-        model(f"soffit_{n}", {"front": n}, relief.soffit(n), **RELIEF)
-        model(f"soffit_{n}_rim", {"rim": "wood_soffit" if n == "wood_soffit" else "vinyl", "back": "sheathing"}, relief.soffit_rim(n))
-    for facing, r in quarters.items():
-        for half, flip in halves.items():
-            where = {"facing": facing, "half": half}
-            parts.append({"when": {**where, "soffit": "none", "cover": "!rafters"}, "apply": use("roof_underside", r, **flip)})
-            # Panels run from the wall out to the eave. Beadboard is drawn the other way round.
-            for n in SOFFIT:
-                turn = r + (90 if n == "beadboard" else 0)
-                parts += [{"when": {**where, "soffit": n}, "apply": use(f"soffit_{n}", turn, **flip)},
-                          {"when": {**where, "soffit": n, "cover": "rafters"}, "apply": use(f"soffit_{n}_rim", turn, **flip)}]
-    blockstate("roof_rafters", {"multipart": parts})
-    item_model("roof_rafters", tex("roof_rafters"))
+    """One model draws every roof block, because slopes, trim and ridges depend on the blocks around it, see RoofModel."""
+    pictures = ["sheathing", *[n + e for n in ROOF if n != "decking" for e in ("", *(EXTRAS if n in VARIED else ()))],
+                *SOFFIT, "roof_underside", "lumber", "lumber_vertical", "vinyl"]
+    path = ASSETS / "models/block/roof.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"loader": f"{MOD}:roof", "parent": "minecraft:block/block",
+                                "textures": {**{n: tex(n) for n in pictures}, "particle": tex("lumber")},
+                                "caps": relief.ROOF_CAPS, "panels": relief.ROOF_PANELS}, separators=(",", ":")) + "\n")
+    blockstate("roof_rafters", {"variants": {"": use("roof")}})
+    item_model("roof_rafters", tex("roof"))
 
 
 def make_foundation():

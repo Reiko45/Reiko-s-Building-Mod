@@ -61,7 +61,7 @@ public class FloorFrameBlock extends Block implements Assembly {
     }
 
     @Override
-    public EnumProperty<?> surfaceAt(BlockState state, Direction face, Vec3 local) {
+    public EnumProperty<?> surfaceAt(BlockGetter level, BlockPos pos, BlockState state, Direction face, Vec3 local) {
         boolean top = face == Direction.UP || (face != Direction.DOWN && local.y > 0.5);
         return top ? FLOOR : CEILING;
     }

@@ -9,16 +9,19 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.common.NeoForge;
 
 @Mod(value = BuildingMod.MODID, dist = Dist.CLIENT)
 public class BuildingModClient {
     public BuildingModClient(IEventBus modBus) {
         modBus.addListener(BuildingModClient::registerLoaders);
         modBus.addListener(BuildingModClient::sharePartLists);
+        NeoForge.EVENT_BUS.addListener(RoofOutline::draw);
     }
 
     private static void registerLoaders(ModelEvent.RegisterGeometryLoaders event) {
         event.register(ResourceLocation.fromNamespaceAndPath(BuildingMod.MODID, "relief"), new ReliefModel.Loader());
+        event.register(ResourceLocation.fromNamespaceAndPath(BuildingMod.MODID, "roof"), new RoofModel.Loader());
     }
 
     /**

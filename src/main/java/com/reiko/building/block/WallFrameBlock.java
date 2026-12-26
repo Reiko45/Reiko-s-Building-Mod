@@ -123,13 +123,17 @@ public class WallFrameBlock extends Block implements Assembly {
         }
     }
 
+    public Kind kind() {
+        return kind;
+    }
+
     @Override
     public List<EnumProperty<?>> surfaces() {
         return surfaces;
     }
 
     @Override
-    public EnumProperty<?> surfaceAt(BlockState state, Direction face, Vec3 local) {
+    public EnumProperty<?> surfaceAt(BlockGetter level, BlockPos pos, BlockState state, Direction face, Vec3 local) {
         Direction facing = state.getValue(FACING);
         if (kind.isCorner()) {
             return face == facing || face == facing.getClockWise() ? surfaces.get(0) : null;
@@ -164,7 +168,8 @@ public class WallFrameBlock extends Block implements Assembly {
         return defaultBlockState().setValue(FACING, eastWest.getClockWise() == northSouth ? eastWest : northSouth);
     }
 
-    private boolean covers(BlockState state, Direction side) {
+    /** Whether anything is mounted on a side of the frame. */
+    public boolean covers(BlockState state, Direction side) {
         EnumProperty<?> surface;
         Direction facing = state.getValue(FACING);
         if (kind.isCorner()) {

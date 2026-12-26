@@ -28,6 +28,7 @@ import net.minecraft.client.renderer.block.model.BlockModel;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.BlockModelRotation;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelState;
@@ -62,6 +63,8 @@ import org.apache.commons.lang3.tuple.Pair;
  *
  * Elements marked "open_top" close the hollows behind laps and battens at the top of a wall, or where a roof meets it.
  * They are left out where the finish goes on above.
+ *
+ * A model marked "along_walls" is laid from west to east, and turns with the wall that its block is part of.
  */
 public class ReliefModel implements IUnbakedGeometry<ReliefModel> {
     /** Vanilla draws grass blocks in this layer, so it is rarely an extra one. No other model of this mod uses it. */
@@ -87,14 +90,21 @@ public class ReliefModel implements IUnbakedGeometry<ReliefModel> {
     }
 
     private final List<Part> parts;
+    private final boolean alongWalls;
 
-    private ReliefModel(List<Part> parts) {
+    private ReliefModel(List<Part> parts, boolean alongWalls) {
         this.parts = parts;
+        this.alongWalls = alongWalls;
     }
 
     @Override
     public BakedModel bake(IGeometryBakingContext context, ModelBaker baker, Function<Material, TextureAtlasSprite> sprites,
                            ModelState state, ItemOverrides overrides) {
+        BakedModel model = bake(context, sprites, state, overrides);
+        return alongWalls ? new AlongWalls(model, bake(context, sprites, BlockModelRotation.X0_Y90, overrides)) : model;
+    }
+
+    private BakedModel bake(IGeometryBakingContext context, Function<Material, TextureAtlasSprite> sprites, ModelState state, ItemOverrides overrides) {
         Map<Direction, BakedModel[]> openTop = new EnumMap<>(Direction.class);
         for (Part part : parts) {
             if (part.onlyOpenTop) {
@@ -200,6 +210,52 @@ public class ReliefModel implements IUnbakedGeometry<ReliefModel> {
         @Override
         public TriState useAmbientOcclusion(BlockState state, ModelData data, RenderType layer) {
             return smoothLighting(super.useAmbientOcclusion(state, data, layer), layer);
+        }
+
+        @Override
+        public BakedModel applyTransform(ItemDisplayContext context, PoseStack pose, boolean leftHand) {
+            originalModel.applyTransform(context, pose, leftHand);
+            return this;
+        }
+
+        @Override
+        public List<BakedModel> getRenderPasses(ItemStack stack, boolean fabulous) {
+            return List.of(this);
+        }
+    }
+
+    /** Runs along x, or along z where only that way the same block goes on. Corners and single blocks run along x. */
+    private static final class AlongWalls extends BakedModelWrapper<BakedModel> {
+        private static final ModelProperty<Boolean> ALONG_Z = new ModelProperty<>();
+
+        private final BakedModel alongZ;
+
+        private AlongWalls(BakedModel alongX, BakedModel alongZ) {
+            super(alongX);
+            this.alongZ = alongZ;
+        }
+
+        @Override
+        public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource random) {
+            return originalModel.getQuads(state, side, random);
+        }
+
+        @Override
+        public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource random, ModelData data, @Nullable RenderType layer) {
+            return (data.has(ALONG_Z) ? alongZ : originalModel).getQuads(state, side, random, data, layer);
+        }
+
+        @Override
+        public ModelData getModelData(BlockAndTintGetter level, BlockPos pos, BlockState state, ModelData data) {
+            boolean x = false;
+            boolean z = false;
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                if (level.getBlockState(pos.relative(side)).is(state.getBlock())) {
+                    x |= side.getAxis() == Direction.Axis.X;
+                    z |= side.getAxis() == Direction.Axis.Z;
+                }
+            }
+            return z && !x ? data.derive().with(ALONG_Z, true).build() : data;
         }
 
         @Override
@@ -324,7 +380,7 @@ public class ReliefModel implements IUnbakedGeometry<ReliefModel> {
                 boolean openTop = GsonHelper.getAsBoolean(element.getAsJsonObject(), "open_top", false);
                 parts.add(new Part(context.deserialize(element, BlockElement.class), front == null ? null : Direction.byName(front), openTop));
             }
-            return new ReliefModel(parts);
+            return new ReliefModel(parts, GsonHelper.getAsBoolean(json, "along_walls", false));
         }
     }
 }

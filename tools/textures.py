@@ -16,7 +16,8 @@ def running_bond(w, h, joint):
 
 BRICK = running_bond(32, 16, 2)
 SUBWAY = running_bond(32, 16, 1)
-CMU = running_bond(64, 32, 2)
+# The upright joints straddle the edge of the texture, so that both ends of a wall look the same.
+CMU = [(1, 0, 62, 30), (33, 32, 62, 30)]
 TILE = [(x, y, 30, 30) for y in (0, 32) for x in (0, 32)]
 STONE = [(0, 0, 26, 18), (28, 0, 34, 10), (28, 12, 18, 18), (48, 12, 28, 18), (12, 20, 14, 10), (0, 32, 18, 14), (20, 32, 24, 20),
          (46, 32, 16, 14), (46, 48, 34, 14), (16, 54, 28, 8)]
@@ -160,6 +161,23 @@ def masonry(name, layout, colors, mortar, radius=3, rough=.07, pits=1.9, joint_n
     return lit(a, surface, .3, .55)
 
 
+def cinder(name, layout, coat=None):
+    """Dry-cast concrete: coarse grains with open pores between them, and mortar struck smooth. A coat of tar hides all
+    but the shape."""
+    r = rng(name)
+    index, height = cells(layout, 1.5)
+    tone = np.array([1 + p.normal(0, .035) for p in (piece_rng(name, k, layout) for k in range(len(layout)))])
+    grain = 1 + .035 * r.standard_normal((N, N)) + .03 * field(r, .8) + .015 * field(r, 3)
+    pore = r.random((N, N))
+    grain = np.where(pore < .07, grain * .84, np.where(pore > .96, grain * 1.07, grain))
+    grain[field(r, .7) > 2.4] *= .74
+    block = tint((165, 164, 160), grain * tone[index])
+    mortar = tint((150, 148, 143), 1 + .025 * r.standard_normal((N, N)) + .02 * field(r, 2))
+    if coat is not None:
+        return lit(coat, height + .25 * (grain - 1), .35, .4)
+    return lit(np.where((index >= 0)[..., None], block, mortar), height, .16, .5)
+
+
 def siding(name, color):
     r = rng(name)
     y = np.arange(N) % LAP
@@ -275,6 +293,7 @@ VARIED = {
     "brown_shingle": lambda n: shingles(n, tabs(16, 16), [(112, 86, 66), (128, 99, 75), (94, 71, 55), (104, 84, 70)], .13, 0, 0),
     "slate": lambda n: shingles(n, tabs(32, 16), [(90, 100, 112), (78, 88, 100), (104, 110, 118), (94, 94, 106), (86, 98, 100)], .05, .03, 1, fade=.12),
     "cedar_shake": lambda n: shingles(n, SHAKE, [(156, 126, 94), (138, 110, 82), (172, 141, 107), (126, 106, 86)], .04, .15, 3),
+    "cinder_block": lambda n: cinder(n, CMU),
 }
 EXTRAS = ("_2", "_3")
 
@@ -434,15 +453,13 @@ def make(paints):
             t[name][(d >= 2.2) & (d < 3.4)] *= .86
     r = rng("wet")
     t["wet_concrete"] = lit(tint((112, 112, 110), 1 + .05 * fractal(r, 10, 3)), field(r, 5, 2) * .5, .25, .3)
-    t["cinder_block"] = masonry("cmu", CMU, [(160, 159, 155), (152, 151, 147)], (126, 125, 121), 1.5, .05, 1.35, variation=.02)
-    r = rng("cmut")
-    cap = tint((156, 155, 151), 1 + .05 * fractal(r, 5, 3) + .04 * r.standard_normal((N, N)))
-    hole = np.zeros((N, N))
-    for x in (8, 36):
-        hole[16:48, x:x + 20] = 1
-    t["cinder_block_top"] = lit(np.where(hole[..., None] > 0, cap * .32, cap), 1 - hole, .3, .5)
+    t["cinder_block_top"] = cinder("cmu top", [(1, 0, 62, 64)])
+    # The walls of the cores, which get no light at the bottom.
+    depth = np.arange(N) / N
+    t["cinder_block_core"] = cinder("cmu core", [(0, 0, 64, 31), (0, 32, 64, 31)]) * (.1 + .75 * (1 - depth) ** 1.7)[:, None, None]
     r = rng("dp")
     t["damp_proofing"] = lit(tint((40, 40, 44), 1 + .08 * fractal(r, 8, 3)), field(r, 9, 1.3) * .6, .4, .3)
+    t["cinder_block_sealed"] = cinder("cinder_block", CMU, t["damp_proofing"])
     t["formwork"] = boards("fw", (170, 128, 78), (212, 172, 118), 32, groove=.4, contrast=1.0)
     r = rng("rbr")
     t["rebar"] = tint((130, 80, 58), 1 + .13 * field(r, 1.5) + .06 * r.standard_normal((N, N)))

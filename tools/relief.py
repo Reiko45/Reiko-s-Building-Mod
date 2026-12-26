@@ -205,19 +205,44 @@ def quarter(elements):
     return [turned(e, lambda x, y, z: (16 - z, y, x), names) for e in elements]
 
 
+def cores():
+    """The open top of a hollow block: thick outer walls, a web between them and two cores that go all the way down."""
+    flat = lambda x0, z0, x1, z1: {"from": [x0, 16, z0], "to": [x1, 16, z1], "front": "up", "faces": {"up": {"texture": "#top", "cullface": "up"}}}
+    inside = lambda a, b, *sides: {"from": a, "to": b, "front": "up", "faces": {s: {"texture": "#core", "cullface": "up"} for s in sides}}
+    a, b = 1.75, 14.25
+    out = [flat(0, 0, 16, a), flat(0, b, 16, 16)] + [flat(x0, a, x1, b) for x0, x1 in ((0, 1.5), (7.25, 8.75), (14.5, 16))]
+    for x0, x1 in (1.5, 7.25), (8.75, 14.5):
+        out += [inside([x0, 0, a], [x0, 16, b], "east"), inside([x1, 0, a], [x1, 16, b], "west"),
+                inside([x0, 0, a], [x1, 16, a], "south"), inside([x0, 0, b], [x1, 16, b], "north"),
+                {"from": [x0, .1, a], "to": [x1, .1, b], "front": "up", "faces": {"up": face("core", x0, 15, x1, 16, cullface="up")}}]
+        # Rounded corners, in two steps.
+        for ew in ("east", "west"):
+            for ns in ("south", "north"):
+                for w, d in ((1.25, .5), (.5, 1.25)):
+                    x, z = x0 if ew == "east" else x1 - w, a if ns == "south" else b - d
+                    top = z + .5 if d > w and ns == "south" else z
+                    out += [flat(x, top, x + w, top + min(d, .75)), inside([x, 0, z], [x + w, 16, z + d], ew, ns)]
+    return out
+
+
 def masonry_block():
-    """A concrete block raised on all four sides, with its cores showing on top."""
+    """Two courses of hollow concrete blocks, laid from west to east."""
     base = .35
     # Joints on the edge of the block are only painted. The game hides the ground under a full block, so a real
     # gap there would show the sky.
-    # The rim of the block belongs to its top and bottom, so the first and last course leave out that edge.
-    courses = [(top, 16 if bottom > 15.4 else bottom) for _, top, _, bottom, *_ in rows(CMU)]
-    side = [raised(0, top, 16, bottom, 0, base, edges="t" * (top > 0) + "b" * (bottom < 16)) for top, bottom in courses]
-    side.append({"from": [0, 0, base], "to": [16, 16, 2], "front": "north", "faces": {"north": face("front", 0, 0, 16, 16, cullface="north")}})
-    out = [{"from": [0, 0, 0], "to": [16, 16, 16], "faces": {s: {"texture": "#end", "cullface": s} for s in ("up", "down")}}]
-    for _ in range(4):
+    joint, below = (CMU[0][1] + CMU[0][3]) / 4, CMU[1][1] / 4
+    out = [{"from": [0, 0, 0], "to": [16, 16, 16], "faces": {"down": {"texture": "#top", "cullface": "down"}}}, *cores()]
+    for turns in range(4):
+        # The joint in the middle is a real groove. On two sides it is a hair narrower, or the grooves would flicker
+        # where they meet at a corner. The ends are closed, as the sky would show through in the inside corners of a wall.
+        top, bottom = joint + .02 * (turns % 2), below - .02 * (turns % 2)
+        side = [raised(0, 0, 16, top, 0, base, edges="b"), raised(0, bottom, 16, 16, 0, base, edges="t"),
+                {"from": [0, 0, base], "to": [16, 16, 2], "front": "north", "faces": {"north": face("front", 0, 0, 16, 16, cullface="north")}}]
+        side += [{"from": [x, 16 - bottom, 0], "to": [x, 16 - top, base], "front": "north",
+                  "faces": {way: face("front", 0, top, base, bottom, cullface="north")}} for x, way in ((0, "east"), (16, "west"))]
+        for _ in range(turns):
+            side = quarter(side)
         out += side
-        side = quarter(side)
     return out
 
 

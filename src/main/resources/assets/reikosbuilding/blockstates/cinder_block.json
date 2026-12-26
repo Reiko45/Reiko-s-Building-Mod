@@ -1,10 +1,18 @@
 {
   "variants": {
-    "sealed=false": {
-      "model": "reikosbuilding:block/cinder_block"
-    },
+    "sealed=false": [
+      {
+        "model": "reikosbuilding:block/cinder_block"
+      },
+      {
+        "model": "reikosbuilding:block/cinder_block_2"
+      },
+      {
+        "model": "reikosbuilding:block/cinder_block_3"
+      }
+    ],
     "sealed=true": {
-      "model": "reikosbuilding:block/damp_proofed"
+      "model": "reikosbuilding:block/cinder_block_sealed"
     }
   }
 }

@@ -471,8 +471,12 @@ def make_foundation():
     item_model("compacted_gravel", tex("compacted_gravel"))
     child("poured_concrete", "minecraft:block/cube_all", {"all": "concrete"})
     child("reinforced_concrete", "minecraft:block/cube_all", {"all": "concrete_reinforced"})
-    model("cinder_block", {"front": "cinder_block", "end": "cinder_block_top"}, relief.masonry_block(), **RELIEF)
-    for name in ("poured_concrete", "reinforced_concrete", "cinder_block"):
+    finish("cinder_block", "cinder_block", {"front": "cinder_block", "top": "cinder_block_top", "core": "cinder_block_core"},
+           relief.masonry_block(), **RELIEF, along_walls=True)
+    child("cinder_block_sealed", tex("cinder_block"), {"front": "cinder_block_sealed", "particle": "cinder_block_sealed"})
+    blockstate("cinder_block", {"variants": {"sealed=false": pick("cinder_block", "cinder_block"), "sealed=true": use("cinder_block_sealed")}})
+    item_model("cinder_block", tex("cinder_block"))
+    for name in ("poured_concrete", "reinforced_concrete"):
         blockstate(name, {"variants": {"sealed=false": use(name), "sealed=true": use("damp_proofed")}})
         item_model(name, tex(name))
     child("damp_proofed", "minecraft:block/cube_all", {"all": "damp_proofing"})

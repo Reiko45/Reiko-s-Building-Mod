@@ -1,0 +1,7 @@
+{
+  "parent": "reikosbuilding:block/cinder_block",
+  "textures": {
+    "front": "reikosbuilding:block/cinder_block_3",
+    "particle": "reikosbuilding:block/cinder_block_3"
+  }
+}

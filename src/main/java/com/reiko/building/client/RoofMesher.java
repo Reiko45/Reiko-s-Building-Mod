@@ -49,6 +49,10 @@ final class RoofMesher {
     private static final double DRIP = 1.3;
     /** Where the upright back of a block lies: just outside it, in front of window trim and studs that end there. */
     private static final double PROUD = 16.02;
+    /** How far the caps hang over past the covering at the ends of a ridge or hip. */
+    private static final double CAP_PAST = 0.15;
+    /** A little more than the depth of the grooves in a soffit. */
+    private static final double GROOVE = 0.4;
     /** Pictures per block down the slope. */
     private static final double COURSES = 1.5;
 
@@ -288,8 +292,8 @@ final class RoofMesher {
                 if (look.has(side, RoofLook.RAKE)) {
                     alongSide(side, eave - past, 16 + drip, (from, to) -> {
                         slanted(quads, texture, side, drip, from, to, 0, edge * 1.4, true);
-                        beneath(quads, texture, side, BOARD, drip, from, to, 0);
                     });
+                    alongSide(side, eave - BOARD, 16 + BOARD, (from, to) -> beneath(quads, texture, side, BOARD, drip, from, to, 0));
                 }
             }
         } else {
@@ -312,12 +316,21 @@ final class RoofMesher {
                 continue;
             }
             Direction uphill = facet.uphill();
-            upright(list(null), trim, uphill, front, width[0], width[1], bottom, front - 0.05, true, 1);
-            // Without a soffit it can be seen from behind.
-            double behind = shape.base() == Base.OPEN && look.soffit() == SoffitLayer.NONE ? eave - DECK : bottom + 0.6;
-            upright(list(null), trim, uphill, eave, width[0], width[1], bottom, behind, false, 1);
-            double[][] under = {at(uphill, width[0], front, bottom, 0, 0), at(uphill, width[0], eave, bottom, 0, 1),
-                    at(uphill, width[1], eave, bottom, 16, 1), at(uphill, width[1], front, bottom, 16, 0)};
+            double top = finished ? front - 0.05 : eave - DECK;
+            upright(list(null), trim, uphill, front, width[0], width[1], bottom, top, true, 1);
+            // It is mitred at the corners of the roof.
+            double[] inner = facet.widthAt(eave);
+            inner = inner == null ? width : inner;
+            // Without a soffit it can be seen from behind. With one it closes the ends of the grooves.
+            double behind = bare || shape.base() == Base.OPEN && look.soffit() == SoffitLayer.NONE ? eave - DECK
+                    : shape.base() == Base.BOXED ? GROOVE : bottom + 0.6;
+            upright(list(null), trim, uphill, eave, inner[0], inner[1], bottom, behind, false, 1);
+            if (!finished) {
+                Polygons.addFacing(list(null), new double[][] {at(uphill, width[0], front, top, 0, 0), at(uphill, inner[0], eave, top, 0, 1),
+                        at(uphill, inner[1], eave, top, 16, 1), at(uphill, width[1], front, top, 16, 0)}, sprite(trim), 1, 0, 1, 0);
+            }
+            double[][] under = {at(uphill, width[0], front, bottom, 0, 0), at(uphill, inner[0], eave, bottom, 0, 1),
+                    at(uphill, inner[1], eave, bottom, 16, 1), at(uphill, width[1], front, bottom, 16, 0)};
             Polygons.addFacing(list(null), under, sprite(trim), 1, 0, -1, 0);
         }
     }
@@ -399,6 +412,11 @@ final class RoofMesher {
             }
             if (look.has(side, RoofLook.FILL)) {
                 alongSide(side, eave, 16, (from, to) -> fill(quads, side, from, to, DECK));
+                for (Direction wall : List.of(side.getClockWise(), side.getCounterClockWise())) {
+                    if (look.has(wall, RoofLook.LEDGER | RoofLook.BACK)) {
+                        seal(quads, side, wall);
+                    }
+                }
             }
             if (RoofShape.edge(slopes, side) != Edge.HIGH) {
                 continue;
@@ -447,6 +465,21 @@ final class RoofMesher {
         Polygons.addFacing(quads, corners, sprite(finished ? "vinyl" : "sheathing"), look.lightBehind(side), side.getStepX(), 0, side.getStepZ());
     }
 
+    /** Closes the joint between a filled side and the wall behind it, down to the bottom of the grooves in the wall's finish. */
+    private void seal(List<BakedQuad> quads, Direction side, Direction wall) {
+        double end = wall.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 16 : 0;
+        double past = end + 0.1 * wall.getAxisDirection().getStep();
+        double top = 16 - DECK;
+        TextureAtlasSprite sprite = sprite(finished ? "vinyl" : "sheathing");
+        double light = look.lightBehind(side);
+        Polygons.addFacing(quads, new double[][] {beside(side, end, 0.02, 0, 0, 16), beside(side, end, 0.02, top, 0, DECK),
+                beside(side, past, 0.02, top, 1, DECK), beside(side, past, 0.02, 0, 1, 16)}, sprite, light, side.getStepX(), 0, side.getStepZ());
+        if (look.has(wall, RoofLook.LEDGER)) {
+            Polygons.addFacing(quads, new double[][] {beside(side, end, 0.02, 0, 0, 16), beside(side, end, 0.02, top, 0, DECK),
+                    beside(side, end, -4, top, 4, DECK), beside(side, end, -4, 0, 4, 16)}, sprite, light, wall.getStepX(), 0, wall.getStepZ());
+        }
+    }
+
     /** The upright back of a boxed roof, seen from inside. */
     private void back(Direction side, double bottom, double top) {
         SoffitLayer soffit = look.soffit();
@@ -474,6 +507,11 @@ final class RoofMesher {
             for (Facet facet : facets(0, 0)) {
                 if (soffit != SoffitLayer.NONE) {
                     layLevel(list(bare ? null : Direction.DOWN), panel, boards, facet, 0);
+                    double[] width = look.has(facet.uphill(), RoofLook.RIDGE) ? null : facet.widthAt(16);
+                    if (width != null && width[1] - width[0] > 1e-3) {
+                        // Closes the ends of its grooves at the wall.
+                        upright(list(bare ? null : Direction.DOWN), boards, facet.uphill(), 15.98, width[0], width[1], 0, GROOVE, true, 1);
+                    }
                     if (bare) {
                         double[][] top = facet.outline().clone();
                         for (int k = 0; k < top.length; k++) {
@@ -626,10 +664,11 @@ final class RoofMesher {
             double size = Math.hypot(dx, dz);
             double[] from = {8, 8};
             if (finished && convex) {
-                double length = atRake ? 8 + DRIP : atEave ? 8 - eave + BOARD + 0.7 : 8;
+                double length = atRake ? 8 + DRIP + CAP_PAST : atEave ? 8 - eave + BOARD + 0.7 + CAP_PAST : 8;
                 double[] to = {8 + dx * length, 8 + dz * length};
-                cap(before, from, to, dz / size, -dx / size, atRake || atEave);
-                cap(after, from, to, -dz / size, dx / size, atRake || atEave);
+                double least = atEave && !atRake ? eave - BOARD - 0.7 - CAP_PAST : -99;
+                cap(before, from, to, dz / size, -dx / size, atRake || atEave, least);
+                cap(after, from, to, -dz / size, dx / size, atRake || atEave, least);
             }
             if ((bare || look.soffit() == SoffitLayer.NONE) && !shape.base().isClosed()) {
                 double length = atEave ? 8 - eave : 8;
@@ -641,12 +680,12 @@ final class RoofMesher {
                 continue;
             }
             Direction right = side.getClockWise();
-            double left = look.has(right.getOpposite(), RoofLook.RAKE) ? -DRIP : 0;
-            double end = look.has(right, RoofLook.RAKE) ? 16 + DRIP : 16;
+            double left = look.has(right.getOpposite(), RoofLook.RAKE) ? -DRIP - CAP_PAST : 0;
+            double end = look.has(right, RoofLook.RAKE) ? 16 + DRIP + CAP_PAST : 16;
             if (finished) {
                 double[] a = at(side, left, 16, 0, 0, 0);
                 double[] b = at(side, end, 16, 0, 0, 0);
-                cap(side, new double[] {a[0], a[2]}, new double[] {b[0], b[2]}, -side.getStepX(), -side.getStepZ(), left < 0 || end > 16);
+                cap(side, new double[] {a[0], a[2]}, new double[] {b[0], b[2]}, -side.getStepX(), -side.getStepZ(), left < 0 || end > 16, -99);
             }
             ledger(side);
         }
@@ -672,9 +711,10 @@ final class RoofMesher {
      * One side of a row of caps over a ridge or hip. Each cap lies over the end of the next one, so that the row sheds
      * water: downhill, or along the ridge.
      *
-     * @param sx direction from the crease onto the slope
+     * @param sx    direction from the crease onto the slope
+     * @param least how far down the slope the caps may reach, where they are cut off in line with an eave
      */
-    private void cap(Direction uphill, double[] from, double[] to, double sx, double sz, boolean open) {
+    private void cap(Direction uphill, double[] from, double[] to, double sx, double sz, boolean open, double least) {
         Cap cap = materials.caps.get(look.cover().getSerializedName());
         double h0 = RoofShape.plane(uphill, from[0], from[1]);
         double h1 = RoofShape.plane(uphill, to[0], to[1]);
@@ -695,6 +735,10 @@ final class RoofMesher {
             for (int k = 0; k < 4; k++) {
                 double t = (i + (k < 2 ? 0 : 1)) / (double) count;
                 boolean outer = k == 1 || k == 2;
+                if (outer) {
+                    double low = h0 + (h1 - h0) * t + RoofShape.plane(uphill, sx * cap.width(), sz * cap.width()) - RoofShape.plane(uphill, 0, 0);
+                    t -= Math.max(0, least - low) / Math.abs(h1 - h0 + (flat ? 1 : 0));
+                }
                 double x = from[0] + (to[0] - from[0]) * t + (outer ? sx * cap.width() : 0);
                 double z = from[1] + (to[1] - from[1]) * t + (outer ? sz * cap.width() : 0);
                 double y = RoofShape.plane(uphill, x, z);

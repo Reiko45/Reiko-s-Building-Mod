@@ -141,6 +141,34 @@ final class Polygons {
         return true;
     }
 
+    /** Whether the middle of an upright quad lies on one of the others. */
+    static boolean isCovered(BakedQuad quad, List<BakedQuad> others) {
+        double[][] box = box(quad);
+        for (BakedQuad other : others) {
+            double[][] around = box(other);
+            boolean covered = true;
+            for (int axis = 0; axis < 3; axis++) {
+                double middle = (box[0][axis] + box[1][axis]) / 2;
+                covered &= middle > around[0][axis] - 1e-3 && middle < around[1][axis] + 1e-3;
+            }
+            if (covered) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static double[][] box(BakedQuad quad) {
+        double[][] box = {{99, 99, 99}, {-99, -99, -99}};
+        for (double[] corner : read(quad, 0, 0, 0)) {
+            for (int axis = 0; axis < 3; axis++) {
+                box[0][axis] = Math.min(box[0][axis], corner[axis]);
+                box[1][axis] = Math.max(box[1][axis], corner[axis]);
+            }
+        }
+        return box;
+    }
+
     static double[][] reversed(double[][] corners) {
         double[][] turned = new double[corners.length][];
         for (int k = 0; k < corners.length; k++) {

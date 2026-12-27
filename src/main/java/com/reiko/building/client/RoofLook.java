@@ -137,7 +137,7 @@ record RoofLook(RoofLayer cover, SoffitLayer soffit, RoofShape shape, boolean up
                         borrowed.computeIfAbsent(Direction.DOWN, key -> new ArrayList<>()).addAll(faces);
                     }
                 }
-                what = against && (what & TOP) != 0 ? what & ~TOP | LEDGER : what;
+                what = against && (what & (TOP | BACK)) != 0 ? what & ~TOP | LEDGER : what;
             }
             if ((what & (FILL | BACK)) != 0) {
                 int dark = darkness(level, pos, under.relative(side));
@@ -155,7 +155,33 @@ record RoofLook(RoofLayer cover, SoffitLayer soffit, RoofShape shape, boolean up
             }
             sides |= at(side, what);
         }
-        return new Placed(new RoofLook(cover, soffit, shape, upsideDown, sides, phase, variant, darkness), borrowed);
+        RoofLook look = new RoofLook(cover, soffit, shape, upsideDown, sides, phase, variant, darkness);
+        if (shape.base() == Base.BOXED) {
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                if (look.has(side, FILL)) {
+                    showWall(level, pos, look, side, borrowed);
+                }
+            }
+        }
+        return new Placed(look, borrowed);
+    }
+
+    /**
+     * At the end of a row the finish of the wall behind it can be seen from the side, though the game leaves out all that
+     * lies behind a closed block. This adds what faces that way, except where the wall has a face of its own.
+     */
+    private static void showWall(BlockAndTintGetter level, BlockPos pos, RoofLook look, Direction end, Map<Direction, List<BakedQuad>> borrowed) {
+        for (Direction side : List.of(end.getClockWise(), end.getCounterClockWise())) {
+            BlockPos beside = pos.relative(side);
+            BlockState neighbor = level.getBlockState(beside);
+            if (!look.has(side, LEDGER) || Block.shouldRenderFace(neighbor, level, beside, side.getOpposite(), pos)) {
+                continue;
+            }
+            List<BakedQuad> own = quads(level, beside, neighbor, end);
+            List<BakedQuad> hidden = quads(level, beside, neighbor, side.getOpposite()).stream()
+                    .filter(quad -> quad.getDirection() == end && !Polygons.isCovered(quad, own)).toList();
+            Polygons.carryOver(hidden, side, 16, borrowed.computeIfAbsent(null, key -> new ArrayList<>()));
+        }
     }
 
     /** Bare rafters can be seen through, so only the framing itself matters. */

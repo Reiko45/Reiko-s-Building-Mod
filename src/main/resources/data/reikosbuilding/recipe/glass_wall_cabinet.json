@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PPP",
+    "LGL",
+    "PPP"
+  ],
+  "key": {
+    "L": {
+      "item": "reikosbuilding:lumber"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "G": {
+      "item": "minecraft:glass_pane"
+    }
+  },
+  "result": {
+    "id": "reikosbuilding:glass_wall_cabinet",
+    "count": 2
+  }
+}

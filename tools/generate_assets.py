@@ -28,6 +28,10 @@ CEILING = ["drywall", "taped", "white_paint", "popcorn", "beadboard"]
 ROOF = ["decking", "underlayment", "charcoal_shingle", "brown_shingle", "standing_seam", "clay_tile", "slate", "cedar_shake"]
 SOFFIT = ["white_soffit", "wood_soffit", "beadboard"]
 INSULATION = ["fiberglass", "mineral_wool", "spray_foam"]
+COUNTER = ["butcher_block", "white_quartz", "marble", "brown_granite", "black_granite"]
+SINK = ["stainless_sink", "farmhouse_sink", "vanity_sink"]
+TUB_TILE = ["subway_tile", "ceramic_tile", "marble_tile"]
+CABINET = ["walnut_stain", *[c + "_paint" for c in INTERIOR_PAINTS]]
 
 
 # ---------------------------------------------------------------- textures
@@ -221,6 +225,9 @@ def make_icons(t):
     for n in EXTERIOR[2:-1] + ROOF[2:] + ["shiplap", "wainscoting", "wood_paneling", "subway_tile", *SOFFIT] + FLOOR:
         if "carpet" not in n:
             save("item/" + n, sheet_icon(t[n], tuple(t[n][..., :3].reshape(-1, 3).mean(0))))
+    for n in COUNTER:
+        save("item/" + n, sheet_icon(t[n], tuple(t[n].reshape(-1, 3).mean(0)), 4))
+    save("item/walnut_stain", tub_icon((92, 58, 38), (206, 200, 188)))
     save("item/house_wrap", roll_icon((232, 236, 240), mark=(96, 132, 178)))
     save("item/roofing_underlayment", roll_icon((70, 72, 77), mark=(120, 122, 126)))
     save("item/wallpaper", roll_icon((222, 214, 196), mark=(158, 170, 144)))
@@ -818,12 +825,43 @@ def make_plumbing():
         model("shower_head" + "_running" * on, chrome, head + valve + [turned(lever, "z", 45, (8, 4, 14)) if on else lever])
     fixture_item("faucet", chrome, spout + handle(5.3, "hot", False) + handle(10.7, "cold", False))
     fixture_item("shower_head", chrome, head + valve + [lever])
-    # A faucet's stream reaches a little into the sink below. A shower's water is all falling drops, see WaterFixtureBlock.
-    model("faucet_water", {"water": "water_stream"}, [{**box((7.5, -4, 7.5), (8.5, 5.3, 8.5), "water", omit=("up",)), "shade": False}],
-          render_type="minecraft:translucent", ambientocclusion=False)
-    for name, water in (("faucet", [{"when": {"running": "true"}, "apply": use("faucet_water")}]), ("shower_head", [])):
+    # A faucet's stream reaches a little into the sink below, and further down into a tub. A shower's water is all falling
+    # drops, see WaterFixtureBlock.
+    for deep, end in (("", -4), ("_deep", -12.5)):
+        model("faucet_water" + deep, {"water": "water_stream"}, [{**box((7.5, end, 7.5), (8.5, 5.3, 8.5), "water", omit=("up",)), "shade": False}],
+              render_type="minecraft:translucent", ambientocclusion=False)
+    for name, water in (("faucet", [{"when": {"running": "true", "deep": d}, "apply": use("faucet_water" + m)} for d, m in (("false", ""), ("true", "_deep"))]), ("shower_head", [])):
         blockstate(name, {"multipart": [{"when": {"facing": f, "running": r}, "apply": use(name + ("_running" if r == "true" else ""), y)}
                                         for f, y in FACING_Y.items() for r in ("false", "true")] + water})
+
+
+# ---------------------------------------------------------------- cabinets, sinks, toilet and tubs
+
+CABINETS = {"base_cabinet": "doors", "drawer_cabinet": "drawers", "wall_cabinet": "wall", "glass_wall_cabinet": "glass"}
+BATHROOM = ["pedestal_sink", "toilet", "alcove_bathtub", "clawfoot_bathtub"]
+
+
+def make_fixtures():
+    """See CabinetModel and FixtureModel."""
+    wet = {"porcelain": "porcelain", "stainless": "stainless", "chrome": "chrome", "water": "water_stream"}
+    pictures = {"oak": "oak_tread", "walnut": "walnut_tread", **{f"{c}_paint": f"cabinet_{c}_paint" for c in INTERIOR_PAINTS}, "inside": "cabinet_inside",
+                "brass": "brass", "chrome": "chrome", "black_metal": "black_metal", "particle": "oak_tread"}
+    for name, style in CABINETS.items():
+        own = {"glass": "glass"} if style == "glass" else {} if style == "wall" else {**{n: n for n in COUNTER}, **(wet if style == "doors" else {})}
+        built_model(name, "cabinet", {**pictures, **own}, style=style)
+    # A sink on its own only exists as an item.
+    for name in SINK:
+        dump(ASSETS / f"models/item/{name}.json", {"loader": f"{MOD}:cabinet", "parent": "minecraft:block/block", "sink": name,
+                                                   "textures": {k: tex(v) for k, v in {**wet, "oak": "oak_tread", "black_metal": "black_metal", "particle": "porcelain"}.items()}})
+    for name in BATHROOM:
+        pictures = {k: v for k, v in wet.items() if k != "stainless"} | {"still": "still_water", "particle": "porcelain"} | ({n: n for n in TUB_TILE} if name == "alcove_bathtub" else {})
+        # Twice as long as a block, so it needs a smaller scale to fit a slot or a hand.
+        small = {"display": {"gui": {"rotation": [30, 225, 0], "translation": [0, 1.5, 0], "scale": [.42, .42, .42]},
+                             "ground": {"translation": [0, 3, 0], "scale": [.17, .17, .17]}, "fixed": {"scale": [.34, .34, .34]},
+                             "thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [.26, .26, .26]},
+                             "firstperson_righthand": {"rotation": [0, 45, 0], "scale": [.28, .28, .28]},
+                             "firstperson_lefthand": {"rotation": [0, 225, 0], "scale": [.28, .28, .28]}}} if "tub" in name else {}
+        built_model(name, "fixture", pictures, kind=name, **small)
 
 
 # ---------------------------------------------------------------- names, recipes, loot, tags
@@ -838,7 +876,9 @@ BLOCKS = {
     "roof_rafters": "Roof Rafters", "stair_stringers": "Stair Stringers", "oak_railing": "Oak Railing", "walnut_railing": "Walnut and Iron Railing",
     "white_railing": "White Railing", "iron_railing": "Iron Railing", "glass_railing": "Glass Railing", "breaker_panel": "Breaker Panel", "recessed_light": "Recessed Light", "ceiling_light": "Ceiling Light",
     "pendant_light": "Pendant Light", "wall_sconce": "Wall Sconce", "porch_light": "Porch Light", "water_main": "Water Main",
-    "faucet": "Faucet", "shower_head": "Shower Head", "vinyl_window": "Vinyl Window", "interior_door": "Interior Door", "entry_door": "Entry Door",
+    "faucet": "Faucet", "shower_head": "Shower Head", "base_cabinet": "Base Cabinet", "drawer_cabinet": "Drawer Cabinet", "wall_cabinet": "Wall Cabinet",
+    "glass_wall_cabinet": "Glass Wall Cabinet", "pedestal_sink": "Pedestal Sink", "toilet": "Toilet", "alcove_bathtub": "Alcove Bathtub",
+    "clawfoot_bathtub": "Clawfoot Bathtub", "vinyl_window": "Vinyl Window", "interior_door": "Interior Door", "entry_door": "Entry Door",
     "baseboard": "Baseboard", "chair_rail": "Chair Rail", "crown_molding": "Crown Molding"}
 FIXTURES = ["breaker_panel", "recessed_light", "ceiling_light", "pendant_light", "wall_sconce", "porch_light", "water_main", "faucet", "shower_head"]
 ITEMS = {
@@ -853,7 +893,11 @@ ITEMS = {
     "clay_tile": "Clay Roof Tiles", "slate": "Slate Roof Tiles", "cedar_shake": "Cedar Shakes",
     "white_soffit": "White Vented Soffit", "wood_soffit": "Wood Soffit",
     "yellow_cable": "Yellow Cable (Power)", "red_cable": "Red Cable (Switched)", "blue_cable": "Blue Cable (Switched)", "white_cable": "White Cable (Switched)",
-    "electrical_box": "Electrical Box", "outlet": "Outlet", "light_switch": "Light Switch"}
+    "electrical_box": "Electrical Box", "outlet": "Outlet", "light_switch": "Light Switch", "walnut_stain": "Walnut Stain",
+    "butcher_block": "Butcher Block Countertop", "white_quartz": "White Quartz Countertop", "marble": "Marble Countertop",
+    "brown_granite": "Brown Granite Countertop", "black_granite": "Black Granite Countertop"}
+# These have an item model of their own.
+MODELED = {"stainless_sink": "Stainless Kitchen Sink", "farmhouse_sink": "Farmhouse Sink", "vanity_sink": "Vanity Sink"}
 
 
 def title(n):
@@ -867,16 +911,19 @@ for _n in [c + "_paint" for c in INTERIOR_PAINTS] + ["wallpaper", "shiplap", "wa
 def make_lang():
     lang = {f"itemGroup.{MOD}": "Reiko's Building Mod"}
     lang.update({f"block.{MOD}.{k}": v for k, v in BLOCKS.items()})
-    lang.update({f"item.{MOD}.{k}": v for k, v in ITEMS.items()})
+    lang.update({f"item.{MOD}.{k}": v for k, v in {**ITEMS, **MODELED}.items()})
     layer = lambda s, k, v: lang.__setitem__(f"layer.{MOD}.{s}.{k}", v)
-    for s, names in [("interior", INTERIOR), ("exterior", EXTERIOR), ("floor", FLOOR), ("ceiling", CEILING), ("roof", ROOF), ("soffit", SOFFIT), ("insulation", INSULATION)]:
-        layer(s, "none", "open studs" if s in ("interior", "exterior") else "no insulation" if s == "insulation" else "no soffit" if s == "soffit" else "open framing")
+    for s, names in [("interior", INTERIOR), ("exterior", EXTERIOR), ("floor", FLOOR), ("ceiling", CEILING), ("roof", ROOF), ("soffit", SOFFIT), ("insulation", INSULATION),
+                     ("cabinet", CABINET), ("counter", COUNTER), ("sink", SINK), ("tub", TUB_TILE)]:
+        bare = {"interior": "open studs", "exterior": "open studs", "insulation": "no insulation", "soffit": "no soffit", "counter": "no countertop", "sink": "no sink", "tub": "white porcelain"}
+        layer(s, "none", bare.get(s, "open framing"))
         for n in names:
-            layer(s, n, ITEMS.get(n, title(n)).lower().replace("osb", "OSB"))
+            layer(s, n, {**ITEMS, **MODELED}.get(n, title(n)).lower().replace("osb", "OSB"))
         if "taped" in names:
             layer(s, "taped", "taped and mudded drywall")
         if "drywall" in names:
             layer(s, "drywall", "bare drywall")
+    layer("cabinet", "oak", "natural oak")
     layer("exterior", "sheathing", "OSB sheathing")
     layer("exterior", "wrapped", "house wrap")
     layer("roof", "rafters", "open rafters")
@@ -890,7 +937,9 @@ def make_lang():
                  "box_too_late": "This side is covered. Boxes go on the open studs", "light_without_cable": "No cable in the frame behind this light yet, so it will stay dark",
                  "cable_live": "%s: live", "cable_dead": "%s: off", "pipe": "%s: %s", "pipe_dry": "empty", "pipe_present": "There is already a pipe in here",
                  "no_water": "No water. It needs a fluid pipe in the wall right behind it that leads to an open water main",
-                 "not_enough_water": "The water is still coming in, try again in a moment"}.items():
+                 "not_enough_water": "The water is still coming in, try again in a moment",
+                 "needs_counter": "Needs a countertop first", "tank_filling": "The tank is still filling", "tub_full": "The tub is full. Sneak and use it to pull the plug",
+                 "tub_empty": "The tub is empty", "tub_draining": "You pull the plug", "tub_plugged": "You put the plug back in"}.items():
         lang[f"message.{MOD}.{k}"] = v
     for k, v in {"insulation": "Fits between studs or joists while one side is open", "interior": "Interior wall, over %s", "exterior": "Exterior wall, over %s",
                  "floor": "Floor or stairs, over %s", "ceiling": "Ceiling or underside of stairs, over %s", "roof": "Roof, over %s", "soffit": "Underside of a roof", "r_value": "R-%s",
@@ -902,7 +951,13 @@ def make_lang():
                  "light": "Goes on a wall or ceiling that has a cable inside", "water_main": "Gives endless water to the fluid pipes behind and above it. Use it to open and close",
                  "stair_stringers": "Rises away from you. Use it on stairs to add the next step up. Takes the same plywood and finishes as a floor",
                  "railing": "Goes on the edge of a floor or stairs nearest to where you click. Use it on a railing to carry on",
-                 "water_fixture": "Goes on a wall with a BuildCraft Reborn fluid pipe inside"}.items():
+                 "water_fixture": "Goes on a wall with a BuildCraft Reborn fluid pipe inside",
+                 "cabinet": "Finish for cabinets, over any other", "counter": "Top of a base cabinet or drawer cabinet", "sink": "Goes in the countertop of a base cabinet. Its pipe comes from behind or below",
+                 "tub": "Front and rim of an alcove bathtub",
+                 "base_cabinet": "Holds items. Takes any paint, a countertop and a sink", "drawer_cabinet": "Holds items. Takes any paint and a countertop",
+                 "wall_cabinet": "Holds items. Shorter when it hangs right above a countertop",
+                 "floor_fixture": "Goes against a wall. Its fluid pipe comes from behind or below",
+                 "bathtub": "Two blocks long. The taps go where you click, with a fluid pipe behind, below or at that end. Sneak and use it to pull the plug"}.items():
         lang[f"tooltip.{MOD}.{k}"] = v
     for k, v in {"breaker_panel.on": "Power on", "breaker_panel.off": "Power off", "water_main.open": "Water on", "water_main.closed": "Water off"}.items():
         lang[f"block.{MOD}.{k}"] = v
@@ -1011,6 +1066,22 @@ def make_recipes():
     shaped("water_main", 1, [" C ", "RWC", " C "], C=cop, R="#c:dyes/red", W=m + "water_bucket")
     shaped("faucet", 1, ["I I", "NIN", " N "], I=iron, N=nug)
     shaped("shower_head", 1, ["II ", " I ", "NNN"], I=iron, N=nug)
+    shaped("base_cabinet", 2, ["LPL", "P P", "LPL"], L="lumber", P=planks_)
+    shaped("drawer_cabinet", 2, ["LPL", "PPP", "LPL"], L="lumber", P=planks_)
+    shaped("wall_cabinet", 2, ["PPP", "L L", "PPP"], L="lumber", P=planks_)
+    shaped("glass_wall_cabinet", 2, ["PPP", "LGL", "PPP"], L="lumber", P=planks_, G=m + "glass_pane")
+    shapeless("walnut_stain", 1, m + "bucket", "#c:dyes/brown", m + "honeycomb")
+    shaped("butcher_block", 4, ["LLL", "LHL"], L="lumber", H=m + "honeycomb")
+    for n, stone in {"white_quartz": "quartz_block", "marble": "polished_diorite", "brown_granite": "polished_granite", "black_granite": "polished_blackstone"}.items():
+        shaped(n, 4, ["SSS", "CCC"], S=m + stone, C=m + "calcite")
+    clay = m + "white_terracotta"
+    shaped("stainless_sink", 1, ["IFI", "III"], I=iron, F="faucet")
+    shaped("farmhouse_sink", 1, ["CFC", "CCC"], C=clay, F="faucet")
+    shaped("vanity_sink", 1, [" F ", "CCC"], C=clay, F="faucet")
+    shaped("pedestal_sink", 1, ["CFC", " C ", " C "], C=clay, F="faucet")
+    shaped("toilet", 1, ["CN ", "CCC", " C "], C=clay, N=nug)
+    shaped("alcove_bathtub", 1, ["CFC", "C C", "CCC"], C=clay, F="faucet")
+    shaped("clawfoot_bathtub", 1, ["CFC", "CCC", "I I"], C=clay, F="faucet", I=iron)
     shaped("vinyl_window", 4, ["LLL", "GGG", "LLL"], L="lumber", G=m + "glass_pane")
     shaped("interior_door", 3, ["LL", "PP", "LL"], L="lumber", P=planks_)
     shaped("entry_door", 3, ["LL", "GP", "LL"], L="lumber", G=m + "glass_pane", P=planks_)
@@ -1026,6 +1097,8 @@ def make_loot():
     for n in BLOCKS:
         if n.endswith("_door"):
             pools = [{"rolls": 1, "entries": entry(n), "conditions": [survives, state(n, half="lower")]}]
+        elif n.endswith("_bathtub"):
+            pools = [{"rolls": 1, "entries": entry(n), "conditions": [survives, state(n, taps="true")]}]
         elif n in ("baseboard", "chair_rail", "crown_molding", *RAILINGS):
             pools = [{"rolls": 1, "entries": entry(n), "conditions": [survives, state(n, **{side: "true"})]} for side in FACING_Y]
         else:
@@ -1034,7 +1107,7 @@ def make_loot():
 
 
 def make_tags():
-    pick = ["poured_concrete", "reinforced_concrete", "cinder_block", "steel_beam", *["steel_" + k for k in WOOD], *FIXTURES, "iron_railing", "glass_railing"]
+    pick = ["poured_concrete", "reinforced_concrete", "cinder_block", "steel_beam", *["steel_" + k for k in WOOD], *FIXTURES, *BATHROOM, "iron_railing", "glass_railing"]
     shovel = ["compacted_gravel"]
     axe = [b for b in BLOCKS if b not in pick + shovel + ["vinyl_window"]]
     tag = lambda path, names: dump(DATA / "minecraft/tags" / f"{path}.json", {"values": [f"{MOD}:{n}" for n in names]})
@@ -1061,6 +1134,7 @@ def main():
     make_panel()
     make_lights()
     make_plumbing()
+    make_fixtures()
     for name in ITEMS:
         flat_item(name)
     make_lang()

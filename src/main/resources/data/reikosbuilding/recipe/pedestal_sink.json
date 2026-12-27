@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "CFC",
+    " C ",
+    " C "
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:white_terracotta"
+    },
+    "F": {
+      "item": "reikosbuilding:faucet"
+    }
+  },
+  "result": {
+    "id": "reikosbuilding:pedestal_sink",
+    "count": 1
+  }
+}

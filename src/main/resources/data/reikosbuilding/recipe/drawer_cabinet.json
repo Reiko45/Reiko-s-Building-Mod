@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "LPL",
+    "PPP",
+    "LPL"
+  ],
+  "key": {
+    "L": {
+      "item": "reikosbuilding:lumber"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "result": {
+    "id": "reikosbuilding:drawer_cabinet",
+    "count": 2
+  }
+}

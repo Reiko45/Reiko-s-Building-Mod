@@ -7,7 +7,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -21,24 +20,14 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 
 /** The water that stands in the line right behind a faucet or shower head. */
 public class WaterFixtureBlockEntity extends BlockEntity {
-    /** Per tick. Even the slowest pipe carries twice that. */
-    private static final int FLOW = 5;
     /** What raises the water in a cauldron by one of its three steps. */
     private static final int CAULDRON_STEP = 334;
     private static final int SHOWER_REACH = 3;
 
-    private final FluidTank tank = new FluidTank(FluidType.BUCKET_VOLUME, fluid -> fluid.is(FluidTags.WATER)) {
-        @Override
-        protected void onContentsChanged() {
-            level.blockEntityChanged(worldPosition);
-        }
-    };
-    private final IFluidHandler inlet = new OneWayFlow(tank, false);
-    private final IFluidHandler spout = new OneWayFlow(tank, true);
+    private final WaterLine line = new WaterLine(this, FluidType.BUCKET_VOLUME);
     /** Water that ran out of the faucet and has not yet been taken up by what stands below. */
     private int poured;
 
@@ -49,28 +38,19 @@ public class WaterFixtureBlockEntity extends BlockEntity {
     /** The supply line comes out of the wall. */
     @Nullable
     public IFluidHandler inletAt(@Nullable Direction side) {
-        return side == getBlockState().getValue(WaterFixtureBlock.FACING).getOpposite() ? inlet : null;
+        return side == getBlockState().getValue(WaterFixtureBlock.FACING).getOpposite() ? line.inlet() : null;
     }
 
-    public IFluidHandler spout() {
-        return spout;
-    }
-
-    public boolean hasWater() {
-        return tank.getFluidAmount() >= FLOW;
+    public WaterLine line() {
+        return line;
     }
 
     public static void tick(Level level, BlockPos pos, BlockState state, WaterFixtureBlockEntity fixture) {
-        if (!state.getValue(WaterFixtureBlock.RUNNING)) {
+        if (!Taps.run(state, level, pos, fixture.line)) {
             return;
         }
-        if (!fixture.hasWater()) {
-            level.setBlockAndUpdate(pos, state.setValue(WaterFixtureBlock.RUNNING, false));
-            return;
-        }
-        fixture.tank.drain(FLOW, FluidAction.EXECUTE);
         if (((WaterFixtureBlock) state.getBlock()).kind() == WaterFixtureBlock.Kind.FAUCET) {
-            fixture.poured = fillBelow(level, pos.below(), fixture.poured + FLOW);
+            fixture.poured = fillBelow(level, pos.below(), fixture.poured + Taps.FLOW);
         } else {
             for (Entity entity : level.getEntities((Entity) null, new AABB(pos).expandTowards(0, -SHOWER_REACH, 0), Entity::isOnFire)) {
                 entity.clearFire();
@@ -102,12 +82,12 @@ public class WaterFixtureBlockEntity extends BlockEntity {
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        tank.writeToNBT(registries, tag);
+        line.writeToNBT(registries, tag);
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        tank.readFromNBT(registries, tag);
+        line.readFromNBT(registries, tag);
     }
 }

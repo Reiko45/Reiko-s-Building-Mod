@@ -1,0 +1,30 @@
+{
+  "loader": "reikosbuilding:cabinet",
+  "parent": "minecraft:block/block",
+  "style": "doors",
+  "textures": {
+    "oak": "reikosbuilding:block/oak_tread",
+    "walnut": "reikosbuilding:block/walnut_tread",
+    "white_paint": "reikosbuilding:block/cabinet_white_paint",
+    "cream_paint": "reikosbuilding:block/cabinet_cream_paint",
+    "gray_paint": "reikosbuilding:block/cabinet_gray_paint",
+    "sage_paint": "reikosbuilding:block/cabinet_sage_paint",
+    "navy_paint": "reikosbuilding:block/cabinet_navy_paint",
+    "terracotta_paint": "reikosbuilding:block/cabinet_terracotta_paint",
+    "blush_paint": "reikosbuilding:block/cabinet_blush_paint",
+    "charcoal_paint": "reikosbuilding:block/cabinet_charcoal_paint",
+    "inside": "reikosbuilding:block/cabinet_inside",
+    "brass": "reikosbuilding:block/brass",
+    "chrome": "reikosbuilding:block/chrome",
+    "black_metal": "reikosbuilding:block/black_metal",
+    "particle": "reikosbuilding:block/oak_tread",
+    "butcher_block": "reikosbuilding:block/butcher_block",
+    "white_quartz": "reikosbuilding:block/white_quartz",
+    "marble": "reikosbuilding:block/marble",
+    "brown_granite": "reikosbuilding:block/brown_granite",
+    "black_granite": "reikosbuilding:block/black_granite",
+    "porcelain": "reikosbuilding:block/porcelain",
+    "stainless": "reikosbuilding:block/stainless",
+    "water": "reikosbuilding:block/water_stream"
+  }
+}

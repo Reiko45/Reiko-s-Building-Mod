@@ -256,6 +256,21 @@ def paint(name, color):
     return lit(tint(color, 1 + .006 * fractal(r, 14, 2)), field(r, .8) * .14, .16, .1)
 
 
+def satin(name, color):
+    """Paint on a cabinet: brushed on, and smoother than on a wall."""
+    r = rng(name)
+    return tint(color, 1 + .008 * field(r, 12, .7) + .004 * field(r, 9))
+
+
+def granite(name, *colors):
+    """Crystals of the first two colours with a few of the others in between."""
+    r = rng(name)
+    index, _ = pebbles(r, 900)
+    pick = r.choice(4, 900, p=(.42, .3, .18, .1))
+    stone = np.array(colors, float)[pick][index] * (.94 + .12 * r.random(900))[index][..., None]
+    return stone * (1 + .04 * fractal(r, 12, 3))[..., None]
+
+
 def floral():
     r = rng("wp")
     a = tint((226, 218, 200), 1 + .012 * field(r, .5, 9))
@@ -354,6 +369,7 @@ def make(paints):
     t["taped"][np.abs(edge - 4) < .6] *= .985
     for c, rgb in paints.items():
         t[c + "_paint"] = paint(c, rgb)
+        t[f"cabinet_{c}_paint"] = satin(c, rgb)
     t["wallpaper"] = floral()
     white = (224, 221, 212), (242, 240, 233)
     t["shiplap"] = boards("ship", *white, BOARD, groove=.5, vary=.012, contrast=.45, knots=0, bevel=.07)
@@ -578,6 +594,26 @@ def fixtures():
     for x in range(24, 41, 3):
         for y in range(24, 41, 3):
             a[y, x] = (44, 46, 50)
+
+    # Cabinets, countertops and porcelain
+    t["cabinet_inside"] = wood("cabinet inside", (206, 176, 132), (228, 203, 162), 0, .5, rings=3)
+    t["butcher_block"] = boards("butcher", (168, 116, 66), (214, 164, 106), 8, joints=True, groove=.78, vary=.075, contrast=.7, knots=0, bevel=.02)
+    r = rng("quartz")
+    t["white_quartz"] = tint((241, 240, 236), 1 + .008 * fractal(r, 12, 2) - .1 * (field(r, .6) > 2.1) - .05 * (field(r, .8) > 1.7))
+    r = rng("marble top")
+    veins = np.exp(-(fractal(r, 15, 4) + .5 * np.sin((xx + yy) / N * 2 * np.pi)) ** 2 / .012) * np.clip(.55 + .4 * field(r, 9), 0, 1)
+    # The edge of a countertop shows the first rows of the picture, so no strong vein starts there.
+    t["marble"] = np.roll(ramp(np.clip(veins + .1 * np.clip(fractal(r, 13, 3), 0, 2), 0, 1), (243, 243, 243), (204, 206, 211), (150, 154, 162)), -40, 0)
+    t["brown_granite"] = granite("brown granite", (134, 100, 76), (112, 82, 62), (164, 132, 106), (74, 58, 50))
+    t["black_granite"] = granite("black granite", (38, 39, 43), (27, 28, 31), (62, 65, 72), (104, 109, 118))
+    r = rng("porcelain")
+    t["porcelain"] = tint((247, 247, 245), 1 + .004 * field(r, 9))
+    r = rng("stainless")
+    t["stainless"] = tint((190, 194, 198), 1 + .022 * field(r, 14, .5) + .012 * field(r, 5))
+    still = np.zeros((N, N, 4))
+    still[..., :3] = ramp(.5 + .16 * fractal(rng("still"), 10, 3), (72, 128, 196), (112, 168, 222), (170, 212, 242))
+    still[..., 3] = 120
+    t["still_water"] = still
 
     # Running water, as eight frames that move down by an eighth of the picture each.
     streaks = .5 + .22 * field(rng("stream"), .6, 6)

@@ -1,6 +1,9 @@
 package com.reiko.building.registry;
 
 import com.reiko.building.BuildingMod;
+import com.reiko.building.block.AlcoveBathtubBlock;
+import com.reiko.building.block.BaseCabinetBlock;
+import com.reiko.building.block.BathtubBlock;
 import com.reiko.building.block.BreakerPanelBlock;
 import com.reiko.building.block.CasedDoorBlock;
 import com.reiko.building.block.CeilingLightBlock;
@@ -8,10 +11,14 @@ import com.reiko.building.block.ConcreteFormBlock;
 import com.reiko.building.block.FloorFrameBlock;
 import com.reiko.building.block.FoundationBlock;
 import com.reiko.building.block.LightFixture;
+import com.reiko.building.block.PedestalSinkBlock;
 import com.reiko.building.block.RailingBlock;
 import com.reiko.building.block.RoofFrameBlock;
+import com.reiko.building.block.SinkCabinetBlock;
 import com.reiko.building.block.StairFrameBlock;
+import com.reiko.building.block.ToiletBlock;
 import com.reiko.building.block.TrimBlock;
+import com.reiko.building.block.WallCabinetBlock;
 import com.reiko.building.block.WallFrameBlock;
 import com.reiko.building.block.WallFrameBlock.Kind;
 import com.reiko.building.block.WallLightBlock;
@@ -71,6 +78,18 @@ public final class ModBlocks {
     public static final DeferredBlock<WaterFixtureBlock> SHOWER_HEAD = BLOCKS.registerBlock("shower_head",
             properties -> new WaterFixtureBlock(WaterFixtureBlock.Kind.SHOWER_HEAD, properties), fixture());
 
+    // Cabinets
+    public static final DeferredBlock<SinkCabinetBlock> BASE_CABINET = BLOCKS.registerBlock("base_cabinet", SinkCabinetBlock::new, cabinet());
+    public static final DeferredBlock<BaseCabinetBlock> DRAWER_CABINET = BLOCKS.registerBlock("drawer_cabinet", BaseCabinetBlock::new, cabinet());
+    public static final DeferredBlock<WallCabinetBlock> WALL_CABINET = BLOCKS.registerBlock("wall_cabinet", WallCabinetBlock::new, cabinet());
+    public static final DeferredBlock<WallCabinetBlock> GLASS_WALL_CABINET = BLOCKS.registerBlock("glass_wall_cabinet", WallCabinetBlock::new, cabinet());
+
+    // Sinks, toilet and tubs
+    public static final DeferredBlock<PedestalSinkBlock> PEDESTAL_SINK = BLOCKS.registerBlock("pedestal_sink", PedestalSinkBlock::new, ceramic());
+    public static final DeferredBlock<ToiletBlock> TOILET = BLOCKS.registerBlock("toilet", ToiletBlock::new, ceramic());
+    public static final DeferredBlock<AlcoveBathtubBlock> ALCOVE_BATHTUB = BLOCKS.registerBlock("alcove_bathtub", AlcoveBathtubBlock::new, ceramic());
+    public static final DeferredBlock<BathtubBlock> CLAWFOOT_BATHTUB = BLOCKS.registerBlock("clawfoot_bathtub", BathtubBlock::new, ceramic());
+
     // Openings and trim
     public static final DeferredBlock<WindowBlock> VINYL_WINDOW = BLOCKS.registerBlock("vinyl_window", WindowBlock::new,
             Properties.of().mapColor(MapColor.NONE).strength(0.6F).sound(SoundType.GLASS).noOcclusion());
@@ -117,6 +136,15 @@ public final class ModBlocks {
     /** Small metal things that come off by hand. */
     private static Properties fixture() {
         return Properties.of().mapColor(MapColor.METAL).strength(0.6F, 3).sound(SoundType.METAL).noOcclusion().pushReaction(PushReaction.DESTROY);
+    }
+
+    private static Properties ceramic() {
+        return Properties.of().mapColor(MapColor.SNOW).strength(1.5F, 3).sound(SoundType.CALCITE).noOcclusion().pushReaction(PushReaction.BLOCK);
+    }
+
+    /** The shape of a cabinet depends on the ones around it. */
+    private static Properties cabinet() {
+        return wood().noOcclusion().dynamicShape();
     }
 
     private static Properties wood() {

@@ -2,6 +2,7 @@ package com.reiko.building;
 
 import com.reiko.building.registry.ModBlockEntities;
 import com.reiko.building.registry.ModBlocks;
+import com.reiko.building.registry.ModEntities;
 import com.reiko.building.registry.ModItems;
 import com.reiko.building.registry.ModTabs;
 import com.reiko.building.roughin.Circuits;
@@ -19,6 +20,7 @@ public class BuildingMod {
         ModBlocks.BLOCKS.register(modBus);
         ModItems.ITEMS.register(modBus);
         ModBlockEntities.TYPES.register(modBus);
+        ModEntities.TYPES.register(modBus);
         ModTabs.TABS.register(modBus);
         modBus.addListener(RoughInPayload::register);
         modBus.addListener(ModBlockEntities::registerCapabilities);

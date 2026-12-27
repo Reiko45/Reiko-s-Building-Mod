@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "CFC",
+    "CCC",
+    "I I"
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:white_terracotta"
+    },
+    "F": {
+      "item": "reikosbuilding:faucet"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "id": "reikosbuilding:clawfoot_bathtub",
+    "count": 1
+  }
+}

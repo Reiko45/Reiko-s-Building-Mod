@@ -1,0 +1,14 @@
+{
+  "loader": "reikosbuilding:cabinet",
+  "parent": "minecraft:block/block",
+  "sink": "farmhouse_sink",
+  "textures": {
+    "porcelain": "reikosbuilding:block/porcelain",
+    "stainless": "reikosbuilding:block/stainless",
+    "chrome": "reikosbuilding:block/chrome",
+    "water": "reikosbuilding:block/water_stream",
+    "oak": "reikosbuilding:block/oak_tread",
+    "black_metal": "reikosbuilding:block/black_metal",
+    "particle": "reikosbuilding:block/porcelain"
+  }
+}

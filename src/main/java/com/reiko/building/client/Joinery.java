@@ -12,7 +12,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
 
 /**
- * Boards, rods and posts for stairs and railings. Places are given in sixteenths of a block as across, up and along,
+ * Boards, rods and posts for stairs, railings and cabinets. Places are given in sixteenths of a block as across, up and along,
  * so that a piece is worked out once for all four directions.
  *
  * @param across the way the first number grows
@@ -33,6 +33,26 @@ record Joinery(Direction across, Direction along, Quads out) {
     record Quads(List<BakedQuad> smooth, List<BakedQuad> flat, List<BakedQuad> below, List<BakedQuad> glass) {
         Quads() {
             this(new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
+        }
+
+        /** Adds what is in the other one, moved by sixteenths of a block. */
+        void addMoved(Quads other, double x, double y, double z) {
+            move(other.smooth, smooth, x, y, z);
+            move(other.flat, flat, x, y, z);
+            move(other.below, below, x, y, z);
+            move(other.glass, glass, x, y, z);
+        }
+
+        private static void move(List<BakedQuad> from, List<BakedQuad> to, double... by) {
+            for (BakedQuad quad : from) {
+                int[] vertices = quad.getVertices().clone();
+                for (int at = 0; at < vertices.length; at += VERTEX_SIZE) {
+                    for (int n = 0; n < 3; n++) {
+                        vertices[at + n] = Float.floatToRawIntBits(Float.intBitsToFloat(vertices[at + n]) + (float) (by[n] / 16));
+                    }
+                }
+                to.add(new BakedQuad(vertices, quad.getTintIndex(), quad.getDirection(), quad.getSprite(), quad.isShade(), quad.hasAmbientOcclusion()));
+            }
         }
     }
 
@@ -74,7 +94,7 @@ record Joinery(Direction across, Direction along, Quads out) {
     // ---------------------------------------------------------------- pictures
 
     /** Moves a stretch of a picture back onto it, by whole pictures where that is enough. */
-    private static void wrap(double[][] corners, int index) {
+    static void wrap(double[][] corners, int index) {
         double low = Double.MAX_VALUE;
         double high = -Double.MAX_VALUE;
         for (double[] corner : corners) {

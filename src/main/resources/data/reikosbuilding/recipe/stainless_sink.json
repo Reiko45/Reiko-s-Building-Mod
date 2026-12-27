@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "IFI",
+    "III"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "F": {
+      "item": "reikosbuilding:faucet"
+    }
+  },
+  "result": {
+    "id": "reikosbuilding:stainless_sink",
+    "count": 1
+  }
+}

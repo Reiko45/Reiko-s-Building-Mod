@@ -1,0 +1,12 @@
+{
+  "loader": "reikosbuilding:fixture",
+  "parent": "minecraft:block/block",
+  "kind": "pedestal_sink",
+  "textures": {
+    "porcelain": "reikosbuilding:block/porcelain",
+    "chrome": "reikosbuilding:block/chrome",
+    "water": "reikosbuilding:block/water_stream",
+    "still": "reikosbuilding:block/still_water",
+    "particle": "reikosbuilding:block/porcelain"
+  }
+}

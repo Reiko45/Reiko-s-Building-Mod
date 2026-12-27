@@ -86,9 +86,12 @@ final class Polygons {
     }
 
     /** The same shading the game gives the sides of a block, blended for faces in between. */
+    static double shade(double[] normal) {
+        return normal[0] * normal[0] * 0.6 + normal[2] * normal[2] * 0.8 + normal[1] * normal[1] * (normal[1] > 0 ? 1 : 0.5);
+    }
+
     private static int shade(double[] normal, double light) {
-        double shade = normal[0] * normal[0] * 0.6 + normal[2] * normal[2] * 0.8 + normal[1] * normal[1] * (normal[1] > 0 ? 1 : 0.5);
-        int level = (int) Math.round(255 * Math.min(1, shade * light));
+        int level = (int) Math.round(255 * Math.min(1, shade(normal) * light));
         return 0xFF000000 | level << 16 | level << 8 | level;
     }
 

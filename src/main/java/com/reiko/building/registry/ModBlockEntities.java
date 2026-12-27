@@ -1,7 +1,11 @@
 package com.reiko.building.registry;
 
 import com.reiko.building.BuildingMod;
+import com.reiko.building.block.BathtubBlock;
 import com.reiko.building.compat.BuildCraft;
+import com.reiko.building.fixture.BathtubBlockEntity;
+import com.reiko.building.fixture.CabinetBlockEntity;
+import com.reiko.building.fixture.PlumbedBlockEntity;
 import com.reiko.building.plumbing.WaterFixtureBlockEntity;
 import com.reiko.building.plumbing.WaterMainBlockEntity;
 import java.util.function.Supplier;
@@ -13,6 +17,7 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.items.wrapper.InvWrapper;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -28,6 +33,12 @@ public final class ModBlockEntities {
             register("water_main", WaterMainBlockEntity::new, ModBlocks.WATER_MAIN);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WaterFixtureBlockEntity>> WATER_FIXTURE =
             register("water_fixture", WaterFixtureBlockEntity::new, ModBlocks.FAUCET, ModBlocks.SHOWER_HEAD);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CabinetBlockEntity>> CABINET =
+            register("cabinet", CabinetBlockEntity::new, ModBlocks.BASE_CABINET, ModBlocks.DRAWER_CABINET, ModBlocks.WALL_CABINET, ModBlocks.GLASS_WALL_CABINET);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PlumbedBlockEntity>> PLUMBED =
+            register("plumbed", PlumbedBlockEntity::new, ModBlocks.PEDESTAL_SINK, ModBlocks.TOILET);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BathtubBlockEntity>> BATHTUB =
+            register("bathtub", BathtubBlockEntity::new, ModBlocks.ALCOVE_BATHTUB, ModBlocks.CLAWFOOT_BATHTUB);
 
     private ModBlockEntities() {
     }
@@ -47,6 +58,10 @@ public final class ModBlockEntities {
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, WATER_MAIN.get(), WaterMainBlockEntity::outletAt);
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, WATER_FIXTURE.get(), WaterFixtureBlockEntity::inletAt);
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, CABINET.get(), CabinetBlockEntity::inletAt);
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CABINET.get(), (cabinet, side) -> new InvWrapper(cabinet));
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, PLUMBED.get(), PlumbedBlockEntity::inletAt);
+        event.registerBlock(Capabilities.FluidHandler.BLOCK, BathtubBlock::inletAt, ModBlocks.ALCOVE_BATHTUB.get(), ModBlocks.CLAWFOOT_BATHTUB.get());
         BuildCraft.registerCapabilities(event);
     }
 

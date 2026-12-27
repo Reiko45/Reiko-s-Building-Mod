@@ -66,6 +66,10 @@ public class LayerItem extends Item implements FrameTool {
         Vec3 local = context.getClickLocation().subtract(Vec3.atLowerCornerOf(pos));
 
         for (BuildLayer layer : layers) {
+            Component obstacle = assembly.obstacleTo(layer, state);
+            if (obstacle != null) {
+                return refuse(level, player, obstacle);
+            }
             EnumProperty<?> property = layer instanceof Insulation && assembly.hasCavity(state)
                     ? Assembly.INSULATION
                     : assembly.surfaceFor(layer, level, pos, state, context.getClickedFace(), local);

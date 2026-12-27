@@ -80,10 +80,20 @@
     },
     {
       "when": {
-        "running": "true"
+        "running": "true",
+        "deep": "false"
       },
       "apply": {
         "model": "reikosbuilding:block/faucet_water"
+      }
+    },
+    {
+      "when": {
+        "running": "true",
+        "deep": "true"
+      },
+      "apply": {
+        "model": "reikosbuilding:block/faucet_water_deep"
       }
     }
   ]

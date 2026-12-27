@@ -38,7 +38,8 @@ abstract class BuiltModel<L> implements IDynamicBakedModel {
     private static final int KEPT = 4096;
 
     private final ModelProperty<L> look = new ModelProperty<>();
-    private final ModelProperty<LightBelow> lightBelow = new ModelProperty<>();
+    private final ModelProperty<PlacedLight> lightBelow = new ModelProperty<>();
+    private final ModelProperty<PlacedLight> light = new ModelProperty<>();
     private final Map<L, Quads> built = new ConcurrentHashMap<>();
     private final Map<String, TextureAtlasSprite> sprites;
     private final ItemTransforms transforms;
@@ -67,7 +68,13 @@ abstract class BuiltModel<L> implements IDynamicBakedModel {
 
     /** Light for the faces that are lit from the block below, or null to leave that to the game. */
     @Nullable
-    protected LightBelow lightBelow(BlockAndTintGetter level, BlockPos pos, L look) {
+    protected PlacedLight lightBelow(BlockAndTintGetter level, BlockPos pos, L look) {
+        return null;
+    }
+
+    /** Light for the other faces without smooth lighting, or null to give all of them that of this block. */
+    @Nullable
+    protected PlacedLight light(BlockAndTintGetter level, BlockPos pos, L look) {
         return null;
     }
 
@@ -92,7 +99,7 @@ abstract class BuiltModel<L> implements IDynamicBakedModel {
     @Override
     public ModelData getModelData(BlockAndTintGetter level, BlockPos pos, BlockState state, ModelData data) {
         L found = lookOf(level, pos, state);
-        return data.derive().with(look, found).with(lightBelow, lightBelow(level, pos, found)).build();
+        return data.derive().with(look, found).with(lightBelow, lightBelow(level, pos, found)).with(light, light(level, pos, found)).build();
     }
 
     @Override
@@ -102,13 +109,16 @@ abstract class BuiltModel<L> implements IDynamicBakedModel {
         }
         Quads quads = quads(data);
         if (side == Direction.DOWN) {
-            LightBelow light = data.get(lightBelow);
-            return layer != null && layer != ReliefModel.EDGE_LAYER ? List.of() : light == null ? quads.below() : light.on(quads.below());
+            return layer != null && layer != ReliefModel.EDGE_LAYER ? List.of() : lit(quads.below(), data.get(lightBelow));
         }
         if (layer == null) {
             return ConcatenatedListView.of(quads.smooth(), quads.flat(), quads.glass());
         }
-        return layer == RenderType.solid() ? quads.smooth() : layer == ReliefModel.EDGE_LAYER ? quads.flat() : quads.glass();
+        return layer == RenderType.solid() ? quads.smooth() : lit(layer == ReliefModel.EDGE_LAYER ? quads.flat() : quads.glass(), data.get(light));
+    }
+
+    private static List<BakedQuad> lit(List<BakedQuad> quads, @Nullable PlacedLight light) {
+        return light == null ? quads : light.on(quads);
     }
 
     @Override

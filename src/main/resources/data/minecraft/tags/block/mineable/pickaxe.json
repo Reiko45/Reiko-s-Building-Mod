@@ -17,6 +17,10 @@
     "reikosbuilding:water_main",
     "reikosbuilding:faucet",
     "reikosbuilding:shower_head",
+    "reikosbuilding:pedestal_sink",
+    "reikosbuilding:toilet",
+    "reikosbuilding:alcove_bathtub",
+    "reikosbuilding:clawfoot_bathtub",
     "reikosbuilding:iron_railing",
     "reikosbuilding:glass_railing"
   ]

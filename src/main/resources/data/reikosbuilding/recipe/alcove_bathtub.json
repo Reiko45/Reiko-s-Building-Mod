@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "CFC",
+    "C C",
+    "CCC"
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:white_terracotta"
+    },
+    "F": {
+      "item": "reikosbuilding:faucet"
+    }
+  },
+  "result": {
+    "id": "reikosbuilding:alcove_bathtub",
+    "count": 1
+  }
+}

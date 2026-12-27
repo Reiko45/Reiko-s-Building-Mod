@@ -7,6 +7,7 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -30,6 +31,12 @@ public interface Assembly {
     @Nullable
     default EnumProperty<?> surfaceFor(BuildLayer layer, BlockGetter level, BlockPos pos, BlockState state, Direction face, Vec3 local) {
         return surfaceAt(level, pos, state, face, local);
+    }
+
+    /** Why a layer cannot go on for a reason that lies outside its own surface, or null if nothing is in the way. */
+    @Nullable
+    default Component obstacleTo(BuildLayer layer, BlockState state) {
+        return null;
     }
 
     default boolean hasCavity(BlockState state) {

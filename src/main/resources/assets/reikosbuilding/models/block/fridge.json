@@ -1,0 +1,102 @@
+{
+  "loader": "reikosbuilding:appliance",
+  "parent": "minecraft:block/block",
+  "kind": "fridge",
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.42,
+        0.42,
+        0.42
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.17,
+        0.17,
+        0.17
+      ]
+    },
+    "fixed": {
+      "scale": [
+        0.34,
+        0.34,
+        0.34
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.26,
+        0.26,
+        0.26
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "scale": [
+        0.28,
+        0.28,
+        0.28
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "scale": [
+        0.28,
+        0.28,
+        0.28
+      ]
+    }
+  },
+  "textures": {
+    "white_paint": "reikosbuilding:block/cabinet_white_paint",
+    "cream_paint": "reikosbuilding:block/cabinet_cream_paint",
+    "gray_paint": "reikosbuilding:block/cabinet_gray_paint",
+    "sage_paint": "reikosbuilding:block/cabinet_sage_paint",
+    "navy_paint": "reikosbuilding:block/cabinet_navy_paint",
+    "terracotta_paint": "reikosbuilding:block/cabinet_terracotta_paint",
+    "blush_paint": "reikosbuilding:block/cabinet_blush_paint",
+    "charcoal_paint": "reikosbuilding:block/cabinet_charcoal_paint",
+    "stainless": "reikosbuilding:block/stainless",
+    "chrome": "reikosbuilding:block/chrome",
+    "brass": "reikosbuilding:block/brass",
+    "black_metal": "reikosbuilding:block/black_metal",
+    "particle": "reikosbuilding:block/stainless",
+    "fridge_inside": "reikosbuilding:block/fridge_inside",
+    "fridge_bin": "reikosbuilding:block/fridge_bin",
+    "glass": "reikosbuilding:block/glass"
+  }
+}

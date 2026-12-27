@@ -10,12 +10,14 @@ import com.reiko.building.block.CeilingLightBlock;
 import com.reiko.building.block.ConcreteFormBlock;
 import com.reiko.building.block.FloorFrameBlock;
 import com.reiko.building.block.FoundationBlock;
+import com.reiko.building.block.FridgeBlock;
 import com.reiko.building.block.LightFixture;
 import com.reiko.building.block.PedestalSinkBlock;
 import com.reiko.building.block.RailingBlock;
 import com.reiko.building.block.RoofFrameBlock;
 import com.reiko.building.block.SinkCabinetBlock;
 import com.reiko.building.block.StairFrameBlock;
+import com.reiko.building.block.StoveBlock;
 import com.reiko.building.block.ToiletBlock;
 import com.reiko.building.block.TrimBlock;
 import com.reiko.building.block.WallCabinetBlock;
@@ -84,6 +86,12 @@ public final class ModBlocks {
     public static final DeferredBlock<WallCabinetBlock> WALL_CABINET = BLOCKS.registerBlock("wall_cabinet", WallCabinetBlock::new, cabinet());
     public static final DeferredBlock<WallCabinetBlock> GLASS_WALL_CABINET = BLOCKS.registerBlock("glass_wall_cabinet", WallCabinetBlock::new, cabinet());
 
+    // Stove and fridge. The oven glows a little, and an open fridge lights up the kitchen.
+    public static final DeferredBlock<StoveBlock> STOVE = BLOCKS.registerBlock("stove", StoveBlock::new,
+            appliance().lightLevel(state -> state.getValue(StoveBlock.LIT) ? 6 : 0));
+    public static final DeferredBlock<FridgeBlock> FRIDGE = BLOCKS.registerBlock("fridge", FridgeBlock::new,
+            appliance().lightLevel(state -> FridgeBlock.isUpper(state) && state.getValue(FridgeBlock.OPEN) && state.getValue(FridgeBlock.POWERED) ? 9 : 0));
+
     // Sinks, toilet and tubs
     public static final DeferredBlock<PedestalSinkBlock> PEDESTAL_SINK = BLOCKS.registerBlock("pedestal_sink", PedestalSinkBlock::new, ceramic());
     public static final DeferredBlock<ToiletBlock> TOILET = BLOCKS.registerBlock("toilet", ToiletBlock::new, ceramic());
@@ -136,6 +144,10 @@ public final class ModBlocks {
     /** Small metal things that come off by hand. */
     private static Properties fixture() {
         return Properties.of().mapColor(MapColor.METAL).strength(0.6F, 3).sound(SoundType.METAL).noOcclusion().pushReaction(PushReaction.DESTROY);
+    }
+
+    private static Properties appliance() {
+        return steel().noOcclusion().pushReaction(PushReaction.BLOCK);
     }
 
     private static Properties ceramic() {

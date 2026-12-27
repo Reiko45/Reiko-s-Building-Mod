@@ -57,8 +57,8 @@ public final class Wiring {
         return (cables & ~Cable.POWER.bit()) == 0 ? isLive(Cable.POWER) : (live & ~Cable.POWER.bit()) != 0;
     }
 
-    /** Outlets are always on, unless only a switched cable reaches them. */
-    boolean feedsOutlets() {
+    /** Outlets and appliances are always on, unless only a switched cable reaches them. */
+    public boolean feedsOutlets() {
         return has(Cable.POWER) ? isLive(Cable.POWER) : live != 0;
     }
 

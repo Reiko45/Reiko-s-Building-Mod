@@ -21,7 +21,7 @@ public class RailingItem extends HintedBlockItem {
     private static final int REACH = 6;
 
     public RailingItem(Block block, Properties properties) {
-        super(block, "railing", properties);
+        super(block, properties, "railing");
     }
 
     @Nullable

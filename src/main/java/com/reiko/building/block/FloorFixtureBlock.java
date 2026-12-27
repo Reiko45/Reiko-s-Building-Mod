@@ -1,14 +1,21 @@
 package com.reiko.building.block;
 
+import com.reiko.building.item.FrameTool;
 import java.util.EnumMap;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.Rotation;
@@ -85,11 +92,41 @@ public abstract class FloorFixtureBlock extends BaseEntityBlock {
         builder.add(FACING);
     }
 
-    /** Used on a wall it goes against that wall, otherwise it faces the player. */
+    /** Whether this block lines up with the other one, if it is placed on its side. */
+    protected boolean linesUpWith(BlockState other) {
+        return isKitchen(this) && isKitchen(other.getBlock());
+    }
+
+    private static boolean isKitchen(Block block) {
+        return block instanceof CabinetBlock || block instanceof ApplianceBlock;
+    }
+
+    /** Whether something is used on a cabinet or appliance to build, and not to open it. That way a row goes up without sneaking. */
+    protected static boolean goesInRow(ItemStack stack) {
+        return stack.getItem() instanceof FrameTool || stack.getItem() instanceof BlockItem item && isKitchen(item.getBlock());
+    }
+
+    /**
+     * Removes the other half of something that is two blocks large, before a player in creative mode breaks this one.
+     * Nothing drops there. The half that was hit must not notice, or it would break and drop by itself.
+     */
+    protected static void takeAlong(Level level, BlockPos other, Player player) {
+        if (!level.isClientSide && player.isCreative()) {
+            BlockState half = level.getBlockState(other);
+            level.setBlock(other, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);
+            level.levelEvent(player, LevelEvent.PARTICLES_DESTROY_BLOCK, other, Block.getId(half));
+        }
+    }
+
+    /** Used on a wall it goes against that wall, and in a row it lines up with its neighbor. Otherwise it faces the player. */
     @Nullable
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         Direction face = context.getClickedFace();
+        BlockState against = context.getLevel().getBlockState(context.getClickedPos().relative(face.getOpposite()));
+        if (linesUpWith(against) && face.getAxis() == across(against.getValue(FACING)).getAxis()) {
+            return defaultBlockState().setValue(FACING, against.getValue(FACING));
+        }
         return defaultBlockState().setValue(FACING, face.getAxis().isHorizontal() ? face : context.getHorizontalDirection().getOpposite());
     }
 

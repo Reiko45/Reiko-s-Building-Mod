@@ -1,7 +1,6 @@
 package com.reiko.building.block;
 
 import com.reiko.building.fixture.CabinetBlockEntity;
-import com.reiko.building.item.FrameTool;
 import com.reiko.building.layer.BuildLayer;
 import com.reiko.building.layer.CabinetFinish;
 import java.util.ArrayList;
@@ -17,9 +16,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -41,7 +38,7 @@ public abstract class CabinetBlock extends FloorFixtureBlock implements Assembly
 
     /**
      * How a row of cabinets turns. In the corner of a room, a cabinet runs on in front to meet the ones that turn away
-     * from it. Around the corner of a wall, its end is set back to line up with the fronts of the ones behind it.
+     * from it, or a stove or fridge that does. Around the corner of a wall, its end is set back to line up with the fronts of the ones behind it.
      */
     public enum Corner {
         NONE, INSIDE_LEFT, INSIDE_RIGHT, OUTSIDE_LEFT, OUTSIDE_RIGHT;
@@ -70,7 +67,7 @@ public abstract class CabinetBlock extends FloorFixtureBlock implements Assembly
         Direction right = across(facing);
         CabinetBlock block = (CabinetBlock) state.getBlock();
         BlockState front = level.getBlockState(pos.relative(facing));
-        if (block.joins(front) && front.getValue(FACING).getAxis() == right.getAxis()) {
+        if ((block.joins(front) || front.getBlock() instanceof ApplianceBlock) && front.getValue(FACING).getAxis() == right.getAxis()) {
             return front.getValue(FACING) == right ? Corner.INSIDE_LEFT : Corner.INSIDE_RIGHT;
         }
         BlockState back = level.getBlockState(pos.relative(facing.getOpposite()));
@@ -79,7 +76,7 @@ public abstract class CabinetBlock extends FloorFixtureBlock implements Assembly
             BlockPos beside = pos.relative(side);
             BlockState next = level.getBlockState(beside);
             // Never ask another cabinet for its shape. It may ask back.
-            if (!block.joins(next) && (next.getBlock() instanceof CabinetBlock || !next.isFaceSturdy(level, beside, side.getOpposite()))) {
+            if (!block.joins(next) && !(next.getBlock() instanceof ApplianceBlock) && (next.getBlock() instanceof CabinetBlock || !next.isFaceSturdy(level, beside, side.getOpposite()))) {
                 return side == right ? Corner.OUTSIDE_RIGHT : Corner.OUTSIDE_LEFT;
             }
         }
@@ -94,16 +91,10 @@ public abstract class CabinetBlock extends FloorFixtureBlock implements Assembly
                 {corner == Corner.INSIDE_RIGHT ? 16 - depth : from, bottom, 0, corner == Corner.INSIDE_LEFT ? depth : to, top, corner.isInside() ? 16 : depth}};
     }
 
-    /** Next to a cabinet that was clicked on its side, the new one lines up with it. */
-    @Nullable
+    /** Wall cabinets hang in a row of their own, except beside a fridge. */
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext context) {
-        BlockState state = super.getStateForPlacement(context);
-        BlockState against = context.getLevel().getBlockState(context.getClickedPos().relative(context.getClickedFace().getOpposite()));
-        if (state != null && joins(against) && context.getClickedFace().getAxis() == across(against.getValue(FACING)).getAxis()) {
-            return state.setValue(FACING, against.getValue(FACING));
-        }
-        return state;
+    protected boolean linesUpWith(BlockState other) {
+        return super.linesUpWith(other) && (joins(other) || other.getBlock() instanceof ApplianceBlock);
     }
 
     // ---------------------------------------------------------------- layers
@@ -124,9 +115,7 @@ public abstract class CabinetBlock extends FloorFixtureBlock implements Assembly
 
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        // A row of cabinets goes up without sneaking.
-        boolean builds = stack.getItem() instanceof FrameTool || stack.getItem() instanceof BlockItem item && item.getBlock() instanceof CabinetBlock;
-        return builds ? ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION : super.useItemOn(stack, state, level, pos, player, hand, hit);
+        return goesInRow(stack) ? ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION : super.useItemOn(stack, state, level, pos, player, hand, hit);
     }
 
     @Override

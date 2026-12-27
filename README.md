@@ -13,7 +13,7 @@ NeoForge mod for Minecraft 1.21.1. Houses go up in the order real ones do, and e
 | Insulation | Fiberglass, mineral wool or spray foam, while one side of the wall is still open. |
 | Interior | Drywall, then joint compound, then paint, wallpaper, tile or wood. |
 | Fixtures | Outlets and switches go on their boxes. Lights, faucets and shower heads go on the finished wall or ceiling. |
-| Kitchens and bathrooms | Cabinets, countertops, sinks, toilets and tubs stand against the finished wall, in front of the pipes in it. See below. |
+| Kitchens and bathrooms | Cabinets, countertops, a stove, a fridge, sinks, toilets and tubs stand against the finished wall, in front of the cables and pipes in it. See below. |
 | Floors and ceilings | On joists: subfloor then flooring on top, drywall then a ceiling finish underneath. |
 | Stairs | Place Stair Stringers from the lower floor to the upper one. On them: subfloor then flooring for the steps, drywall then a ceiling finish underneath. See below. |
 | Railings | On the edges of stairs and upper floors, once the floors are done. |
@@ -48,7 +48,8 @@ NeoForge mod for Minecraft 1.21.1. Houses go up in the order real ones do, and e
 3. Use a **Countertop** on them: butcher block, white quartz, marble, brown granite or black granite.
 4. Use a sink on the countertop of a Base Cabinet: **Stainless Kitchen Sink**, **Farmhouse Sink** or **Vanity Sink**.
 5. Hang **Wall Cabinets** or **Glass Wall Cabinets** above. Right over a countertop they are shorter, which leaves room for a backsplash.
-6. For the bathroom there are a **Pedestal Sink**, a **Toilet**, an **Alcove Bathtub** and a **Clawfoot Bathtub**. Tubs are two blocks long, with the taps where you click. Subway, ceramic or marble tile goes on the front and rim of an Alcove Bathtub.
+6. Set a **Stove** and a **Fridge** in the row. They line up with the cabinets, and any paint goes on them in place of the stainless steel.
+7. For the bathroom there are a **Pedestal Sink**, a **Toilet**, an **Alcove Bathtub** and a **Clawfoot Bathtub**. Tubs are two blocks long, with the taps where you click. Subway, ceramic or marble tile goes on the front and rim of an Alcove Bathtub.
 
 - All cabinets hold as much as a barrel and work with hoppers.
 - Sinks, toilets and tubs take water from a fluid pipe in the wall behind them or in the floor below. Tubs also take it at their ends. Without BuildCraft Reborn, buckets still fill a tub.
@@ -57,6 +58,14 @@ NeoForge mod for Minecraft 1.21.1. Houses go up in the order real ones do, and e
 - Use the taps of a tub to fill it. They close when it is full. Use the rest of the tub to sit in it, and sneak and use it to pull the plug or put it back.
 - A Faucet above a tub fills it too, and a tub with water puts out a fire.
 - A Pry Bar takes off the sink first, then the countertop, then the paint.
+
+### Stove and fridge
+
+- Both run on power: live yellow cable in the wall right behind them or the floor right below, or an outlet or any other redstone signal beside them. The clock on the stove shows that it has power, and the time of day.
+- The front of the stove opens the oven. Its four racks bake side by side, as fast as a smoker, and take anything a smoker takes. Shift-click shares food out over the racks. Hoppers put food in and take out what is done.
+- Use raw food on a burner to fry it in a pan. A bell rings and the burner goes off when it is done. Use the pan with an empty hand to take the food.
+- The knobs turn the burners on and off, and so does an empty burner itself. A burner that is on hurts whoever steps on it.
+- The fridge is two blocks tall. Behind its doors is room for 36 stacks, and the freezer drawer below holds 18 more. It keeps things without power too, but then its light stays off.
 
 ## Roof shapes
 
@@ -102,6 +111,6 @@ Walls from older worlds take cables and pipes too, once one side is pried open.
 - Models with `"loader": "reikosbuilding:relief"` light the edges of raised parts from the open side of the wall. Walls covered on both sides leave out their framing, which keeps finished houses cheap to draw.
 - Cables, boxes and pipes are in a block entity (`RoughIn`) that a frame gets with its first cable, box or pipe. With BuildCraft Reborn it is one of that mod's own pipe holders (`compat.buildcraft`), which is the only code here that touches its classes. `Circuits` works out what is live when something changes, and `RoughInLook` draws it all as part of the wall.
 - Stairs and railings are drawn from code. `BuiltModel` keeps the quads for every look it has seen, `StairLook` and `Railings` work out the look from the neighbours, and `Joinery` has the boards, rods and rails they are made of. Faces with smooth lighting must stay inside their block, or the game turns them black.
-- Cabinets, sinks, toilets and tubs are drawn from code in the same way. `CabinetLook` finds the corners and the sides that show, `CabinetModel` and `FixtureModel` build the quads, and `Pottery` shapes the round parts out of rings. `LightAcross` keeps the light even where the two halves of a tub meet.
+- Cabinets, sinks, toilets and tubs are drawn from code in the same way. `CabinetLook` finds the corners and the sides that show, `CabinetModel`, `FixtureModel` and `ApplianceModel` build the quads, and `Pottery` shapes the round parts out of rings. `LightAcross` keeps the light even where the two halves of a tub meet. `StoveRenderer` draws what changes on a stove in use: burners, pans, food, knobs and the clock.
 - The build downloads BuildCraft Reborn from its GitHub releases, and `runClient` includes it.
 - Roof blocks save nothing but their state as stairs, their covering and their soffit. `RoofShape` works out the slopes from the neighbours for both the game and the renderer. `RoofLook` decides which edges, boards and caps show, and `RoofMesher` builds the quads. The coverings are drawn flat in `tools/relief.py` and laid on the slopes from `models/block/roof.json`.

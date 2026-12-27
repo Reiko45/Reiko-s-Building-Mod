@@ -25,7 +25,6 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
@@ -144,15 +143,12 @@ public class BathtubBlock extends FloorFixtureBlock {
         return super.updateShape(state, side, neighbor, level, pos, neighborPos);
     }
 
-    /** Nothing drops in creative mode, so there the other half goes first, without a drop. */
     @Override
     public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
         BlockPos next = pos.relative(towardOther(state));
         BlockState half = level.getBlockState(next);
-        if (!level.isClientSide && player.isCreative() && half.is(this) && half.getValue(FACING) == state.getValue(FACING) && half.getValue(RIGHT) != state.getValue(RIGHT)) {
-            // The half that was hit must not notice, or it would break and drop by itself.
-            level.setBlock(next, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);
-            level.levelEvent(player, LevelEvent.PARTICLES_DESTROY_BLOCK, next, Block.getId(half));
+        if (half.is(this) && half.getValue(FACING) == state.getValue(FACING) && half.getValue(RIGHT) != state.getValue(RIGHT)) {
+            takeAlong(level, next, player);
         }
         return super.playerWillDestroy(level, pos, state, player);
     }

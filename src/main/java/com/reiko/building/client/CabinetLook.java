@@ -1,5 +1,6 @@
 package com.reiko.building.client;
 
+import com.reiko.building.block.ApplianceBlock;
 import com.reiko.building.block.BaseCabinetBlock;
 import com.reiko.building.block.CabinetBlock;
 import com.reiko.building.block.CabinetBlock.Corner;
@@ -85,7 +86,8 @@ record CabinetLook(Direction facing, CabinetFinish finish, CounterLayer counter,
             return !joined ? Side.AGAINST : counter(state) != CounterLayer.NONE && counter(neighbor) == CounterLayer.NONE ? Side.COUNTER_ENDS : Side.JOINED;
         }
         return RoofLook.hides(level, next, neighbor, side.getOpposite()) ? Side.HIDDEN
-                : !(neighbor.getBlock() instanceof CabinetBlock) && neighbor.isFaceSturdy(level, next, side.getOpposite()) ? Side.AGAINST : Side.FREE;
+                : neighbor.getBlock() instanceof ApplianceBlock || !(neighbor.getBlock() instanceof CabinetBlock) && neighbor.isFaceSturdy(level, next, side.getOpposite())
+                ? Side.AGAINST : Side.FREE;
     }
 
     private static boolean isCovered(BlockAndTintGetter level, BlockPos pos, BlockState state, Direction side) {

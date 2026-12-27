@@ -29,8 +29,12 @@ public class FramingHammerItem extends Item implements FrameTool {
             return InteractionResult.PASS;
         }
         if (!level.isClientSide) {
-            BlockState turned = state.rotate(level, pos, Rotation.CLOCKWISE_90);
-            level.setBlockAndUpdate(pos, Block.updateFromNeighbourShapes(turned, level, pos));
+            BlockState turned = Block.updateFromNeighbourShapes(state.rotate(level, pos, Rotation.CLOCKWISE_90), level, pos);
+            if (turned.isAir()) {
+                // Half of a bathtub would come loose from the other half.
+                return InteractionResult.FAIL;
+            }
+            level.setBlockAndUpdate(pos, turned);
             level.playSound(null, pos, SoundEvents.WOOD_HIT, SoundSource.BLOCKS, 1, 1);
             if (context.getPlayer() != null) {
                 context.getItemInHand().hurtAndBreak(1, context.getPlayer(), LivingEntity.getSlotForHand(context.getHand()));

@@ -11,16 +11,18 @@ import net.minecraft.world.level.block.Block;
 
 /** A block whose tooltip says what it has to be hooked up to. */
 public class HintedBlockItem extends BlockItem {
-    private final String hint;
+    private final String[] hints;
 
-    public HintedBlockItem(Block block, String hint, Properties properties) {
+    public HintedBlockItem(Block block, Properties properties, String... hints) {
         super(block, properties);
-        this.hint = hint;
+        this.hints = hints;
     }
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, context, tooltip, flag);
-        tooltip.add(Component.translatable("tooltip." + BuildingMod.MODID + "." + hint).withStyle(ChatFormatting.GRAY));
+        for (String hint : hints) {
+            tooltip.add(Component.translatable("tooltip." + BuildingMod.MODID + "." + hint).withStyle(ChatFormatting.GRAY));
+        }
     }
 }

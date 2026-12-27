@@ -1,5 +1,6 @@
 package com.reiko.building.roughin;
 
+import com.reiko.building.block.ApplianceBlock;
 import com.reiko.building.block.BreakerPanelBlock;
 import com.reiko.building.block.LightFixture;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -39,7 +40,7 @@ public final class Circuits {
     private Circuits() {
     }
 
-    /** To be called after a cable, device, light or panel at this place, or the frame itself, has changed. */
+    /** To be called after a cable, device, light, appliance or panel at this place, or the frame itself, has changed. */
     public static void recheck(Level level, BlockPos pos) {
         if (level instanceof ServerLevel serverLevel) {
             CHANGED.computeIfAbsent(serverLevel, key -> new HashSet<>()).add(pos.immutable());
@@ -106,7 +107,7 @@ public final class Circuits {
             }
 
             touched.addAll(around);
-            touched.forEach(this::updateLights);
+            touched.forEach(this::updateAround);
             for (BlockPos pos : outlets) {
                 level.updateNeighborsAt(pos, level.getBlockState(pos).getBlock());
             }
@@ -184,7 +185,8 @@ public final class Circuits {
             }
         }
 
-        private void updateLights(BlockPos pos) {
+        /** Lights go by the frame they hang on, and appliances by all that is around them. */
+        private void updateAround(BlockPos pos) {
             for (Direction side : Direction.values()) {
                 BlockPos next = pos.relative(side);
                 if (!isLoaded(level, next)) {
@@ -196,6 +198,8 @@ public final class Circuits {
                     if (state.getValue(LightFixture.LIT) != lit) {
                         level.setBlock(next, state.setValue(LightFixture.LIT, lit), Block.UPDATE_ALL);
                     }
+                } else if (state.getBlock() instanceof ApplianceBlock appliance) {
+                    appliance.checkPower(level, next, state);
                 }
             }
         }

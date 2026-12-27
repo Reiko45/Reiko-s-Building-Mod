@@ -508,6 +508,10 @@ def make(paints):
 CABLES = {"yellow": (232, 190, 44), "red": (196, 50, 42), "blue": (46, 104, 188), "white": (232, 231, 224)}
 
 
+# The burners of the stove, as the place of the middle and the radius in sixteenths of a block. StoveBlock and StoveRenderer have the same.
+BURNERS = [(4.3, 4.4, 2.5), (4.3, 10.7, 3), (11.7, 4.4, 3), (11.7, 10.7, 2.5)]
+
+
 def rounded(x, y, w, h, r):
     """1 inside a rounded rectangle, soft at its rim."""
     yy, xx = np.mgrid[0:N, 0:N] + .5
@@ -610,6 +614,45 @@ def fixtures():
     t["porcelain"] = tint((247, 247, 245), 1 + .004 * field(r, 9))
     r = rng("stainless")
     t["stainless"] = tint((190, 194, 198), 1 + .022 * field(r, 14, .5) + .012 * field(r, 5))
+    # The stove from above: black glass with a gray ring for each burner, and the same burners glowing. See StoveBlock.BURNERS.
+    r = rng("black glass")
+    t["black_glass"] = tint((20, 21, 25), 1 + .1 * field(r, 9))
+    a = t["cooktop"] = tint((26, 27, 31), 1 + .06 * field(r, 9) + .5 * (field(r, .6) > 2.9))
+    glow = t["burner_glow"] = np.zeros((N, N, 4))
+    for x, y, size in BURNERS:
+        d = np.hypot(xx - 4 * x, yy - 4 * y)
+        paste(a, (16, 17, 19), np.clip(4 * size - d, 0, 1)[..., None])
+        paste(a, (150, 153, 158), np.clip(1.1 - np.abs(d - 4 * size + 1.3), 0, 1)[..., None])
+        paste(a, (92, 94, 99), .7 * np.clip(1 - np.abs(d - 2 * size), 0, 1)[..., None])
+        coil = .5 + .5 * np.cos((d - 4 * size + 2.6) * 2 * np.pi / 3.2)
+        inside = d < 4 * size - 1
+        glow[inside, :3] = ramp(np.clip(.2 + .75 * coil, 0, 1), (120, 14, 4), (232, 56, 14), (255, 158, 66))[inside]
+        glow[inside, 3] = 255
+
+    # Inside the oven: speckled enamel, dark and in the glow of the heating element, with wire racks.
+    r = rng("oven")
+    specks = field(r, .6) > 1.9
+    t["oven_inside"] = tint((58, 60, 66), 1 + .05 * field(r, 8) + .6 * specks)
+    t["oven_hot"] = tint((148, 74, 30), 1 + .1 * field(r, 9) + .25 * specks)
+    a = t["oven_rack"] = np.zeros((N, N, 4))
+    wires = (xx.astype(int) % 5 == 2) | (np.abs(yy - 9) < 1.1) | (np.abs(yy - 30) < 1.1) | (np.abs(yy - 50) < 1.1)
+    a[..., :3] = t["chrome"] * .9
+    a[..., 3] = 255 * wires
+    a = t["oven_element"] = np.zeros((N, N, 4))
+    a[..., :3] = ramp(.6 + .15 * field(r, 3), (226, 60, 14), (255, 128, 40), (255, 200, 110))
+    snake = rounded(10, 10, 44, 40, 5) - rounded(12, 12, 40, 36, 3)
+    for y in (21, 31, 41):
+        snake = np.maximum(snake, rounded(12, y, 40, 2, .5))
+    a[..., 3] = 255 * (snake[..., 0] > .5)
+    a = t["oven_glass"] = np.zeros((N, N, 4))
+    a[..., :3] = ramp(np.clip((xx + yy) / 128 + .03 * field(r, 9), 0, 1), (34, 35, 40), (16, 17, 20))
+    a[..., 3] = 150
+
+    # Inside the fridge: white plastic, and the frosted bins and drawers
+    r = rng("fridge")
+    t["fridge_inside"] = tint((240, 243, 245), 1 + .006 * field(r, 9))
+    t["fridge_bin"] = tint((206, 219, 228), 1 + .008 * field(r, 9) + .012 * field(r, 9, .5))
+
     still = np.zeros((N, N, 4))
     still[..., :3] = ramp(.5 + .16 * fractal(rng("still"), 10, 3), (72, 128, 196), (112, 168, 222), (170, 212, 242))
     still[..., 3] = 120
@@ -620,6 +663,71 @@ def fixtures():
     water = np.concatenate([ramp(streaks, (104, 156, 214), (168, 206, 240), (236, 247, 255)), 130 + 90 * np.clip(streaks, 0, 1)[..., None]], 2)
     t["water_stream"] = np.concatenate([np.roll(water, 8 * k, 0) for k in range(8)])
     return t
+
+
+def stove_window():
+    """The window of the stove, with the parts that light up beside and below it. See StoveScreen for where they are."""
+    a = np.zeros((256, 256, 4))
+
+    def fill(x, y, w, h, color):
+        a[y:y + h, x:x + w] = (*color, 255)
+
+    def slot(x, y):
+        fill(x - 1, y - 1, 18, 18, (255, 255, 255))
+        fill(x - 1, y - 1, 17, 17, (55, 55, 55))
+        a[y + 16, x - 1] = a[y - 1, x + 16] = (139, 139, 139, 255)
+        fill(x, y, 16, 16, (139, 139, 139))
+
+    def arrow(x, y, color):
+        fill(x + 3, y, 4, 6, color)
+        for k in range(5):
+            fill(x + k, y + 6 + k, 10 - 2 * k, 1, color)
+
+    # The gray sheet that every window of the game is made of.
+    w, h = 176, 166
+    fill(2, 0, w - 5, h, (0, 0, 0))
+    fill(0, 2, w, h - 5, (0, 0, 0))
+    fill(1, 1, w - 2, h - 2, (0, 0, 0))
+    fill(3, 1, w - 6, h - 2, (198, 198, 198))
+    fill(1, 3, w - 2, h - 6, (198, 198, 198))
+    fill(2, 2, w - 4, h - 4, (198, 198, 198))
+    fill(2, 1, w - 5, 2, (255, 255, 255))
+    fill(1, 2, 2, h - 5, (255, 255, 255))
+    fill(3, h - 3, w - 5, 2, (85, 85, 85))
+    fill(w - 3, 3, 2, h - 5, (85, 85, 85))
+    a[3, 3] = (255, 255, 255, 255)
+    a[h - 4, w - 4] = (85, 85, 85, 255)
+    a[[0, 0, 1, h - 1, h - 1, h - 2], [0, 1, 0, w - 1, w - 2, w - 1]] = 0
+    a[[0, 0, 0, 1, 1, 2], [w - 1, w - 2, w - 3, w - 1, w - 2, w - 1]] = 0
+    a[[h - 1, h - 1, h - 1, h - 2, h - 2, h - 3], [0, 1, 2, 0, 1, 0]] = 0
+    a[1, w - 3] = a[2, w - 2] = a[h - 2, 2] = a[h - 3, 1] = (0, 0, 0, 255)
+
+    # The oven, with a rack for each of the four things in it.
+    fill(37, 14, 102, 58, (55, 55, 55))
+    fill(38, 15, 101, 57, (255, 255, 255))
+    fill(38, 15, 100, 56, (48, 49, 54))
+    fill(38, 16, 100, 2, (92, 94, 100))
+    for rack in range(4):
+        x = 44 + 24 * rack
+        slot(x, 20)
+        slot(x, 52)
+        arrow(x + 3, 39, (96, 98, 106))
+    for x in range(9):
+        for y in (84, 102, 120, 142):
+            slot(8 + 18 * x, y)
+
+    def plug(x, y, color):
+        fill(x + 5, y + 1, 2, 4, color)
+        fill(x + 9, y + 1, 2, 4, color)
+        fill(x + 3, y + 5, 10, 4, color)
+        fill(x + 4, y + 9, 8, 2, color)
+        fill(x + 7, y + 11, 2, 4, color)
+
+    plug(15, 36, (139, 139, 139))
+    arrow(w, 0, (255, 148, 44))
+    plug(w, 11, (54, 158, 62))
+    fill(0, h, 100, 2, (255, 122, 36))
+    return a
 
 
 def doors():

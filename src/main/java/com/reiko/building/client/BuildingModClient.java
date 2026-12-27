@@ -2,7 +2,9 @@ package com.reiko.building.client;
 
 import com.reiko.building.BuildingMod;
 import com.reiko.building.compat.BuildCraftClient;
+import com.reiko.building.registry.ModBlockEntities;
 import com.reiko.building.registry.ModEntities;
+import com.reiko.building.registry.ModMenus;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.client.renderer.entity.NoopRenderer;
@@ -13,6 +15,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
 @Mod(value = BuildingMod.MODID, dist = Dist.CLIENT)
@@ -23,8 +26,11 @@ public class BuildingModClient {
         modBus.addListener(RoughInLook::registerModels);
         modBus.addListener(RoughInLook::collectModels);
         modBus.addListener(BuildCraftClient::registerRenderers);
+        modBus.addListener(StoveRenderer::registerModels);
+        modBus.addListener((RegisterMenuScreensEvent event) -> event.register(ModMenus.STOVE.get(), StoveScreen::new));
         // Players sit on something that cannot be seen.
         modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> event.registerEntityRenderer(ModEntities.SEAT.get(), NoopRenderer::new));
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> event.registerBlockEntityRenderer(ModBlockEntities.STOVE.get(), StoveRenderer::new));
         NeoForge.EVENT_BUS.addListener(RoofOutline::draw);
     }
 
@@ -35,6 +41,7 @@ public class BuildingModClient {
         event.register(ResourceLocation.fromNamespaceAndPath(BuildingMod.MODID, "railing"), new RailingModel.Loader());
         event.register(ResourceLocation.fromNamespaceAndPath(BuildingMod.MODID, "cabinet"), new CabinetModel.Loader());
         event.register(ResourceLocation.fromNamespaceAndPath(BuildingMod.MODID, "fixture"), new FixtureModel.Loader());
+        event.register(ResourceLocation.fromNamespaceAndPath(BuildingMod.MODID, "appliance"), new ApplianceModel.Loader());
     }
 
     /**

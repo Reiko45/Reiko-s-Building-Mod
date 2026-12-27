@@ -1,0 +1,10 @@
+{
+  "loader": "reikosbuilding:appliance",
+  "kind": "frying_pan",
+  "textures": {
+    "black_metal": "reikosbuilding:block/black_metal",
+    "stainless": "reikosbuilding:block/stainless",
+    "chrome": "reikosbuilding:block/chrome",
+    "particle": "reikosbuilding:block/black_metal"
+  }
+}

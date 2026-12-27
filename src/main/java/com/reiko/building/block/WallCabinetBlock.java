@@ -24,7 +24,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /** A cabinet that hangs on the wall, with doors of wood or glass. */
 public class WallCabinetBlock extends CabinetBlock {
     public static final MapCodec<WallCabinetBlock> CODEC = simpleCodec(WallCabinetBlock::new);
-    /** Right above a countertop it is shorter, to leave room to work under it. */
+    /** Right above a countertop or stove it is shorter, to leave room to work under it. */
     public static final BooleanProperty RAISED = BooleanProperty.create("raised");
 
     /** How far the doors stand out from the wall. */
@@ -71,7 +71,7 @@ public class WallCabinetBlock extends CabinetBlock {
     }
 
     private static boolean isOverCounter(BlockState below) {
-        return below.getBlock() instanceof BaseCabinetBlock && below.getValue(BaseCabinetBlock.COUNTER) != CounterLayer.NONE;
+        return below.getBlock() instanceof StoveBlock || below.getBlock() instanceof BaseCabinetBlock && below.getValue(BaseCabinetBlock.COUNTER) != CounterLayer.NONE;
     }
 
     @Nullable

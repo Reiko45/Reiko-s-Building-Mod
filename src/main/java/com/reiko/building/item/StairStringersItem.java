@@ -15,7 +15,7 @@ public class StairStringersItem extends HintedBlockItem {
     private static final int REACH = 6;
 
     public StairStringersItem(Block block, Properties properties) {
-        super(block, "stair_stringers", properties);
+        super(block, properties, "stair_stringers");
     }
 
     @Nullable

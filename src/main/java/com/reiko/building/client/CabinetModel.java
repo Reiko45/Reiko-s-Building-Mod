@@ -86,7 +86,7 @@ public record CabinetModel(List<String> textures, Style style, SinkLayer alone) 
         @Override
         protected Quads build(CabinetLook look) {
             Quads out = new Quads();
-            Mesher mesher = new Mesher(style, look, this::sprite, out);
+            Mesher mesher = new Mesher(style, look, wood(look.finish()), metal(look.finish()), this::sprite, out);
             if (alone == SinkLayer.NONE) {
                 mesher.build();
                 return out;
@@ -118,6 +118,16 @@ public record CabinetModel(List<String> textures, Style style, SinkLayer alone) 
             case WHITE_PAINT, GRAY_PAINT, CHARCOAL_PAINT -> "chrome";
             case OAK, TERRACOTTA_PAINT -> "black_metal";
         };
+    }
+
+    /** The countertop, for something else that stands in a row of base cabinets. */
+    static void counter(CabinetLook look, Function<String, TextureAtlasSprite> sprites, Quads out) {
+        new Mesher(Style.DOORS, look, "stainless", "chrome", sprites, out).counter();
+    }
+
+    /** The same in the corner of a room, where it looks like a cabinet of its own material. */
+    static void corner(CabinetLook look, String material, String metal, Function<String, TextureAtlasSprite> sprites, Quads out) {
+        new Mesher(Style.DOORS, look, material, metal, sprites, out).build();
     }
 
     /** Everything is measured across from the left, up, and from the wall into the room. */
@@ -164,14 +174,14 @@ public record CabinetModel(List<String> textures, Style style, SinkLayer alone) 
         private final double bottom;
         private final double top;
 
-        private Mesher(Style style, CabinetLook look, Function<String, TextureAtlasSprite> sprites, Quads out) {
+        private Mesher(Style style, CabinetLook look, String wood, String metal, Function<String, TextureAtlasSprite> sprites, Quads out) {
             this.style = style;
             this.look = look;
             this.sprites = sprites;
             this.out = out;
             main = facing(look.facing());
-            wood = sprites.apply(wood(look.finish()));
-            metal = sprites.apply(metal(look.finish()));
+            this.wood = sprites.apply(wood);
+            this.metal = sprites.apply(metal);
             depth = style.hangs() ? WallCabinetBlock.DEPTH : BaseCabinetBlock.DEPTH;
             bottom = style.hangs() ? look.raised() ? WallCabinetBlock.RAISED_BOTTOM : 0 : TOE;
             top = style.hangs() ? 16 : COUNTER;

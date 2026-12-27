@@ -10,6 +10,7 @@ import com.reiko.building.block.WallCabinetBlock;
 import com.reiko.building.layer.CabinetFinish;
 import com.reiko.building.layer.CounterLayer;
 import com.reiko.building.layer.SinkLayer;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockAndTintGetter;
@@ -18,6 +19,7 @@ import net.minecraft.world.level.block.state.BlockState;
 /**
  * Everything that decides how a cabinet is drawn.
  *
+ * @param finish  null for something else in a row of cabinets, which has finishes of its own
  * @param left    what is on its left, seen from the front
  * @param right   what is on its right
  * @param ahead   in the corner of a room: whether the countertop goes on in front of it
@@ -25,7 +27,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * @param top     whether its top can be seen, if it hangs on a wall
  * @param bottom  the same for its bottom
  */
-record CabinetLook(Direction facing, CabinetFinish finish, CounterLayer counter, SinkLayer sink, boolean running, boolean open, boolean raised, Corner corner,
+record CabinetLook(Direction facing, @Nullable CabinetFinish finish, CounterLayer counter, SinkLayer sink, boolean running, boolean open, boolean raised, Corner corner,
                    Side left, Side right, boolean ahead, boolean back, boolean top, boolean bottom) {
     enum Side {
         /** The cabinets and the countertop go on. */
@@ -61,7 +63,8 @@ record CabinetLook(Direction facing, CabinetFinish finish, CounterLayer counter,
         boolean backToBack = block.joins(back) && back.getValue(CabinetBlock.FACING) == facing.getOpposite() && isRaised(back) == isRaised(state)
                 && (counter == CounterLayer.NONE || counter(back) != CounterLayer.NONE);
         BlockState ahead = level.getBlockState(pos.relative(facing));
-        return new CabinetLook(facing, state.getValue(CabinetBlock.FINISH), counter, SinkCabinetBlock.hasSink(state) ? state.getValue(SinkCabinetBlock.SINK) : SinkLayer.NONE,
+        return new CabinetLook(facing, state.hasProperty(CabinetBlock.FINISH) ? state.getValue(CabinetBlock.FINISH) : null, counter,
+                SinkCabinetBlock.hasSink(state) ? state.getValue(SinkCabinetBlock.SINK) : SinkLayer.NONE,
                 state.hasProperty(SinkCabinetBlock.RUNNING) && state.getValue(SinkCabinetBlock.RUNNING), state.getValue(CabinetBlock.OPEN), isRaised(state),
                 CabinetBlock.corner(level, pos, state), side(level, pos, state, right.getOpposite()), side(level, pos, state, right), counter(ahead) != CounterLayer.NONE,
                 !backToBack && !RoofLook.hides(level, behind, back, facing), !isCovered(level, pos, state, Direction.UP), isRaised(state) || !isCovered(level, pos, state, Direction.DOWN));

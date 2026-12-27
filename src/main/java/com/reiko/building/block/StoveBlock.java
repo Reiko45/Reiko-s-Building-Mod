@@ -40,7 +40,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * An electric stove with a glass top, as high as a countertop. Food used on a burner goes into a pan, the knobs on the
  * front turn the burners on and off, and everything below them opens the oven.
  */
-public class StoveBlock extends ApplianceBlock {
+public class StoveBlock extends StorageApplianceBlock {
     public static final MapCodec<StoveBlock> CODEC = simpleCodec(StoveBlock::new);
     /** Whether the oven is baking. */
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
@@ -152,16 +152,19 @@ public class StoveBlock extends ApplianceBlock {
         super.stepOn(level, pos, state, entity);
     }
 
-    /** Steam and sizzling from the pans. */
+    /** Steam and sizzling from the pans. The fan of a hood takes the steam away. */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         if (!state.getValue(POWERED) || !(level.getBlockEntity(pos) instanceof StoveBlockEntity stove)) {
             return;
         }
+        boolean clear = RangeHoodBlock.clearsAir(level, pos);
         for (int burner = 0; burner < BURNERS.length; burner++) {
             if (stove.isHot(burner) && !stove.getItem(StoveBlockEntity.PANS + burner).isEmpty()) {
                 Vec3 pan = inWorld(state, pos, BURNERS[burner][0], 17.6, BURNERS[burner][1]);
-                level.addParticle(ParticleTypes.WHITE_SMOKE, pan.x + 0.1 * (random.nextDouble() - 0.5), pan.y, pan.z + 0.1 * (random.nextDouble() - 0.5), 0, 0.01, 0);
+                if (!clear) {
+                    level.addParticle(ParticleTypes.WHITE_SMOKE, pan.x + 0.1 * (random.nextDouble() - 0.5), pan.y, pan.z + 0.1 * (random.nextDouble() - 0.5), 0, 0.01, 0);
+                }
                 if (random.nextInt(4) == 0) {
                     level.playLocalSound(pan.x, pan.y, pan.z, SoundEvents.CAMPFIRE_CRACKLE, SoundSource.BLOCKS, 0.4F, 1.6F + random.nextFloat() * 0.3F, false);
                 }

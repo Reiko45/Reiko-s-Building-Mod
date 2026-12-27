@@ -162,9 +162,11 @@ public final class ModItems {
     public static final DeferredItem<LayerItem> BROWN_GRANITE = layer("brown_granite", SoundEvents.STONE_PLACE, CounterLayer.BROWN_GRANITE);
     public static final DeferredItem<LayerItem> BLACK_GRANITE = layer("black_granite", SoundEvents.STONE_PLACE, CounterLayer.BLACK_GRANITE);
 
-    // Stove and fridge
+    // Appliances
     public static final DeferredItem<HintedBlockItem> STOVE = hinted(ModBlocks.STOVE, "stove.1", "stove.2");
     public static final DeferredItem<HintedBlockItem> FRIDGE = hinted(ModBlocks.FRIDGE, "fridge.1", "fridge.2");
+    public static final DeferredItem<HintedBlockItem> DISHWASHER = hinted(ModBlocks.DISHWASHER, "dishwasher.1", "dishwasher.2");
+    public static final DeferredItem<HintedBlockItem> RANGE_HOOD = hinted(ModBlocks.RANGE_HOOD, "range_hood.1", "range_hood.2");
 
     // Sinks, toilet and tubs
     public static final DeferredItem<LayerItem> STAINLESS_SINK = layer("stainless_sink", SoundEvents.METAL_PLACE, SinkLayer.STAINLESS_SINK);

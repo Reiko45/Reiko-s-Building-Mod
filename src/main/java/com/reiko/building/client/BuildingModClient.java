@@ -31,6 +31,7 @@ public class BuildingModClient {
         // Players sit on something that cannot be seen.
         modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> event.registerEntityRenderer(ModEntities.SEAT.get(), NoopRenderer::new));
         modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> event.registerBlockEntityRenderer(ModBlockEntities.STOVE.get(), StoveRenderer::new));
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> event.registerBlockEntityRenderer(ModBlockEntities.DISHWASHER.get(), DishwasherRenderer::new));
         NeoForge.EVENT_BUS.addListener(RoofOutline::draw);
     }
 

@@ -1,0 +1,26 @@
+{
+  "loader": "reikosbuilding:appliance",
+  "parent": "minecraft:block/block",
+  "kind": "range_hood",
+  "textures": {
+    "white_paint": "reikosbuilding:block/cabinet_white_paint",
+    "cream_paint": "reikosbuilding:block/cabinet_cream_paint",
+    "gray_paint": "reikosbuilding:block/cabinet_gray_paint",
+    "sage_paint": "reikosbuilding:block/cabinet_sage_paint",
+    "navy_paint": "reikosbuilding:block/cabinet_navy_paint",
+    "terracotta_paint": "reikosbuilding:block/cabinet_terracotta_paint",
+    "blush_paint": "reikosbuilding:block/cabinet_blush_paint",
+    "charcoal_paint": "reikosbuilding:block/cabinet_charcoal_paint",
+    "stainless": "reikosbuilding:block/stainless",
+    "chrome": "reikosbuilding:block/chrome",
+    "brass": "reikosbuilding:block/brass",
+    "black_metal": "reikosbuilding:block/black_metal",
+    "particle": "reikosbuilding:block/stainless",
+    "black_glass": "reikosbuilding:block/black_glass",
+    "hood_filter": "reikosbuilding:block/hood_filter",
+    "hood_buttons": "reikosbuilding:block/hood_buttons",
+    "hood_buttons_on": "reikosbuilding:block/hood_buttons_on",
+    "lamp": "reikosbuilding:block/lamp",
+    "lamp_on": "reikosbuilding:block/lamp_on"
+  }
+}

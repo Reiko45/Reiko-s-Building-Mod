@@ -1,6 +1,7 @@
 package com.reiko.building.block;
 
 import com.reiko.building.fixture.CabinetBlockEntity;
+import com.reiko.building.fixture.StorageBlockEntity;
 import com.reiko.building.layer.BuildLayer;
 import com.reiko.building.layer.CabinetFinish;
 import java.util.ArrayList;
@@ -50,13 +51,24 @@ public abstract class CabinetBlock extends FloorFixtureBlock implements Assembly
 
     protected CabinetBlock(BlockBehaviour.Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(FINISH, CabinetFinish.OAK).setValue(OPEN, false));
+        // It starts with the first of its finishes, which for a cabinet is oak.
+        registerDefaultState(defaultBlockState().setValue(OPEN, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
-        builder.add(FINISH, OPEN);
+        builder.add(finish(), OPEN);
+    }
+
+    /** What it is made of or painted with. This is asked before the constructor has run. */
+    protected EnumProperty<?> finish() {
+        return FINISH;
+    }
+
+    /** Whether it can be the finished end of a row around the corner of a wall. */
+    protected boolean endsRow() {
+        return true;
     }
 
     /** Wall cabinets only join wall cabinets, and base cabinets only each other. */
@@ -71,7 +83,7 @@ public abstract class CabinetBlock extends FloorFixtureBlock implements Assembly
             return front.getValue(FACING) == right ? Corner.INSIDE_LEFT : Corner.INSIDE_RIGHT;
         }
         BlockState back = level.getBlockState(pos.relative(facing.getOpposite()));
-        if (block.joins(back) && back.getValue(FACING).getAxis() == right.getAxis()) {
+        if (block.endsRow() && block.joins(back) && back.getValue(FACING).getAxis() == right.getAxis()) {
             Direction side = back.getValue(FACING);
             BlockPos beside = pos.relative(side);
             BlockState next = level.getBlockState(beside);
@@ -81,6 +93,15 @@ public abstract class CabinetBlock extends FloorFixtureBlock implements Assembly
             }
         }
         return Corner.NONE;
+    }
+
+    /**
+     * The game works out light on a thread of its own, also at the edge of what is loaded. It must not look at the shape
+     * there, because that would wait for the chunk beside it, which in turn may be waiting for its light.
+     */
+    @Override
+    protected boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
+        return true;
     }
 
     /** The two boxes that a cabinet with a corner fills between two heights. */
@@ -108,7 +129,7 @@ public abstract class CabinetBlock extends FloorFixtureBlock implements Assembly
 
     @Override
     public EnumProperty<?> surfaceAt(BlockGetter level, BlockPos pos, BlockState state, Direction face, Vec3 local) {
-        return FINISH;
+        return finish();
     }
 
     // ---------------------------------------------------------------- storage
@@ -120,8 +141,8 @@ public abstract class CabinetBlock extends FloorFixtureBlock implements Assembly
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (!level.isClientSide && level.getBlockEntity(pos) instanceof CabinetBlockEntity cabinet) {
-            player.openMenu(cabinet);
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof StorageBlockEntity storage) {
+            player.openMenu(storage);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
@@ -140,8 +161,8 @@ public abstract class CabinetBlock extends FloorFixtureBlock implements Assembly
     /** Closes the doors behind a player who left without closing the cabinet. */
     @Override
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        if (level.getBlockEntity(pos) instanceof CabinetBlockEntity cabinet) {
-            cabinet.recheckOpen();
+        if (level.getBlockEntity(pos) instanceof StorageBlockEntity storage) {
+            storage.recheckOpen();
         }
     }
 

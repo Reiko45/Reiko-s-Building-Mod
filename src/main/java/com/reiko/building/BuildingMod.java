@@ -27,6 +27,7 @@ public class BuildingMod {
         modBus.addListener(RoughInPayload::register);
         modBus.addListener(ModBlockEntities::registerCapabilities);
         NeoForge.EVENT_BUS.addListener(RoughIn::sendWithChunk);
+        NeoForge.EVENT_BUS.addListener(Circuits::chunkTicketChanged);
         NeoForge.EVENT_BUS.addListener(Circuits::afterTick);
     }
 }

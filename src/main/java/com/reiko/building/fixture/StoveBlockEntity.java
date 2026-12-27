@@ -12,9 +12,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientGamePacketListener;
-import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -33,7 +30,6 @@ import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
@@ -41,7 +37,7 @@ import net.minecraft.world.phys.Vec3;
  * What cooks in and on a stove. The oven bakes four things side by side with the recipes of a smoker. Every burner has
  * a pan for one thing, with those of a campfire. Nothing cooks without power.
  */
-public class StoveBlockEntity extends StorageBlockEntity implements WorldlyContainer {
+public class StoveBlockEntity extends ShownStorageBlockEntity implements WorldlyContainer {
     /** The slots: first what is to be baked, then what has been, then the pans. */
     public static final int RACKS = 4;
     public static final int BAKED = RACKS;
@@ -58,9 +54,6 @@ public class StoveBlockEntity extends StorageBlockEntity implements WorldlyConta
     private final List<Cooking<?>> pans = new ArrayList<>();
     private int burners;
     private float experience;
-    /** What players nearby were last shown of it. */
-    private List<ItemStack> shown = List.of();
-    private int shownBurners;
 
     private final ContainerData data = new ContainerData() {
         @Override
@@ -306,37 +299,21 @@ public class StoveBlockEntity extends StorageBlockEntity implements WorldlyConta
 
     // ---------------------------------------------------------------- saving and showing
 
-    /** Players nearby only hear about it when something looks different. */
     @Override
-    public void setChanged() {
-        super.setChanged();
-        if (level == null || level.isClientSide) {
-            return;
-        }
-        List<ItemStack> now = new ArrayList<>();
+    protected List<ItemStack> shownItems() {
+        List<ItemStack> shown = new ArrayList<>();
         for (int rack = 0; rack < RACKS; rack++) {
-            now.add(onRack(rack).copy());
+            shown.add(onRack(rack));
         }
         for (int burner = 0; burner < BURNERS; burner++) {
-            now.add(getItem(PANS + burner).copy());
+            shown.add(getItem(PANS + burner));
         }
-        boolean same = burners == shownBurners && shown.size() == now.size()
-                && IntStream.range(0, now.size()).allMatch(i -> ItemStack.isSameItemSameComponents(shown.get(i), now.get(i)));
-        if (!same) {
-            shown = now;
-            shownBurners = burners;
-            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
-        }
+        return shown;
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        return saveCustomOnly(registries);
-    }
-
-    @Override
-    public Packet<ClientGamePacketListener> getUpdatePacket() {
-        return ClientboundBlockEntityDataPacket.create(this);
+    protected int shownState() {
+        return burners;
     }
 
     @Override

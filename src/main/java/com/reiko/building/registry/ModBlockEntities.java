@@ -5,6 +5,7 @@ import com.reiko.building.block.BathtubBlock;
 import com.reiko.building.compat.BuildCraft;
 import com.reiko.building.fixture.BathtubBlockEntity;
 import com.reiko.building.fixture.CabinetBlockEntity;
+import com.reiko.building.fixture.DishwasherBlockEntity;
 import com.reiko.building.fixture.FridgeBlockEntity;
 import com.reiko.building.fixture.PlumbedBlockEntity;
 import com.reiko.building.fixture.StoveBlockEntity;
@@ -40,6 +41,8 @@ public final class ModBlockEntities {
             register("cabinet", CabinetBlockEntity::new, ModBlocks.BASE_CABINET, ModBlocks.DRAWER_CABINET, ModBlocks.WALL_CABINET, ModBlocks.GLASS_WALL_CABINET);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<StoveBlockEntity>> STOVE = register("stove", StoveBlockEntity::new, ModBlocks.STOVE);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FridgeBlockEntity>> FRIDGE = register("fridge", FridgeBlockEntity::new, ModBlocks.FRIDGE);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DishwasherBlockEntity>> DISHWASHER =
+            register("dishwasher", DishwasherBlockEntity::new, ModBlocks.DISHWASHER);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PlumbedBlockEntity>> PLUMBED =
             register("plumbed", PlumbedBlockEntity::new, ModBlocks.PEDESTAL_SINK, ModBlocks.TOILET);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BathtubBlockEntity>> BATHTUB =
@@ -67,6 +70,8 @@ public final class ModBlockEntities {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CABINET.get(), (cabinet, side) -> new InvWrapper(cabinet));
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, STOVE.get(), SidedInvWrapper::new);
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, FRIDGE.get(), (fridge, side) -> new InvWrapper(fridge));
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, DISHWASHER.get(), (dishwasher, side) -> new InvWrapper(dishwasher));
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, DISHWASHER.get(), DishwasherBlockEntity::inletAt);
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, PLUMBED.get(), PlumbedBlockEntity::inletAt);
         event.registerBlock(Capabilities.FluidHandler.BLOCK, BathtubBlock::inletAt, ModBlocks.ALCOVE_BATHTUB.get(), ModBlocks.CLAWFOOT_BATHTUB.get());
         BuildCraft.registerCapabilities(event);

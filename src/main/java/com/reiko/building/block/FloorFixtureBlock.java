@@ -118,13 +118,16 @@ public abstract class FloorFixtureBlock extends BaseEntityBlock {
         }
     }
 
-    /** Used on a wall it goes against that wall, and in a row it lines up with its neighbor. Otherwise it faces the player. */
+    /**
+     * Used on a wall it goes against that wall, and in a row it lines up with its neighbor. On top of a cabinet or
+     * appliance it faces the same way, and otherwise it faces the player.
+     */
     @Nullable
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         Direction face = context.getClickedFace();
         BlockState against = context.getLevel().getBlockState(context.getClickedPos().relative(face.getOpposite()));
-        if (linesUpWith(against) && face.getAxis() == across(against.getValue(FACING)).getAxis()) {
+        if (linesUpWith(against) && face.getAxis() == across(against.getValue(FACING)).getAxis() || face == Direction.UP && isKitchen(this) && isKitchen(against.getBlock())) {
             return defaultBlockState().setValue(FACING, against.getValue(FACING));
         }
         return defaultBlockState().setValue(FACING, face.getAxis().isHorizontal() ? face : context.getHorizontalDirection().getOpposite());

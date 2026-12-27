@@ -870,11 +870,13 @@ def half_size(place):
 
 
 def make_appliances():
-    """See ApplianceModel, and StoveRenderer for what changes on a stove in use."""
+    """See ApplianceModel, and StoveRenderer and DishwasherRenderer for what changes while they are in use."""
     same = lambda *names: {n: n for n in names}
     pictures = {**{f"{c}_paint": f"cabinet_{c}_paint" for c in INTERIOR_PAINTS}, **same("stainless", "chrome", "brass", "black_metal"), "particle": "stainless"}
     built_model("stove", "appliance", {**pictures, **same("cooktop", "black_glass", "oven_inside", "oven_hot", "oven_rack", "oven_element", "oven_glass", "burner_glow", "vinyl")}, kind="stove")
     built_model("fridge", "appliance", {**pictures, **same("fridge_inside", "fridge_bin", "glass")}, kind="fridge", **half_size([0, 0, 0]))
+    built_model("range_hood", "appliance", {**pictures, **same("black_glass", "hood_filter", "hood_buttons", "hood_buttons_on", "lamp", "lamp_on")}, kind="range_hood")
+    built_model("dishwasher", "appliance", {**pictures, "inside": "cabinet_inside", **same("black_glass", "display_glow", "dish_rack", "dish_pegs", *COUNTER)}, kind="dishwasher")
     dump(ASSETS / "models/block/frying_pan.json", {"loader": f"{MOD}:appliance", "kind": "frying_pan", "textures": {"black_metal": tex("black_metal"), "stainless": tex("stainless"), "chrome": tex("chrome"), "particle": tex("black_metal")}})
 
 
@@ -892,7 +894,7 @@ BLOCKS = {
     "pendant_light": "Pendant Light", "wall_sconce": "Wall Sconce", "porch_light": "Porch Light", "water_main": "Water Main",
     "faucet": "Faucet", "shower_head": "Shower Head", "base_cabinet": "Base Cabinet", "drawer_cabinet": "Drawer Cabinet", "wall_cabinet": "Wall Cabinet",
     "glass_wall_cabinet": "Glass Wall Cabinet", "pedestal_sink": "Pedestal Sink", "toilet": "Toilet", "alcove_bathtub": "Alcove Bathtub",
-    "clawfoot_bathtub": "Clawfoot Bathtub", "stove": "Stove", "fridge": "Fridge", "vinyl_window": "Vinyl Window", "interior_door": "Interior Door", "entry_door": "Entry Door",
+    "clawfoot_bathtub": "Clawfoot Bathtub", "stove": "Stove", "fridge": "Fridge", "range_hood": "Range Hood", "dishwasher": "Dishwasher", "vinyl_window": "Vinyl Window", "interior_door": "Interior Door", "entry_door": "Entry Door",
     "baseboard": "Baseboard", "chair_rail": "Chair Rail", "crown_molding": "Crown Molding"}
 FIXTURES = ["breaker_panel", "recessed_light", "ceiling_light", "pendant_light", "wall_sconce", "porch_light", "water_main", "faucet", "shower_head"]
 ITEMS = {
@@ -956,6 +958,7 @@ def make_lang():
                  "needs_counter": "Needs a countertop first", "tank_filling": "The tank is still filling", "tub_full": "The tub is full. Sneak and use it to pull the plug",
                  "tub_empty": "The tub is empty", "tub_draining": "You pull the plug", "tub_plugged": "You put the plug back in",
                  "no_power": "No power. It needs live yellow cable or an outlet in the wall behind it or the floor below, or a redstone signal",
+                 "dishwasher_dry": "No water. It needs a fluid pipe behind or below it, or a bucket of water", "tank_full": "It has all the water it needs",
                  "has_power": "The power is on"}.items():
         lang[f"message.{MOD}.{k}"] = v
     for k, v in {"insulation": "Fits between studs or joists while one side is open", "interior": "Interior wall, over %s", "exterior": "Exterior wall, over %s",
@@ -974,16 +977,21 @@ def make_lang():
                  "base_cabinet": "Holds items. Takes any paint, a countertop and a sink", "drawer_cabinet": "Holds items. Takes any paint and a countertop",
                  "wall_cabinet": "Holds items. Shorter when it hangs right above a countertop",
                  "floor_fixture": "Goes against a wall. Its fluid pipe comes from behind or below",
-                 "appliance": "Finish for stoves and fridges",
+                 "appliance": "Finish for kitchen appliances",
                  "stove.1": "Runs on power: live yellow cable or an outlet behind or below it, or a redstone signal",
                  "stove.2": "Use the front to open the oven, food on a burner to fry it, and a knob to turn a burner on or off",
                  "fridge.1": "Two blocks tall, with shelves behind the doors and a freezer drawer below",
                  "fridge.2": "Its light needs power: live yellow cable or an outlet behind or below it, or a redstone signal",
+                 "range_hood.1": "Hangs over a stove and runs on its power. Another one on top carries the chimney on",
+                 "range_hood.2": "Use the left half for the light, and the right half for the fan that clears the steam",
+                 "dishwasher.1": "Stands under the countertop between base cabinets. Needs power, and water from a fluid pipe or a bucket",
+                 "dishwasher.2": "Use the button at the top right to start it. A wash takes the dye out of glass, terracotta, leather and more",
                  "bathtub": "Two blocks long. The taps go where you click, with a fluid pipe behind, below or at that end. Sneak and use it to pull the plug"}.items():
         lang[f"tooltip.{MOD}.{k}"] = v
     for k, v in {"breaker_panel.on": "Power on", "breaker_panel.off": "Power off", "water_main.open": "Water on", "water_main.closed": "Water off"}.items():
         lang[f"block.{MOD}.{k}"] = v
     lang[f"container.{MOD}.freezer"] = "Freezer"
+    lang.update({f"display.{MOD}.ready": "Ready", f"display.{MOD}.done": "Done"})
     dump(ASSETS / "lang/en_us.json", lang)
 
 
@@ -1107,6 +1115,8 @@ def make_recipes():
     shaped("clawfoot_bathtub", 1, ["CFC", "CCC", "I I"], C=clay, F="faucet", I=iron)
     shaped("stove", 1, ["III", "PFP", "IRI"], I=iron, P=m + "glass_pane", F=m + "furnace", R=m + "redstone")
     shaped("fridge", 1, ["III", "ICI", "IRI"], I=iron, C=m + "chest", R=m + "redstone")
+    shaped("range_hood", 2, [" I ", "III", "GRG"], I=iron, G=m + "glowstone_dust", R=m + "redstone")
+    shaped("dishwasher", 1, ["III", "IBI", "IRI"], I=iron, B=m + "bucket", R=m + "redstone")
     shaped("vinyl_window", 4, ["LLL", "GGG", "LLL"], L="lumber", G=m + "glass_pane")
     shaped("interior_door", 3, ["LL", "PP", "LL"], L="lumber", P=planks_)
     shaped("entry_door", 3, ["LL", "GP", "LL"], L="lumber", G=m + "glass_pane", P=planks_)
@@ -1132,7 +1142,7 @@ def make_loot():
 
 
 def make_tags():
-    pick = ["poured_concrete", "reinforced_concrete", "cinder_block", "steel_beam", *["steel_" + k for k in WOOD], *FIXTURES, *BATHROOM, "stove", "fridge", "iron_railing", "glass_railing"]
+    pick = ["poured_concrete", "reinforced_concrete", "cinder_block", "steel_beam", *["steel_" + k for k in WOOD], *FIXTURES, *BATHROOM, "stove", "fridge", "range_hood", "dishwasher", "iron_railing", "glass_railing"]
     shovel = ["compacted_gravel"]
     axe = [b for b in BLOCKS if b not in pick + shovel + ["vinyl_window"]]
     tag = lambda path, names: dump(DATA / "minecraft/tags" / f"{path}.json", {"values": [f"{MOD}:{n}" for n in names]})

@@ -653,6 +653,31 @@ def fixtures():
     t["fridge_inside"] = tint((240, 243, 245), 1 + .006 * field(r, 9))
     t["fridge_bin"] = tint((206, 219, 228), 1 + .008 * field(r, 9) + .012 * field(r, 9, .5))
 
+    # Under the range hood: two filters of fine metal mesh, each in a frame with a handle.
+    # The top of the buttons picture has a light bulb on the left and a fan on the right. See HoodMesher.
+    mesh = .5 + .25 * np.cos((xx + yy) * np.pi / 2) + .25 * np.cos((xx - yy) * np.pi / 2)
+    a = t["hood_filter"] = ramp(np.clip(mesh, 0, 1), (92, 95, 99), (150, 154, 158), (196, 200, 204))
+    for x in (3.2, 32):
+        paste(a, (176, 180, 184), rounded(x, 3.2, 28.8, 32.8, 1) - rounded(x + 1.6, 4.8, 25.6, 29.6, 1))
+        paste(a, (120, 124, 128), rounded(x + 9.4, 27, 10, 3, 1.2))
+    icons = {11: ("..####..", ".######.", "########", "########", ".######.", "..####..", "..####..", "...##..."),
+             43: (".###..#.", ".##..###", "..#..###", "...##...", "...##...", "###..#..", "###..##.", ".#..###.")}
+    for state, shine in (("", (112, 118, 126)), ("_on", (143, 230, 255))):
+        a = t["hood_buttons" + state] = t["black_glass"].copy()
+        for x, rows in icons.items():
+            for y, line in enumerate(rows):
+                for k, mark in enumerate(line):
+                    if mark == "#":
+                        a[3 + y, x + k] = shine
+    t["display_glow"] = tint((143, 230, 255), np.ones((N, N)))
+
+    # The racks of the dishwasher: gray coated wire, and the pegs that hold plates.
+    column, line = xx.astype(int), yy.astype(int)
+    for name, wires in (("dish_rack", (column % 5 == 2) | (line % 7 == 3)), ("dish_pegs", column % 5 == 2)):
+        a = t[name] = np.zeros((N, N, 4))
+        a[..., :3] = tint((168, 173, 181), 1 + .03 * field(rng(name), 3))
+        a[..., 3] = 255 * wires
+
     still = np.zeros((N, N, 4))
     still[..., :3] = ramp(.5 + .16 * fractal(rng("still"), 10, 3), (72, 128, 196), (112, 168, 222), (170, 212, 242))
     still[..., 3] = 120

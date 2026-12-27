@@ -33,7 +33,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * A fridge, two blocks tall, with double doors above a freezer drawer. The doors belong to the upper half, although they
  * reach down into the lower one, and the drawer to the lower half. Each half stores its own items.
  */
-public class FridgeBlock extends ApplianceBlock {
+public class FridgeBlock extends StorageApplianceBlock {
     public static final MapCodec<FridgeBlock> CODEC = simpleCodec(FridgeBlock::new);
     public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
 
@@ -125,7 +125,7 @@ public class FridgeBlock extends ApplianceBlock {
     }
 
     @Override
-    protected boolean isFed(Level level, BlockPos pos, BlockState state) {
+    public boolean isFed(Level level, BlockPos pos, BlockState state) {
         return super.isFed(level, pos, state) || super.isFed(level, pos.relative(towardOther(state)), state);
     }
 

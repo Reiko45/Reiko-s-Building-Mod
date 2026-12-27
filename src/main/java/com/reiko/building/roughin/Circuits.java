@@ -1,6 +1,6 @@
 package com.reiko.building.roughin;
 
-import com.reiko.building.block.ApplianceBlock;
+import com.reiko.building.block.Electric;
 import com.reiko.building.block.BreakerPanelBlock;
 import com.reiko.building.block.LightFixture;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -18,10 +18,15 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
+import net.minecraft.server.level.ChunkLevel;
+import net.minecraft.server.level.FullChunkStatus;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.neoforged.neoforge.event.level.ChunkTicketLevelUpdatedEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 /**
@@ -29,13 +34,16 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
  * are live while a breaker panel next to them is on. A switched color is live while the switches that control it are
  * fed by a live yellow cable and an odd number of them is on, so two switches on one cable make a three-way pair.
  *
- * Nothing here runs until something changes. Changes are collected and looked at once at the end of the tick.
+ * Nothing here runs until something changes, or a chunk with a part of a circuit is loaded. Changes are collected and
+ * looked at once at the end of the tick.
  */
 public final class Circuits {
     /** Far more than a large house needs. Beyond it, a circuit just ends. */
     private static final int MOST_FRAMES = 20000;
 
     private static final Map<ServerLevel, Set<BlockPos>> CHANGED = new WeakHashMap<>();
+    /** Chunks that are being loaded and still have to be looked at. */
+    private static final Map<ServerLevel, LongSet> ARRIVED = new WeakHashMap<>();
 
     private Circuits() {
     }
@@ -47,8 +55,54 @@ public final class Circuits {
         }
     }
 
+    /** A circuit may have changed while a part of it was not loaded. This also hears of chunks that never quite left memory. */
+    public static void chunkTicketChanged(ChunkTicketLevelUpdatedEvent event) {
+        boolean wasLoaded = ChunkLevel.fullStatus(event.getOldTicketLevel()).isOrAfter(FullChunkStatus.FULL);
+        boolean isLoaded = ChunkLevel.fullStatus(event.getNewTicketLevel()).isOrAfter(FullChunkStatus.FULL);
+        if (wasLoaded != isLoaded) {
+            LongSet arrived = ARRIVED.computeIfAbsent(event.getLevel(), key -> new LongOpenHashSet());
+            if (isLoaded) {
+                arrived.add(event.getChunkPos());
+            } else {
+                arrived.remove(event.getChunkPos());
+            }
+        }
+    }
+
+    /**
+     * Rechecks the frames on both sides of the edges of a chunk that is back.
+     *
+     * @return false if the chunk is still loading
+     */
+    private static boolean rejoin(ServerLevel level, ChunkPos arrived) {
+        LevelChunk chunk = level.getChunkSource().getChunkNow(arrived.x, arrived.z);
+        if (chunk == null) {
+            return false;
+        }
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            LevelChunk next = level.getChunkSource().getChunkNow(arrived.x + side.getStepX(), arrived.z + side.getStepZ());
+            if (next != null) {
+                recheckEdge(chunk, side);
+                recheckEdge(next, side.getOpposite());
+            }
+        }
+        return true;
+    }
+
+    private static void recheckEdge(LevelChunk chunk, Direction side) {
+        chunk.getBlockEntities().forEach((pos, blockEntity) -> {
+            if (blockEntity instanceof RoughIn frame && !frame.wiring().isEmpty() && !new ChunkPos(pos.relative(side)).equals(chunk.getPos())) {
+                recheck(chunk.getLevel(), pos);
+            }
+        });
+    }
+
     public static void afterTick(LevelTickEvent.Post event) {
         if (event.getLevel() instanceof ServerLevel level) {
+            LongSet arrived = ARRIVED.get(level);
+            if (arrived != null) {
+                arrived.removeIf((long chunk) -> rejoin(level, new ChunkPos(chunk)));
+            }
             Set<BlockPos> changed = CHANGED.remove(level);
             if (changed != null) {
                 new Survey(level).settle(changed);
@@ -177,7 +231,8 @@ public final class Circuits {
                 Wiring wiring = frame.wiring();
                 touched.add(pos);
                 if (wiring.setLive(cable, live)) {
-                    frame.asBlockEntity().setChanged();
+                    // Not setChanged, which looks for comparators and loads the next chunk to do so.
+                    level.blockEntityChanged(pos);
                     if (wiring.device(0) == Device.OUTLET || wiring.device(1) == Device.OUTLET) {
                         outlets.add(pos);
                     }
@@ -198,7 +253,7 @@ public final class Circuits {
                     if (state.getValue(LightFixture.LIT) != lit) {
                         level.setBlock(next, state.setValue(LightFixture.LIT, lit), Block.UPDATE_ALL);
                     }
-                } else if (state.getBlock() instanceof ApplianceBlock appliance) {
+                } else if (state.getBlock() instanceof Electric appliance) {
                     appliance.checkPower(level, next, state);
                 }
             }

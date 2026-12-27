@@ -7,18 +7,14 @@ import com.reiko.building.BuildingMod;
 import com.reiko.building.block.StoveBlock;
 import com.reiko.building.fixture.StoveBlockEntity;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -26,7 +22,7 @@ import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.model.data.ModelData;
 
 /** What changes on a stove while it is in use: glowing burners, pans and food, the marks on the knobs and the clock. */
-public class StoveRenderer implements BlockEntityRenderer<StoveBlockEntity> {
+public class StoveRenderer extends ApplianceRenderer<StoveBlockEntity> {
     /** The clock between the knobs, in sixteenths of a block like everything here. */
     static final double CLOCK_LEFT = 5.8;
     static final double CLOCK_FRONT = 14.5;
@@ -41,16 +37,12 @@ public class StoveRenderer implements BlockEntityRenderer<StoveBlockEntity> {
     private static final double[] GLOW_RADIUS = {2.5, 3, 3, 2.5};
     /** The way the handle of each pan points, in degrees from straight out. */
     private static final float[] HANDLES = {-60, -25, 60, 25};
-    private static final int CLOCK_COLOR = 0xFF8FE6FF;
-    private static final float CLOCK_SCALE = 0.135F;
     private static final int TICKS_PER_HOUR = 1000;
 
     private static final ModelResourceLocation PAN = ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath(BuildingMod.MODID, "block/frying_pan"));
 
-    private final BlockEntityRendererProvider.Context context;
-
     public StoveRenderer(BlockEntityRendererProvider.Context context) {
-        this.context = context;
+        super(context);
     }
 
     static void registerModels(ModelEvent.RegisterAdditional event) {
@@ -64,14 +56,8 @@ public class StoveRenderer implements BlockEntityRenderer<StoveBlockEntity> {
     }
 
     @Override
-    public void render(StoveBlockEntity stove, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+    protected void renderParts(StoveBlockEntity stove, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         BlockState state = stove.getBlockState();
-        pose.pushPose();
-        // From here on it is across from the left, up, and out from the wall, in sixteenths.
-        pose.translate(0.5F, 0, 0.5F);
-        pose.mulPose(Axis.YP.rotationDegrees(-state.getValue(StoveBlock.FACING).toYRot()));
-        pose.translate(-0.5F, 0, -0.5F);
-        pose.scale(1 / 16F, 1 / 16F, 1 / 16F);
         for (int burner = 0; burner < StoveBlockEntity.BURNERS; burner++) {
             renderBurner(stove, burner, pose, buffers, light, overlay);
         }
@@ -81,9 +67,8 @@ public class StoveRenderer implements BlockEntityRenderer<StoveBlockEntity> {
             renderOven(stove, pose, buffers, lit ? LightTexture.FULL_BRIGHT : light, overlay);
         }
         if (state.getValue(StoveBlock.POWERED)) {
-            renderClock(stove, pose, buffers);
+            renderDisplay(clock(stove), KNOB_HEIGHT, CLOCK_FRONT, pose, buffers);
         }
-        pose.popPose();
     }
 
     private void renderBurner(StoveBlockEntity stove, int burner, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
@@ -133,8 +118,7 @@ public class StoveRenderer implements BlockEntityRenderer<StoveBlockEntity> {
 
     private void renderFood(StoveBlockEntity stove, ItemStack food, int seed, float size, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         pose.mulPose(Axis.XP.rotationDegrees(90));
-        pose.scale(size, size, size);
-        context.getItemRenderer().renderStatic(food, ItemDisplayContext.FIXED, light, overlay, pose, buffers, stove.getLevel(), (int) stove.getBlockPos().asLong() + seed);
+        renderItem(stove, food, seed, size, pose, buffers, light, overlay);
     }
 
     /** A white mark on each knob, which points up while it is off. */
@@ -155,20 +139,10 @@ public class StoveRenderer implements BlockEntityRenderer<StoveBlockEntity> {
         }
     }
 
-    /** The day begins at six in the morning. */
-    private void renderClock(StoveBlockEntity stove, PoseStack pose, MultiBufferSource buffers) {
+    /** The time of day, which begins at six in the morning. */
+    private static String clock(StoveBlockEntity stove) {
         int time = (int) ((stove.getLevel().getDayTime() + 6 * TICKS_PER_HOUR) % (24 * TICKS_PER_HOUR));
         int hour = (time / TICKS_PER_HOUR + 11) % 12 + 1;
-        String text = String.format("%d:%02d", hour, time % TICKS_PER_HOUR * 60 / TICKS_PER_HOUR);
-        Font font = context.getFont();
-        pose.pushPose();
-        pose.translate(8, KNOB_HEIGHT, CLOCK_FRONT + 0.03);
-        pose.scale(CLOCK_SCALE, -CLOCK_SCALE, CLOCK_SCALE);
-        font.drawInBatch(text, (1 - font.width(text)) / 2F, -3.5F, CLOCK_COLOR, false, pose.last().pose(), buffers, Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
-        pose.popPose();
-    }
-
-    private static TextureAtlasSprite sprite(String name) {
-        return Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(ResourceLocation.fromNamespaceAndPath(BuildingMod.MODID, "block/" + name));
+        return String.format("%d:%02d", hour, time % TICKS_PER_HOUR * 60 / TICKS_PER_HOUR);
     }
 }

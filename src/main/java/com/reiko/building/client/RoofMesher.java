@@ -321,9 +321,9 @@ final class RoofMesher {
             // It is mitred at the corners of the roof.
             double[] inner = facet.widthAt(eave);
             inner = inner == null ? width : inner;
-            // Without a soffit it can be seen from behind. With one it closes the ends of the grooves.
+            // Without a soffit it can be seen from behind. A flat soffit closes its own ends.
             double behind = bare || shape.base() == Base.OPEN && look.soffit() == SoffitLayer.NONE ? eave - DECK
-                    : shape.base() == Base.BOXED ? GROOVE : bottom + 0.6;
+                    : shape.base() == Base.BOXED && look.soffit() != SoffitLayer.NONE ? 0 : bottom + 0.6;
             upright(list(null), trim, uphill, eave, inner[0], inner[1], bottom, behind, false, 1);
             if (!finished) {
                 Polygons.addFacing(list(null), new double[][] {at(uphill, width[0], front, top, 0, 0), at(uphill, inner[0], eave, top, 0, 1),
@@ -476,7 +476,7 @@ final class RoofMesher {
                 beside(side, past, 0.02, top, 1, DECK), beside(side, past, 0.02, 0, 1, 16)}, sprite, light, side.getStepX(), 0, side.getStepZ());
         if (look.has(wall, RoofLook.LEDGER)) {
             Polygons.addFacing(quads, new double[][] {beside(side, end, 0.02, 0, 0, 16), beside(side, end, 0.02, top, 0, DECK),
-                    beside(side, end, -4, top, 4, DECK), beside(side, end, -4, 0, 4, 16)}, sprite, light, wall.getStepX(), 0, wall.getStepZ());
+                    beside(side, end, -16, top, 16, DECK), beside(side, end, -16, 0, 16, 16)}, sprite, light, wall.getStepX(), 0, wall.getStepZ());
         }
     }
 
@@ -507,10 +507,14 @@ final class RoofMesher {
             for (Facet facet : facets(0, 0)) {
                 if (soffit != SoffitLayer.NONE) {
                     layLevel(list(bare ? null : Direction.DOWN), panel, boards, facet, 0);
+                    // The ends of its grooves, at the wall and at the fascia.
                     double[] width = look.has(facet.uphill(), RoofLook.RIDGE) ? null : facet.widthAt(16);
-                    if (width != null && width[1] - width[0] > 1e-3) {
-                        // Closes the ends of its grooves at the wall.
-                        upright(list(bare ? null : Direction.DOWN), boards, facet.uphill(), 15.98, width[0], width[1], 0, GROOVE, true, 1);
+                    if (width != null) {
+                        upright(list(bare ? null : Direction.DOWN), boards, facet.uphill(), PROUD, width[0], width[1], 0, GROOVE, true, 1);
+                    }
+                    width = isEave(facet.uphill()) ? facet.widthAt(eave) : null;
+                    if (width != null) {
+                        upright(list(bare ? null : Direction.DOWN), boards, facet.uphill(), eave, width[0], width[1], 0, GROOVE, false, 1);
                     }
                     if (bare) {
                         double[][] top = facet.outline().clone();
@@ -526,6 +530,13 @@ final class RoofMesher {
                         flat[k] = at(facet.uphill(), flat[k][0], flat[k][1], 0, Math.clamp(flat[k][0], 0, 16), Math.clamp(16 - flat[k][1], 0, 16));
                     }
                     Polygons.addFacing(list(Direction.DOWN), flat, sprite("roof_underside"), 1, 0, -1, 0);
+                }
+                double[] width = look.has(facet.uphill(), RoofLook.LEDGER) ? facet.widthAt(16) : null;
+                if (width != null) {
+                    // Runs on into the hollows of the finish on the wall.
+                    String under = soffit == SoffitLayer.NONE ? "sheathing" : boards;
+                    Polygons.addFacing(list(bare ? null : Direction.DOWN), new double[][] {at(facet.uphill(), width[0], 16, 0, 0, width[0]), at(facet.uphill(), width[0], 17, 0, 1, width[0]),
+                            at(facet.uphill(), width[1], 17, 0, 1, width[1]), at(facet.uphill(), width[1], 16, 0, 0, width[1])}, sprite(under), 1, 0, -1, 0);
                 }
                 if (bare) {
                     framing(facet, null, 1, 0);

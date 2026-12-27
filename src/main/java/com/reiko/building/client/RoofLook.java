@@ -28,12 +28,12 @@ import net.neoforged.neoforge.client.model.data.ModelData;
 /**
  * Everything that decides how a roof block is drawn. Blocks that agree on all of it share their quads.
  *
- * @param sides    what to draw at each side, eight bits each
+ * @param sides    what to draw at each side, sixteen bits each
  * @param phase    where the courses start, as a block is one and a half pictures long down the slope
  * @param variant  which painting of the covering to use
  * @param darkness how much darker than the open air it is behind each side, two bits each
  */
-record RoofLook(RoofLayer cover, SoffitLayer soffit, RoofShape shape, boolean upsideDown, int sides, int phase, int variant, int darkness) {
+record RoofLook(RoofLayer cover, SoffitLayer soffit, RoofShape shape, boolean upsideDown, long sides, int phase, int variant, int darkness) {
     /** A free edge along the slope, for a trim board. */
     static final int RAKE = 1;
     /** Close the side under the roof. */
@@ -51,13 +51,20 @@ record RoofLook(RoofLayer cover, SoffitLayer soffit, RoofShape shape, boolean up
     /** The game leaves out everything kept under this side. */
     static final int BLIND = 128;
 
+    /** The top of the rafters rests against a wall, on a board that is fixed to it. */
+    static final int LEDGER = 256;
+
     /** In the inventory: one framed piece of roof rising south, with boards all around so that it reads at that size. */
     static final RoofLook ITEM = new RoofLook(RoofLayer.RAFTERS, SoffitLayer.NONE, new RoofShape(0, Base.OPEN, 1 << Direction.SOUTH.get2DDataValue(), false), false,
-            RIDGE << 8 * Direction.SOUTH.get2DDataValue() | RAKE << 8 * Direction.WEST.get2DDataValue() | RAKE << 8 * Direction.EAST.get2DDataValue(), 0, 0, 0);
+            at(Direction.SOUTH, RIDGE) | at(Direction.WEST, RAKE) | at(Direction.EAST, RAKE), 0, 0, 0);
     private static final double[] LIGHT = {1, 0.75, 0.5, 0.3};
 
     boolean has(Direction side, int what) {
-        return (sides >> 8 * side.get2DDataValue() & what) != 0;
+        return (sides & at(side, what)) != 0;
+    }
+
+    private static long at(Direction side, int what) {
+        return (long) what << 16 * side.get2DDataValue();
     }
 
     double lightBehind(Direction side) {
@@ -88,24 +95,26 @@ record RoofLook(RoofLayer cover, SoffitLayer soffit, RoofShape shape, boolean up
         BlockState below = level.getBlockState(under);
         boolean wall = shape.base() == Base.WALL;
         boolean borrows = !upsideDown && (wall || shape.base() == Base.FILLED && below.isSolidRender(level, under));
-        int sides = 0;
+        long sides = 0;
         int darkness = 0;
         for (Direction side : Direction.Plane.HORIZONTAL) {
             BlockPos beside = pos.relative(side);
             BlockState neighbor = level.getBlockState(beside);
             int blind = shape.base() == Base.SEATED && !Block.shouldRenderFace(state, level, pos, side, beside) ? BLIND : 0;
-            sides |= blind << 8 * side.get2DDataValue();
+            sides |= at(side, blind);
+            Edge edge = RoofShape.edge(shape.slopes(), side);
+            boolean against = isAgainst(level, beside, neighbor, side);
             if (hides(level, beside, neighbor, side.getOpposite())) {
+                sides |= at(side, edge == Edge.HIGH ? LEDGER : 0);
                 continue;
             }
             boolean roof = neighbor.getBlock() instanceof RoofFrameBlock && neighbor.getValue(RoofFrameBlock.HALF) == state.getValue(RoofFrameBlock.HALF);
             RoofShape other = roof ? RoofShape.of(level, beside, neighbor) : null;
             boolean covered = roof && neighbor.getValue(RoofFrameBlock.COVER) != RoofLayer.RAFTERS;
             int what = 0;
-            Edge edge = RoofShape.edge(shape.slopes(), side);
             if (edge == Edge.SLOPED) {
                 boolean meets = roof && RoofShape.meet(shape.slopes(), side, other.slopes());
-                what = (meets ? 0 : RAKE) | (shape.base().isClosed() && !(meets && covered && other.base().isClosed()) ? FILL : 0);
+                what = (meets || against ? 0 : RAKE) | (shape.base().isClosed() && !(meets && covered && other.base().isClosed()) ? FILL : 0);
                 what |= shape.base() == Base.SEATED && below.getBlock() instanceof WallFrameBlock ? WALL : 0;
             } else if (edge == Edge.HIGH) {
                 if (roof && RoofShape.edge(other.slopes(), side.getOpposite()) == Edge.HIGH) {
@@ -128,6 +137,7 @@ record RoofLook(RoofLayer cover, SoffitLayer soffit, RoofShape shape, boolean up
                         borrowed.computeIfAbsent(Direction.DOWN, key -> new ArrayList<>()).addAll(faces);
                     }
                 }
+                what = against && (what & TOP) != 0 ? what & ~TOP | LEDGER : what;
             }
             if ((what & (FILL | BACK)) != 0) {
                 int dark = darkness(level, pos, under.relative(side));
@@ -137,31 +147,33 @@ record RoofLook(RoofLayer cover, SoffitLayer soffit, RoofShape shape, boolean up
                     // A closed wall draws its own top, except where the blocks beside it hide its face.
                     if (!wall || !Block.shouldRenderFace(below, level, under, side, under.relative(side))) {
                         boolean back = edge == Edge.HIGH;
-                        Polygons.carryUp(quads(level, under, below, side), shape.slopes(), 0, RoofMesher.DECK, back ? 1 : LIGHT[dark],
+                        double drop = (what & STEP) != 0 ? RoofShape.THICKNESS : RoofMesher.DECK;
+                        Polygons.carryUp(quads(level, under, below, side), shape.slopes(), 0, drop, back ? 1 : LIGHT[dark],
                                 borrowed.computeIfAbsent(back ? side : null, key -> new ArrayList<>()));
                     }
                 }
             }
-            sides |= what << 8 * side.get2DDataValue();
+            sides |= at(side, what);
         }
         return new Placed(new RoofLook(cover, soffit, shape, upsideDown, sides, phase, variant, darkness), borrowed);
     }
 
     /** Bare rafters can be seen through, so only the framing itself matters. */
     private static RoofLook bare(BlockAndTintGetter level, BlockPos pos, SoffitLayer soffit, RoofShape shape, int phase) {
-        int sides = 0;
+        long sides = 0;
         for (Direction side : Direction.Plane.HORIZONTAL) {
             BlockState neighbor = level.getBlockState(pos.relative(side));
+            boolean against = isAgainst(level, pos.relative(side), neighbor, side);
             RoofShape other = RoofShape.isRoof(neighbor) ? RoofShape.of(level, pos.relative(side), neighbor) : null;
             Edge edge = RoofShape.edge(shape.slopes(), side);
             int what = 0;
             if (edge == Edge.SLOPED && !(other != null && RoofShape.meet(shape.slopes(), side, other.slopes()))) {
-                what = RAKE;
+                what = against ? 0 : RAKE;
             } else if (edge == Edge.HIGH) {
                 what = other != null && RoofShape.edge(other.slopes(), side.getOpposite()) == Edge.HIGH ? RIDGE
-                        : RoofShape.isRoof(level.getBlockState(pos.relative(side).above())) ? 0 : TOP;
+                        : RoofShape.isRoof(level.getBlockState(pos.relative(side).above())) ? 0 : against ? LEDGER : TOP;
             }
-            sides |= what << 8 * side.get2DDataValue();
+            sides |= at(side, what);
         }
         Base base = shape.base() == Base.OPEN || shape.base() == Base.BOXED && soffit != SoffitLayer.NONE ? shape.base()
                 : shape.base() == Base.BOXED ? Base.OPEN : Base.SEATED;
@@ -171,6 +183,11 @@ record RoofLook(RoofLayer cover, SoffitLayer soffit, RoofShape shape, boolean up
     /** Whether a block other than a roof covers a whole side of the block next to it. */
     static boolean hides(BlockAndTintGetter level, BlockPos pos, BlockState state, Direction side) {
         return !(state.getBlock() instanceof RoofFrameBlock) && state.canOcclude() && Block.isShapeFullBlock(state.getFaceOcclusionShape(level, pos, side));
+    }
+
+    /** Whether a side of the roof meets a wall, where boards on the outside would lie in the face of it. */
+    private static boolean isAgainst(BlockAndTintGetter level, BlockPos pos, BlockState state, Direction toward) {
+        return !(state.getBlock() instanceof RoofFrameBlock) && (hides(level, pos, state, toward.getOpposite()) || state.isFaceSturdy(level, pos, toward.getOpposite()));
     }
 
     static List<BakedQuad> quads(BlockAndTintGetter level, BlockPos pos, BlockState state, Direction side) {

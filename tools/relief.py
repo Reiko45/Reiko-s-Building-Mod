@@ -319,13 +319,14 @@ def soffit(name):
     bead = name == "beadboard"
     width, gap = (2, .25) if bead else (4, .25)
     # Beadboard is painted with its boards running the other way.
-    place = lambda u, v, lift: [u, v, lift, v, u] if bead else [u, v, lift, u, v]
+    place = lambda u, v, lift, tv=None: [u, v, lift, v if tv is None else tv, u] if bead else [u, v, lift, u, v if tv is None else tv]
     out = [[place(0, 0, joint), place(0, 16, joint), place(16, 16, joint), place(16, 0, joint)]]
     for v0 in range(0, 16, width):
         v1 = v0 + width - gap
         out += [[place(0, v0, 0), place(0, v1, 0), place(16, v1, 0), place(16, v0, 0)],
-                [place(0, v1, 0), place(0, v1, joint), place(16, v1, joint), place(16, v1, 0)],
-                [place(16, v0, 0), place(16, v0, joint), place(0, v0, joint), place(0, v0, 0)]]
+                # Their edges are coloured by the outermost strip of the picture.
+                [place(0, v1, 0, v1 - .25), place(0, v1, joint), place(16, v1, joint), place(16, v1, 0, v1 - .25)],
+                [place(16, v0, 0), place(16, v0, joint, v0 + .25), place(0, v0, joint, v0 + .25), place(0, v0, 0)]]
     return out
 
 

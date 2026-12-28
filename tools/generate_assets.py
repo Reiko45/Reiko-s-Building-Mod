@@ -382,7 +382,7 @@ def wall_models():
         for n in names:
             t = {"front": n, "core": core, "back": back, **({"trim": "vinyl"} if n in relief.CORNER_BOARDS else {})}
             for suffix, corner in (("", None), ("_corner_a", "a"), ("_corner_b", "b")):
-                finish(f"{kind}_{n}{suffix}", n, t, relief.panel(n, corner), **RELIEF)
+                finish(f"{kind}_{n}{suffix}", n, t, relief.panel(n, corner, wall=True), **RELIEF)
         model(f"{kind}_back", {"back": back}, relief.back())
     model("wood_frame_closed", {"stud": "lumber_vertical", "plate": "lumber"}, relief.closed())
     model("steel_frame_closed", {"stud": "steel_vertical", "plate": "steel"}, relief.closed())

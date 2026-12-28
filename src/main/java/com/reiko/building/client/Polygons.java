@@ -132,18 +132,6 @@ final class Polygons {
         }
     }
 
-    /** Whether a quad lies on a side of its block. */
-    static boolean isOn(BakedQuad quad, Direction side) {
-        int axis = side.getAxis().ordinal();
-        double rim = side.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 16 : 0;
-        for (double[] corner : read(quad, 0, 0, 0)) {
-            if (Math.abs(corner[axis] - rim) > 1e-3) {
-                return false;
-            }
-        }
-        return true;
-    }
-
     /** Whether the middle of an upright quad lies on one of the others. */
     static boolean isCovered(BakedQuad quad, List<BakedQuad> others) {
         double[][] box = box(quad);

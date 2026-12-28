@@ -8,7 +8,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexFormatElement;
 import com.reiko.building.block.CavityFrameBlock;
 import com.reiko.building.block.FloorFrameBlock;
-import com.reiko.building.block.RoofFrameBlock;
 import com.reiko.building.block.StairFrameBlock;
 import com.reiko.building.block.WallFrameBlock;
 import com.reiko.building.roof.RoofShape;
@@ -16,6 +15,7 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
@@ -62,8 +62,7 @@ import org.apache.commons.lang3.tuple.Pair;
  * their finish faces ("front"). Edges that hide together with that side are drawn in a layer of their own without
  * smooth lighting, because only then does the game light them from the open side of the wall.
  *
- * Elements marked "open_top" close the hollows behind laps and battens at the top of a wall, or where a roof meets it.
- * They are left out where the finish goes on above.
+ * Elements that name a gap ("closes") are only drawn where that gap shows, see Gap.
  *
  * A model marked "along_walls" is laid from west to east, and turns with the wall that its block is part of.
  */
@@ -73,12 +72,20 @@ public class ReliefModel implements IUnbakedGeometry<ReliefModel> {
     private static final int VERTEX_SIZE = DefaultVertexFormat.BLOCK.getVertexSize() / Integer.BYTES;
     private static final int COLOR = DefaultVertexFormat.BLOCK.getOffset(VertexFormatElement.COLOR) / Integer.BYTES;
 
-    private static final ModelProperty<Set<Direction>> OPEN_TOP = new ModelProperty<>();
+    /** Where a finish leaves hollows open that its own faces don't cover. */
+    private enum Gap {
+        /** Behind laps and battens at the top of a wall, or where a roof meets it. */
+        TOP,
+        /** Joints at the foot of a wall. */
+        BOTTOM,
+        /** Beside the edge of a corner whose other side is hidden. */
+        CORNER
+    }
+
+    /** For each kind of gap, the sides of the block where it shows. */
+    private static final ModelProperty<Map<Gap, Set<Direction>>> GAPS = new ModelProperty<>();
     /** The roof or stairs that rest on a wall. The wall carries on up to them. */
     private static final ModelProperty<SlopeAbove> SLOPE_ABOVE = new ModelProperty<>();
-
-    /** The side of an outside corner that a roof hides. The other side still needs the edge of its finish. */
-    private static final ModelProperty<Direction> HIDDEN_AT_CORNER = new ModelProperty<>();
 
     private static final ModelProperty<RoughInLook> ROUGH_IN = new ModelProperty<>();
 
@@ -88,7 +95,7 @@ public class ReliefModel implements IUnbakedGeometry<ReliefModel> {
     private record SlopeAbove(int slopes, double gap) {
     }
 
-    private record Part(BlockElement element, @Nullable Direction front, boolean onlyOpenTop) {
+    private record Part(BlockElement element, @Nullable Direction front, @Nullable Gap closes) {
         boolean isEdge(Direction side, BlockElementFace face) {
             return front != null && side.getAxis() != front.getAxis() && face.cullForDirection() == front;
         }
@@ -110,14 +117,14 @@ public class ReliefModel implements IUnbakedGeometry<ReliefModel> {
     }
 
     private BakedModel bake(IGeometryBakingContext context, Function<Material, TextureAtlasSprite> sprites, ModelState state, ItemOverrides overrides) {
-        Map<Direction, BakedModel[]> openTop = new EnumMap<>(Direction.class);
+        Map<Gap, Map<Direction, BakedModel[]>> closing = new EnumMap<>(Gap.class);
         for (Part part : parts) {
-            if (part.onlyOpenTop) {
-                openTop.computeIfAbsent(state.getRotation().rotateTransform(part.front),
-                        side -> bake(context, sprites, state, overrides, other -> other.onlyOpenTop && other.front == part.front));
+            if (part.closes != null) {
+                closing.computeIfAbsent(part.closes, gap -> new EnumMap<>(Direction.class)).computeIfAbsent(state.getRotation().rotateTransform(part.front),
+                        side -> bake(context, sprites, state, overrides, other -> other.closes == part.closes && other.front == part.front));
             }
         }
-        return new Baked(bake(context, sprites, state, overrides, part -> !part.onlyOpenTop), openTop);
+        return new Baked(bake(context, sprites, state, overrides, part -> part.closes == null), closing);
     }
 
     /** The faces and the edges of some of the parts. */
@@ -166,15 +173,15 @@ public class ReliefModel implements IUnbakedGeometry<ReliefModel> {
         return new BakedQuad(vertices, edge.getTintIndex(), front, edge.getSprite(), edge.isShade(), false);
     }
 
-    /** The faces of a finish, and its edges in their own layer. What shows on an open top is kept by the side it faces. */
+    /** The faces of a finish, and its edges in their own layer. What closes a gap is kept by the side it faces. */
     private static final class Baked extends BakedModelWrapper<BakedModel> {
         private final BakedModel edges;
-        private final Map<Direction, BakedModel[]> openTop;
+        private final Map<Gap, Map<Direction, BakedModel[]>> closing;
 
-        private Baked(BakedModel[] always, Map<Direction, BakedModel[]> openTop) {
+        private Baked(BakedModel[] always, Map<Gap, Map<Direction, BakedModel[]>> closing) {
             super(always[0]);
             this.edges = always[1];
-            this.openTop = openTop;
+            this.closing = closing;
         }
 
         @Override
@@ -193,16 +200,16 @@ public class ReliefModel implements IUnbakedGeometry<ReliefModel> {
             if (showEdges) {
                 shown.add(edges.getQuads(state, side, random, data, null));
             }
-            Set<Direction> open = openTop.isEmpty() ? null : data.get(OPEN_TOP);
-            if (open != null) {
-                openTop.forEach((front, models) -> {
-                    if (showFaces && open.contains(front)) {
+            Map<Gap, Set<Direction>> gaps = closing.isEmpty() ? null : data.get(GAPS);
+            if (gaps != null) {
+                gaps.forEach((gap, fronts) -> closing.getOrDefault(gap, Map.of()).forEach((front, models) -> {
+                    if (showFaces && fronts.contains(front)) {
                         shown.add(models[0].getQuads(state, side, random, data, null));
                     }
-                    if (showEdges && open.contains(front)) {
+                    if (showEdges && fronts.contains(front)) {
                         shown.add(models[1].getQuads(state, side, random, data, null));
                     }
-                });
+                }));
             }
             return shown.size() == 1 ? shown.getFirst() : ConcatenatedListView.of(shown);
         }
@@ -295,22 +302,18 @@ public class ReliefModel implements IUnbakedGeometry<ReliefModel> {
 
         private List<BakedQuad> frameQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource random, ModelData data, @Nullable RenderType layer) {
             SlopeAbove above = data.get(SLOPE_ABOVE);
-            Direction hidden = data.get(HIDDEN_AT_CORNER);
-            if (above == null && hidden == null || side == Direction.UP || side == Direction.DOWN || layer != null && layer != EDGE_LAYER) {
+            if (above == null || side == Direction.UP || side == Direction.DOWN || layer != null && layer != EDGE_LAYER) {
                 return super.getQuads(state, side, random, data, layer);
             }
             List<BakedQuad> quads = new ArrayList<>(super.getQuads(state, side, random, data, layer));
-            if (hidden != null && side != null && side.getAxis() != hidden.getAxis()) {
-                for (BakedQuad quad : super.getQuads(state, hidden, random, data, layer)) {
-                    if (Polygons.isOn(quad, side)) {
-                        quads.add(quad);
-                    }
-                }
-            }
-            if (above == null) {
-                return quads;
-            }
             // The top goes with the edges, as smooth lighting only works inside the block.
+            Map<Gap, Set<Direction>> gaps = data.get(GAPS);
+            if (gaps != null && gaps.containsKey(Gap.BOTTOM)) {
+                // What lies at the foot of this block has no place in the one above.
+                Map<Gap, Set<Direction>> others = new EnumMap<>(gaps);
+                others.remove(Gap.BOTTOM);
+                data = data.derive().with(GAPS, others).build();
+            }
             Polygons.carryUp(super.getQuads(state, side, random, data, null), above.slopes, 16, above.gap, 1, quads);
             return quads;
         }
@@ -318,7 +321,7 @@ public class ReliefModel implements IUnbakedGeometry<ReliefModel> {
         @Override
         public ChunkRenderTypeSet getRenderTypes(BlockState state, RandomSource random, ModelData data) {
             ChunkRenderTypeSet usual = super.getRenderTypes(state, random, data);
-            if (data.has(SLOPE_ABOVE) || data.has(HIDDEN_AT_CORNER)) {
+            if (data.has(SLOPE_ABOVE)) {
                 usual = ChunkRenderTypeSet.union(usual, ChunkRenderTypeSet.of(EDGE_LAYER));
             }
             RoughInLook roughIn = data.get(ROUGH_IN);
@@ -335,23 +338,25 @@ public class ReliefModel implements IUnbakedGeometry<ReliefModel> {
             if (!(state.getBlock() instanceof WallFrameBlock wall)) {
                 return own;
             }
-            if (wall.kind() == WallFrameBlock.Kind.OUTSIDE_CORNER) {
-                Direction facing = state.getValue(WallFrameBlock.FACING);
-                for (Direction side : new Direction[] {facing, facing.getClockWise()}) {
-                    if (level.getBlockState(pos.relative(side)).getBlock() instanceof RoofFrameBlock && !Block.shouldRenderFace(state, level, pos, side, pos.relative(side))) {
-                        own = own.derive().with(HIDDEN_AT_CORNER, side).build();
-                    }
-                }
+            Map<Gap, Set<Direction>> gaps = new EnumMap<>(Gap.class);
+            gaps.put(Gap.BOTTOM, openBottoms(level, pos, state, wall));
+            if (wall.kind().isCorner()) {
+                gaps.put(Gap.CORNER, besideHidden(level, pos, state));
             }
             BlockState above = level.getBlockState(pos.above());
+            SlopeAbove slope = null;
             if (RoofLook.carriesWall(state, above)) {
-                return own.derive().with(SLOPE_ABOVE, new SlopeAbove(RoofShape.slopes(level, pos.above(), above), RoofMesher.DECK)).build();
+                slope = new SlopeAbove(RoofShape.slopes(level, pos.above(), above), RoofMesher.DECK);
+            } else if (above.getBlock() instanceof StairFrameBlock) {
+                slope = new SlopeAbove(RoofShape.uniform(above.getValue(StairFrameBlock.FACING)), StairFrameBlock.DEPTH);
+            } else {
+                gaps.put(Gap.TOP, openTops(level, pos, state));
             }
-            if (above.getBlock() instanceof StairFrameBlock) {
-                return own.derive().with(SLOPE_ABOVE, new SlopeAbove(RoofShape.uniform(above.getValue(StairFrameBlock.FACING)), StairFrameBlock.DEPTH)).build();
+            gaps.values().removeIf(Set::isEmpty);
+            if (slope != null) {
+                own = own.derive().with(SLOPE_ABOVE, slope).build();
             }
-            Set<Direction> open = openTops(level, pos, state);
-            return open.isEmpty() ? own : own.derive().with(OPEN_TOP, open).build();
+            return gaps.isEmpty() ? own : own.derive().with(GAPS, gaps).build();
         }
 
         /**
@@ -373,6 +378,35 @@ public class ReliefModel implements IUnbakedGeometry<ReliefModel> {
             }
             return open;
         }
+
+        /**
+         * The sides of a wall with nothing to see at the bottom of their joints. A wall below only shows its top there
+         * while its own side shows, which it doesn't in the ground.
+         */
+        private static Set<Direction> openBottoms(BlockAndTintGetter level, BlockPos pos, BlockState state, WallFrameBlock wall) {
+            Set<Direction> open = EnumSet.noneOf(Direction.class);
+            BlockPos below = pos.below();
+            BlockState next = level.getBlockState(below);
+            if (!(next.getBlock() instanceof WallFrameBlock) && Block.isFaceFull(next.getOcclusionShape(level, below), Direction.UP)) {
+                return open;
+            }
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                if (wall.covers(state, side) && !(next.getBlock() instanceof WallFrameBlock other && other.covers(next, side)
+                        && Block.shouldRenderFace(next, level, below, side, below.relative(side)))) {
+                    open.add(side);
+                }
+            }
+            return open;
+        }
+
+        /** The sides of a corner that show while the other one is hidden by a neighbour. */
+        private static Set<Direction> besideHidden(BlockAndTintGetter level, BlockPos pos, BlockState state) {
+            Direction facing = state.getValue(WallFrameBlock.FACING);
+            Direction other = facing.getClockWise();
+            boolean facingShows = Block.shouldRenderFace(state, level, pos, facing, pos.relative(facing));
+            boolean otherShows = Block.shouldRenderFace(state, level, pos, other, pos.relative(other));
+            return facingShows == otherShows ? Set.of() : EnumSet.of(facingShows ? facing : other);
+        }
     }
 
     private static TriState smoothLighting(TriState usual, RenderType layer) {
@@ -385,8 +419,9 @@ public class ReliefModel implements IUnbakedGeometry<ReliefModel> {
             List<Part> parts = new ArrayList<>();
             for (JsonElement element : GsonHelper.getAsJsonArray(json, "elements")) {
                 String front = GsonHelper.getAsString(element.getAsJsonObject(), "front", null);
-                boolean openTop = GsonHelper.getAsBoolean(element.getAsJsonObject(), "open_top", false);
-                parts.add(new Part(context.deserialize(element, BlockElement.class), front == null ? null : Direction.byName(front), openTop));
+                String closes = GsonHelper.getAsString(element.getAsJsonObject(), "closes", null);
+                parts.add(new Part(context.deserialize(element, BlockElement.class), front == null ? null : Direction.byName(front),
+                        closes == null ? null : Gap.valueOf(closes.toUpperCase(Locale.ROOT))));
             }
             return new ReliefModel(parts, GsonHelper.getAsBoolean(json, "along_walls", false));
         }

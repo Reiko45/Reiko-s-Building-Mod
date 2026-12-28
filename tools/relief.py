@@ -13,17 +13,19 @@ def face(texture, u0, v0, u1, v1, **extra):
     return {"uv": [round(float(c), 3) for c in (u0, v0, u1, v1)], "texture": "#" + texture, **extra}
 
 
-def raised(left, top, right, bottom, front, back, texture="front", edges="tblr"):
-    """A box on the panel. Its edges are coloured by the outermost strip of the picture.
+def raised(left, top, right, bottom, front, back, texture="front", edges="tblr", picture=None):
+    """A box on the panel. Its edges are coloured by the outermost strip of the picture, which may be told to come
+    from another place than right behind the box.
 
     Every face hides behind a neighbour that covers the panel, which is the only way to see any of them.
     """
     e = .4
-    faces = {"north": face(texture, left, top, right, bottom, cullface="north")}
+    u0, u1 = picture or (left, right)
+    faces = {"north": face(texture, u0, top, u1, bottom, cullface="north")}
     if "t" in edges:
-        faces["up"] = face(texture, left, top, right, top + e, cullface="north")
+        faces["up"] = face(texture, u0, top, u1, top + e, cullface="north")
     if "b" in edges:
-        faces["down"] = face(texture, left, bottom - e, right, bottom, cullface="north")
+        faces["down"] = face(texture, u0, bottom - e, u1, bottom, cullface="north")
     if "l" in edges:
         faces["east"] = face(texture, left, top, left + e, bottom, cullface="north")
     if "r" in edges:
@@ -69,7 +71,7 @@ def shakes():
 
 
 def wainscot():
-    flat = [(0, 0, 16, 1.75, "b", 0), (0, 1.75, 16, 3.25, "b", .45), (0, 12.5, 16, 14, "t", .45), (0, 14, 16, 16, "t", .15)]
+    flat = [(0, 0, 16, 1.75, "tb", 0), (0, 1.75, 16, 3.25, "b", .45), (0, 12.5, 16, 14, "t", .45), (0, 14, 16, 16, "t", .15)]
     flat += [(x0, 3.25, x1, 12.5, e, .45) for x0, x1, e in ((0, 1.75, "r"), (6.25, 9.75, "lr"), (14.25, 16, "l"))]
     flat += [(x, 4.25, x + 2.5, 11.5, "tblr", .55) for x in (2.75, 10.75)]
     return [(*f, "front") for f in flat]
@@ -101,10 +103,14 @@ FINISHES = {
     "white_soffit": (.3, boards_across()),
     "wood_soffit": (.35, boards_across()),
 }
+# Finishes laid in courses, of which only the joints between courses are real gaps.
+COURSES = {"red_brick": BRICK, "subway_tile": SUBWAY}
 # Finishes that butt against a painted board at outside corners instead of wrapping round.
 CORNER_BOARDS = {"white_siding", "gray_siding", "blue_siding", "cedar_shingle", "board_batten", "stucco"}
 # Finishes with hollows that run out at the top of a wall. A strip closes them there.
 OPEN_TOPPED = CORNER_BOARDS | {"stone_veneer"}
+# Those of an indoor wall are only covered, as no trim belongs there.
+HOLLOW_TOPPED = {"wood_paneling"}
 
 
 def top_strip(name, base, corner):
@@ -119,32 +125,123 @@ def top_strip(name, base, corner):
     faces = {"north": picture(0, 1.25), "down": picture(1, 1.25), "up": {**picture(0, .25), "cullface": "up"}}
     if corner == "a":
         faces["east"] = face(texture, 0, 0, .25, 1.25, cullface="north")
-    return {"from": [x0, 14.75, -.25], "to": [x1, 16, base], "front": "north", "open_top": True, "faces": faces}
+    return {"from": [x0, 14.75, -.25], "to": [x1, 16, base], "front": "north", "closes": "top", "faces": faces}
 
 
-def panel(name, corner=None):
+def lid(x0, x1, y, base, closes):
+    """A level strip over the hollows of a finish, drawn only where the game finds them open."""
+    v = 0 if y > 8 else 15.75
+    return {"from": [x0, y, 0], "to": [x1, y, base], "front": "north", "closes": closes,
+            "faces": {"up": face("front", 16 - x1, v, 16 - x0, v + .25, cullface="north")}}
+
+
+def corner_strips(base, corner):
+    """Close what is left open beside this side of a corner while a neighbour hides the other side: the back of the
+    joints, and the neighbour itself, as the game leaves out what the corner covers of it. They lie a hair off the
+    joints, the neighbour and the ground, or they could flicker."""
+    x0, x1 = (16 - base, 16) if corner == "a" else (0, base)
+    x, way = (15.998, "west") if corner == "a" else (.002, "east")
+    strip = lambda from_x, to_x, z, side: {"from": [from_x, 0, z], "to": [to_x, 16, base + .02], "front": "north", "closes": "corner",
+                                           "faces": {side: face("front", 16 - x1, 0, 16 - x0, 16, cullface="north")}}
+    out = [strip(x0, x1, base + .02, "north"), strip(x, x, 0, way)]
+    # The strip at the foot of the corner itself is part of "a".
+    return out if corner == "a" else [*out, lid(x0, x1, .02, base, "corner")]
+
+
+def side_boxes(name, corner):
+    """The boxes of a panel, which ends in a painted board at a corner where the finish calls for one."""
+    boxes = FINISHES.get(name, (0, []))[1]
+    if not corner or name not in CORNER_BOARDS:
+        return list(boxes)
+    boxes = [cut(b, right=13.5) if corner == "b" else cut(b, left=2.5) for b in boxes]
+    return [b for b in boxes if b] + [(0, 0, 2.5, 16, "r", 0, "trim") if corner == "a" else (13.5, 0, 16, 16, "l", 0, "trim")]
+
+
+def last_joint(name, top):
+    """Where the last piece of a course ends on the picture, or 16 if it runs on over the edge."""
+    return max(min(x + w, 64) / 4 for x, y, w, h in COURSES[name] if y == top * 4) if name in COURSES else 16
+
+
+def meeting(name, base):
+    """What the two sides of a corner have to show at the edge that they share, from the top down: top, bottom, and
+    the foremost box of "a" and of "b", or None where that side has a joint."""
+    ends = [[b for b in side_boxes(name, "a") if b[0] < base], [b for b in side_boxes(name, "b") if b[2] > 16 - base]]
+    heights = sorted({y for boxes in ends for b in boxes for y in (b[1], b[3])})
+    out = []
+    for top, bottom in zip(heights, heights[1:]):
+        found = [min((b for b in boxes if b[1] <= top and bottom <= b[3]), key=lambda b: b[5], default=None) for boxes in ends]
+        if out and out[-1][2:] == found:
+            out[-1][1] = bottom
+        elif any(found):
+            out.append([top, bottom, *found])
+    return out
+
+
+def corner_pieces(name, base, corner):
+    """The outer edge of a corner, as deep both ways as the finish. Where both sides have a box, the two make one solid
+    piece that is flush with either. Where only one has, its open end is closed. "a" draws all that faces its own way
+    and the ledges, "b" what faces the other way, so that each side is lit from its own open air."""
+    out = []
+    for top, bottom, a, b in meeting(name, base):
+        # A face that looks the way of the panel, between two places on it.
+        flat = lambda left, right, depth, picture: {"from": [16 - right, 16 - bottom, depth], "to": [16 - left, 16 - top, depth],
+                                                    "front": "north", "faces": {"north": picture}}
+        picture = lambda box, u0, u1: face(box[6], u0, top, u1, bottom, cullface="north")
+        if a and b:
+            deep_a, deep_b = a[5], b[5]
+            # A roof can hide the other side and still leave a bit of it in view, so this side draws its own end too.
+            x, way, u, depth = (16 - deep_b, "east", a[0], deep_a) if corner == "a" else (deep_a, "west", b[2] - .4, deep_b)
+            out.append({"from": [x, 16 - bottom, depth], "to": [x, 16 - top, base], "front": "north", "closes": "corner",
+                        "faces": {way: picture(a if corner == "a" else b, u, u + .4)}})
+            if corner == "a":
+                ledges = "".join(e for e, y, end in (("t", top, a[1]), ("b", bottom, a[3])) if y != end or e in a[4])
+                out.append(raised(deep_b, top, base, bottom, deep_a, base, a[6], ledges))
+            else:
+                # The end of "a", as the picture of "b" may have a joint right at the corner. Where that joint comes even
+                # sooner the last brick carries on instead, mirrored at its end.
+                end = last_joint(name, top)
+                out.append(flat(16 - base, 16 - deep_a, deep_b, picture(b, 2 * end - 16 + base, 2 * end - 16 + deep_a)
+                                if end < 16 - base else picture(a, a[0] + base - deep_a, a[0])))
+        elif b and corner == "a":
+            out.append(flat(b[5], base, base, picture(b, b[2] - .4, b[2])))
+        elif a and corner == "b":
+            out.append(flat(16 - base, 16 - a[5], base, picture(a, a[0], a[0] + .4)))
+    return out
+
+
+def panel(name, corner=None, wall=False):
     """The elements of a finished panel, 2 units thick.
 
-    Two panels share the edge of a corner. "a" ends at the corner on its left side and keeps the shared strip.
-    "b" ends at it on its right side and stops short, so nothing is drawn twice.
-    A straight panel leaves out its back, see back().
+    Two panels share the edge of a corner, "a" on its left side and "b" on its right side, both seen from outside.
+    Both stop short of the edge itself, see corner_pieces(). A straight panel leaves out its back, see back().
     """
-    base, boxes = FINISHES.get(name, (0, []))
-    boxes = list(boxes)
-    if corner and name in CORNER_BOARDS:
-        side = (0, 0, 2.5, 16, "r", 0, "trim") if corner == "a" else (13.5, 0, 16, 16, "l", 0, "trim")
-        trim_at = 2.5 if corner == "a" else 13.5
-        boxes = [cut(b, right=trim_at) if corner == "b" else cut(b, left=trim_at) for b in boxes]
-        boxes = [b for b in boxes if b] + [side if corner == "b" else (*side[:4], "lr", *side[5:])]
-    if corner == "b" and base:
-        boxes = [b for b in (cut(b, right=16 - base) for b in boxes) if b]
-    out = [raised(*b[:4], b[5], base, b[6], b[4]) for b in boxes]
+    base = FINISHES.get(name, (0, []))[0]
+    boxes = side_boxes(name, corner)
+    if corner and base:
+        boxes = [b for b in (cut(b, left=base) if corner == "a" else cut(b, right=16 - base) for b in boxes) if b]
+    out = []
+    for b in boxes:
+        end = last_joint(name, b[1]) if corner == "b" else 16
+        if end < b[2]:
+            out.append(raised(end, b[1], b[2], b[3], b[5], base, b[6], b[4], (end, 2 * end - b[2])))
+            b = cut(b, right=end)
+        out.append(raised(*b[:4], b[5], base, b[6], b[4]))
     if corner == "b":
         start = max(base, 2)
         out.append(core(start, 16, base, omit=("west",)))
         out.append({"from": [base, 0, base], "to": [2, 16, 2], "front": "north", "faces": {"north": face("front", 14, 0, 16 - base, 16, cullface="north")}})
     else:
         out.append(core(0, 16 - base if corner else 16, base, omit=("east",) if corner else ("south",)))
+    if corner and base:
+        out += corner_pieces(name, base, corner)
+        out += corner_strips(base, corner)
+    if wall and base:
+        # The joints at the foot of a wall. The game leaves out the top of a wall that goes on in the ground, so without
+        # this they would look down into nothing.
+        across = (base if corner == "b" else 0, 16)
+        out.append(lid(*across, 0, base, "bottom"))
+        if name in HOLLOW_TOPPED:
+            out.append(lid(*across, 16, base, "top"))
     if name in OPEN_TOPPED:
         out.append(top_strip(name, base, corner))
     return out

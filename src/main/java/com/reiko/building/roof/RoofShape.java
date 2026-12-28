@@ -218,6 +218,49 @@ public record RoofShape(int slopes, Base base, int eaves, boolean reach) {
         return (carried(level, pos) & both) == both;
     }
 
+    /**
+     * Whether a hip roof ends in this block. Stairs turn a corner where the row at the end of the roof faces along the
+     * ridge, but once only two rows are left there is no room for such a row between them. The corners below then lead
+     * the hips on to the ridge, whichever way the last blocks face.
+     *
+     * @param carried the slopes that carry on from one step down
+     */
+    private static boolean closesHip(BlockGetter level, BlockPos pos, int carried) {
+        if (!followsHip(level, pos, carried)) {
+            return false;
+        }
+        for (Direction uphill : SIDES) {
+            if ((carried & bit(uphill)) == 0) {
+                continue;
+            }
+            // The block across the ridge has to end the same way. In a wider roof there is a gable or another row here.
+            BlockPos across = pos.relative(uphill);
+            int mirrored = carried ^ bit(uphill) ^ bit(uphill.getOpposite());
+            if (isRoof(level.getBlockState(across)) && carried(level, across) == mirrored && followsHip(level, across, mirrored)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Whether the block diagonally below is the corner of a hip roof with the same two slopes. */
+    private static boolean followsHip(BlockGetter level, BlockPos pos, int slopes) {
+        if (Integer.bitCount(slopes) != 2) {
+            return false;
+        }
+        BlockPos corner = pos.below();
+        for (Direction uphill : SIDES) {
+            if ((slopes & bit(uphill)) != 0) {
+                corner = corner.relative(uphill.getOpposite());
+            }
+        }
+        BlockState state = level.getBlockState(corner);
+        return isRoof(state) && switch (state.getValue(RoofFrameBlock.SHAPE)) {
+            case OUTER_LEFT, OUTER_RIGHT -> (bit(state.getValue(RoofFrameBlock.FACING)) | bit(second(state))) == slopes;
+            default -> false;
+        };
+    }
+
     /** The slopes the state alone asks for. Each term is a set of slopes that cut each other off; the highest term shows. */
     private static int[] terms(BlockState state) {
         int first = bit(state.getValue(RoofFrameBlock.FACING));
@@ -238,7 +281,7 @@ public record RoofShape(int slopes, Base base, int eaves, boolean reach) {
         int acrossX = bit(Direction.EAST) | bit(Direction.WEST);
         int acrossZ = bit(Direction.NORTH) | bit(Direction.SOUTH);
         int carried = carried(level, pos);
-        if ((carried & acrossX) == acrossX || (carried & acrossZ) == acrossZ) {
+        if ((carried & acrossX) == acrossX || (carried & acrossZ) == acrossZ || closesHip(level, pos, carried)) {
             return pack(carried);
         }
         Direction wing = wing(level, pos, state);

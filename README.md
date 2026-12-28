@@ -76,7 +76,7 @@ NeoForge mod for Minecraft 1.21.1. Houses go up in the order real ones do, and e
 Roofs work out their shape from the blocks around them:
 
 - **Ridge:** two slopes that meet at the same height get ridge caps. If the house is an odd number of blocks deep, add one more row of rafters along the middle. It turns into a peak by itself.
-- **Hips and valleys:** form at corners, as they do with stairs. A side wing that runs into a larger roof gets valleys on both sides.
+- **Hips and valleys:** form at corners, as they do with stairs. A hip roof that ends two blocks wide closes over its last blocks by itself, whichever way they face. A side wing that runs into a larger roof gets valleys on both sides.
 - **Eaves and gable ends:** free edges get fascia and trim boards. A wall below a roof runs up to the slope.
 
 Worlds from before 0.4.0 need no changes. Their stepped roofs load as slopes.

@@ -91,8 +91,11 @@ public class ReliefModel implements IUnbakedGeometry<ReliefModel> {
 
     private static final Set<Direction> ALL_SIDES = EnumSet.allOf(Direction.class);
 
-    /** @param gap how far below the slope the wall stops */
-    private record SlopeAbove(int slopes, double gap) {
+    /**
+     * @param eaves the slopes that end in an eave right over the wall, see {@link Polygons#carryUp}
+     * @param gap   how far below the slope the wall stops
+     */
+    private record SlopeAbove(int slopes, int eaves, double gap) {
     }
 
     private record Part(BlockElement element, @Nullable Direction front, @Nullable Gap closes) {
@@ -314,7 +317,7 @@ public class ReliefModel implements IUnbakedGeometry<ReliefModel> {
                 others.remove(Gap.BOTTOM);
                 data = data.derive().with(GAPS, others).build();
             }
-            Polygons.carryUp(super.getQuads(state, side, random, data, null), above.slopes, 16, above.gap, 1, quads);
+            Polygons.carryUp(super.getQuads(state, side, random, data, null), above.slopes, above.eaves, 16, above.gap, 1, quads);
             return quads;
         }
 
@@ -346,9 +349,10 @@ public class ReliefModel implements IUnbakedGeometry<ReliefModel> {
             BlockState above = level.getBlockState(pos.above());
             SlopeAbove slope = null;
             if (RoofLook.carriesWall(state, above)) {
-                slope = new SlopeAbove(RoofShape.slopes(level, pos.above(), above), RoofMesher.DECK);
+                RoofShape roof = RoofShape.of(level, pos.above(), above);
+                slope = new SlopeAbove(roof.slopes(), roof.reach() ? 0 : roof.eaves(), RoofMesher.DECK);
             } else if (above.getBlock() instanceof StairFrameBlock) {
-                slope = new SlopeAbove(RoofShape.uniform(above.getValue(StairFrameBlock.FACING)), StairFrameBlock.DEPTH);
+                slope = new SlopeAbove(RoofShape.uniform(above.getValue(StairFrameBlock.FACING)), 0, StairFrameBlock.DEPTH);
             } else {
                 gaps.put(Gap.TOP, openTops(level, pos, state));
             }

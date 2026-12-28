@@ -19,6 +19,8 @@ NeoForge mod for Minecraft 1.21.1. Houses go up in the order real ones do, and e
 | Railings | On the edges of stairs and upper floors, once the floors are done. |
 | Roof | Place rafters like stairs, one step up per row. They form a true 45° slope. On them: OSB, then underlayment, then shingles, metal, tile, slate or shakes. |
 | Soffit | On the underside of rafters, for the eaves and under the gable ends: White Vented Soffit, Wood Soffit or Beadboard. |
+| Porches and decks | Deck Joists on Deck Posts or low over the ground, then decking. Posts or columns, then Porch Rafters, which take the same materials as the roof. See below. |
+| Gutters | Along the eaves, with downspouts to the ground. |
 
 ## Tools
 
@@ -40,6 +42,20 @@ NeoForge mod for Minecraft 1.21.1. Houses go up in the order real ones do, and e
 - Railings place their own posts at ends, corners and the foot of the stairs. Next to a finished wall they turn into a handrail on brackets.
 - There are five: oak with white balusters, walnut with iron balusters, white, iron, and glass. They work on Minecraft's own stairs and floors as well.
 - One block holds railings on up to four of its edges. A baseboard needs a block of its own.
+
+## Decks, porches and gutters
+
+1. Place **Deck Joists** against the house and use more of them on the deck. Each one carries it on the way you look. A deck low over the ground stands on concrete piers by itself, and **Lattice** used on its side closes the gap. For a high deck put **Deck Posts** below. A beam goes over any two in line.
+2. Add **Treated**, **Cedar** or **Composite Decking**. It goes right on the joists, and on Stair Stringers for outside steps.
+3. Set porch posts on the deck: a **Cedar Post**, a **Square Column** or a **Round Column**. They go to the edge or corner of the block that you click, and more of the same on top make them taller. Railings run into them.
+4. Use **Porch Rafters** on the front of the eave of your roof. The porch roof starts right below it. Use the next rafters on its lower half to add rows towards the posts, or on its side to make it wider.
+5. Cover it like any other roof: OSB, underlayment and shingles, metal, tile, slate or shakes, with a soffit or beadboard for the ceiling.
+
+- A porch roof rises one block over four rows, so it fits under the eaves of a house with one floor. It can also stand alone or start at a wall, where it gets metal flashing. Ridges, hips and valleys form as they do on other roofs, so a porch can wrap around a corner.
+- Posts below a porch roof get a beam between them, up to eight blocks apart, and cedar posts get braces. For posts under a steep roof lay a **Cedar Beam** or **White Beam** on top yourself.
+- Use a **Gutter** on a roof to hang it on the nearest eave, and on a gutter to carry on the way you look. It works on steep roofs and porch roofs, and turns around corners.
+- Use a **Downspout** on a gutter to start it, then on itself to lead it down. On the ground it ends in a splash block. Over a cauldron it fills it when it rains.
+- Gutters come in white, bronze and copper.
 
 ## Kitchens and bathrooms
 
@@ -118,3 +134,4 @@ Walls from older worlds take cables and pipes too, once one side is pried open.
 - Cabinets, sinks, toilets and tubs are drawn from code in the same way. `CabinetLook` finds the corners and the sides that show, `CabinetModel`, `FixtureModel` and `ApplianceModel` build the quads, and `Pottery` shapes the round parts out of rings. `LightAcross` keeps the light even where the two halves of a tub meet. `StoveRenderer` draws what changes on a stove in use: burners, pans, food, knobs and the clock. `DishwasherRenderer` draws the display and what is on the racks.
 - The build downloads BuildCraft Reborn from its GitHub releases, and `runClient` includes it.
 - Roof blocks save nothing but their state as stairs, their covering and their soffit. `RoofShape` works out the slopes from the neighbours for both the game and the renderer. `RoofLook` decides which edges, boards and caps show, and `RoofMesher` builds the quads. The coverings are drawn flat in `tools/relief.py` and laid on the slopes from `models/block/roof.json`.
+- Porch roofs save the way they rise and which quarter of the block they are in. `PorchRoofs` works out the same slopes as `RoofShape`, and `RoofMesher` builds them as a steep roof and then lowers every point to the flatter slope. `Posts` finds the beams between posts, `Gutters` the eaves. A block's shape must not depend on a neighbour that asks back for its own.

@@ -1,0 +1,8 @@
+{
+  "loader": "reikosbuilding:gutter",
+  "parent": "minecraft:block/block",
+  "textures": {
+    "metal": "reikosbuilding:block/bronze_gutter",
+    "particle": "reikosbuilding:block/bronze_gutter"
+  }
+}

@@ -3,11 +3,17 @@ package com.reiko.building.registry;
 import com.reiko.building.BuildingMod;
 import com.reiko.building.item.CableItem;
 import com.reiko.building.item.DampProofingItem;
+import com.reiko.building.item.DeckJoistsItem;
 import com.reiko.building.item.DeviceItem;
+import com.reiko.building.item.DownspoutItem;
 import com.reiko.building.item.FramingHammerItem;
+import com.reiko.building.item.GutterItem;
 import com.reiko.building.item.HintedBlockItem;
 import com.reiko.building.item.InspectionMeterItem;
+import com.reiko.building.item.LatticeItem;
 import com.reiko.building.item.LayerItem;
+import com.reiko.building.item.PorchRaftersItem;
+import com.reiko.building.item.PostItem;
 import com.reiko.building.item.PryBarItem;
 import com.reiko.building.item.RailingItem;
 import com.reiko.building.item.StairStringersItem;
@@ -22,6 +28,7 @@ import com.reiko.building.layer.Insulation;
 import com.reiko.building.layer.InteriorLayer;
 import com.reiko.building.layer.RoofLayer;
 import com.reiko.building.layer.SinkLayer;
+import com.reiko.building.layer.SkirtLayer;
 import com.reiko.building.layer.SoffitLayer;
 import com.reiko.building.layer.TubLayer;
 import com.reiko.building.roughin.Cable;
@@ -192,6 +199,29 @@ public final class ModItems {
     public static final DeferredItem<RailingItem> IRON_RAILING = railing(ModBlocks.IRON_RAILING);
     public static final DeferredItem<RailingItem> GLASS_RAILING = railing(ModBlocks.GLASS_RAILING);
 
+    // Decks and porches
+    public static final DeferredItem<DeckJoistsItem> DECK_JOISTS = ITEMS.registerItem("deck_joists", properties -> new DeckJoistsItem(ModBlocks.DECK_JOISTS.get(), properties));
+    public static final DeferredItem<LayerItem> TREATED_DECKING = layer("treated_decking", SoundEvents.WOOD_PLACE, FloorLayer.TREATED_DECKING);
+    public static final DeferredItem<LayerItem> CEDAR_DECKING = layer("cedar_decking", SoundEvents.WOOD_PLACE, FloorLayer.CEDAR_DECKING);
+    public static final DeferredItem<LayerItem> COMPOSITE_DECKING = layer("composite_decking", SoundEvents.WOOD_PLACE, FloorLayer.COMPOSITE_DECKING);
+    public static final DeferredItem<LatticeItem> WHITE_LATTICE = lattice(ModBlocks.WHITE_LATTICE, SkirtLayer.WHITE_LATTICE);
+    public static final DeferredItem<LatticeItem> CEDAR_LATTICE = lattice(ModBlocks.CEDAR_LATTICE, SkirtLayer.CEDAR_LATTICE);
+    public static final DeferredItem<PostItem> DECK_POST = post(ModBlocks.DECK_POST, "deck_post");
+    public static final DeferredItem<PostItem> CEDAR_POST = post(ModBlocks.CEDAR_POST, "porch_post");
+    public static final DeferredItem<PostItem> SQUARE_COLUMN = post(ModBlocks.SQUARE_COLUMN, "porch_post");
+    public static final DeferredItem<PostItem> ROUND_COLUMN = post(ModBlocks.ROUND_COLUMN, "porch_post");
+    public static final DeferredItem<HintedBlockItem> CEDAR_BEAM = hinted(ModBlocks.CEDAR_BEAM, "porch_beam");
+    public static final DeferredItem<HintedBlockItem> WHITE_BEAM = hinted(ModBlocks.WHITE_BEAM, "porch_beam");
+    public static final DeferredItem<PorchRaftersItem> PORCH_RAFTERS = ITEMS.registerItem("porch_rafters", properties -> new PorchRaftersItem(ModBlocks.PORCH_RAFTERS.get(), properties));
+
+    // Gutters
+    public static final DeferredItem<GutterItem> WHITE_GUTTER = gutter(ModBlocks.WHITE_GUTTER);
+    public static final DeferredItem<GutterItem> BRONZE_GUTTER = gutter(ModBlocks.BRONZE_GUTTER);
+    public static final DeferredItem<GutterItem> COPPER_GUTTER = gutter(ModBlocks.COPPER_GUTTER);
+    public static final DeferredItem<DownspoutItem> WHITE_DOWNSPOUT = downspout(ModBlocks.WHITE_DOWNSPOUT);
+    public static final DeferredItem<DownspoutItem> BRONZE_DOWNSPOUT = downspout(ModBlocks.BRONZE_DOWNSPOUT);
+    public static final DeferredItem<DownspoutItem> COPPER_DOWNSPOUT = downspout(ModBlocks.COPPER_DOWNSPOUT);
+
     private ModItems() {
     }
 
@@ -207,6 +237,22 @@ public final class ModItems {
 
     private static DeferredItem<HintedBlockItem> hinted(DeferredBlock<?> block, String... hints) {
         return ITEMS.registerItem(block.getId().getPath(), properties -> new HintedBlockItem(block.get(), properties, hints));
+    }
+
+    private static DeferredItem<LatticeItem> lattice(DeferredBlock<?> block, SkirtLayer layer) {
+        return ITEMS.registerItem(block.getId().getPath(), properties -> new LatticeItem(block.get(), layer, properties));
+    }
+
+    private static DeferredItem<PostItem> post(DeferredBlock<?> block, String hint) {
+        return ITEMS.registerItem(block.getId().getPath(), properties -> new PostItem(block.get(), properties, hint));
+    }
+
+    private static DeferredItem<GutterItem> gutter(DeferredBlock<?> block) {
+        return ITEMS.registerItem(block.getId().getPath(), properties -> new GutterItem(block.get(), properties));
+    }
+
+    private static DeferredItem<DownspoutItem> downspout(DeferredBlock<?> block) {
+        return ITEMS.registerItem(block.getId().getPath(), properties -> new DownspoutItem(block.get(), properties));
     }
 
     private static DeferredItem<RailingItem> railing(DeferredBlock<?> block) {

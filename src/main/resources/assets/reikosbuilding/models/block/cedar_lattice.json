@@ -1,0 +1,9 @@
+{
+  "loader": "reikosbuilding:lattice",
+  "parent": "minecraft:block/block",
+  "textures": {
+    "lattice": "reikosbuilding:block/cedar_lattice",
+    "frame": "reikosbuilding:block/cedar_lumber",
+    "particle": "reikosbuilding:block/cedar_lumber"
+  }
+}

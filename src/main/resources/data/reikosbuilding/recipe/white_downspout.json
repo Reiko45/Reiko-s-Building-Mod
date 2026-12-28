@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "DI",
+    " I",
+    " I"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "D": {
+      "tag": "c:dyes/white"
+    }
+  },
+  "result": {
+    "id": "reikosbuilding:white_downspout",
+    "count": 6
+  }
+}

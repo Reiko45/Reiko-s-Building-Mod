@@ -173,8 +173,9 @@ final class Polygons {
      * a gable wall runs up to its roof.
      *
      * @param floor where the bottom of the roof block is: 16 for a wall that draws its own top, 0 for the roof itself
+     * @param eaves the slopes that end in an eave within the block, one bit for each direction. The framing stops behind it
      */
-    static void carryUp(List<BakedQuad> quads, int slopes, double floor, double gap, double light, List<BakedQuad> out) {
+    static void carryUp(List<BakedQuad> quads, int slopes, int eaves, double floor, double gap, double light, List<BakedQuad> out) {
         for (Facet facet : Facet.of(slopes, 0, 0, 16, 16)) {
             for (BakedQuad quad : quads) {
                 double[][] corners = read(quad, 0, floor, 0);
@@ -183,6 +184,9 @@ final class Polygons {
                 }
                 // Under a slope that rises with s, y stays below s - gap.
                 double[] rise = rise(facet.uphill());
+                if ((eaves & 1 << facet.uphill().get2DDataValue()) != 0 && isBehindFinish(corners, rise)) {
+                    corners = clip(corners, 0, 2, rise[0], rise[1], RoofShape.EAVE_CUT - 0.9 - rise[2]);
+                }
                 if (corners.length > 0) {
                     double[][] lifted = new double[corners.length][];
                     for (int k = 0; k < corners.length; k++) {
@@ -194,6 +198,16 @@ final class Polygons {
                 write(quad, corners, light, out);
             }
         }
+    }
+
+    /** Whether a face of a wall starts at the framing, and not in the finish in front of it. */
+    private static boolean isBehindFinish(double[][] corners, double[] rise) {
+        for (double[] corner : corners) {
+            if (rise[0] * corner[0] + rise[1] * corner[2] + rise[2] < 1.99) {
+                return false;
+            }
+        }
+        return corners.length > 0;
     }
 
     /** Copies the faces that a neighbour turns towards a roof block, up to the given height. */

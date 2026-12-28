@@ -8,12 +8,19 @@ import com.reiko.building.block.BreakerPanelBlock;
 import com.reiko.building.block.CasedDoorBlock;
 import com.reiko.building.block.CeilingLightBlock;
 import com.reiko.building.block.ConcreteFormBlock;
+import com.reiko.building.block.DeckFrameBlock;
 import com.reiko.building.block.DishwasherBlock;
+import com.reiko.building.block.DownspoutBlock;
 import com.reiko.building.block.FloorFrameBlock;
 import com.reiko.building.block.FoundationBlock;
 import com.reiko.building.block.FridgeBlock;
+import com.reiko.building.block.GutterBlock;
+import com.reiko.building.block.LatticeBlock;
 import com.reiko.building.block.LightFixture;
 import com.reiko.building.block.PedestalSinkBlock;
+import com.reiko.building.block.PorchBeamBlock;
+import com.reiko.building.block.PorchRoofBlock;
+import com.reiko.building.block.PostBlock;
 import com.reiko.building.block.RailingBlock;
 import com.reiko.building.block.RangeHoodBlock;
 import com.reiko.building.block.RoofFrameBlock;
@@ -122,7 +129,37 @@ public final class ModBlocks {
     public static final DeferredBlock<RailingBlock> IRON_RAILING = railing("iron_railing", steel());
     public static final DeferredBlock<RailingBlock> GLASS_RAILING = railing("glass_railing", steel().sound(SoundType.GLASS));
 
+    // Decks and porches
+    public static final DeferredBlock<DeckFrameBlock> DECK_JOISTS = BLOCKS.registerBlock("deck_joists", DeckFrameBlock::new, wood().noOcclusion());
+    public static final DeferredBlock<LatticeBlock> WHITE_LATTICE = BLOCKS.registerBlock("white_lattice", LatticeBlock::new, wood().strength(0.6F, 3).noOcclusion());
+    public static final DeferredBlock<LatticeBlock> CEDAR_LATTICE = BLOCKS.registerBlock("cedar_lattice", LatticeBlock::new, wood().strength(0.6F, 3).noOcclusion());
+    public static final DeferredBlock<PostBlock> DECK_POST = post("deck_post", PostBlock.Kind.DECK);
+    public static final DeferredBlock<PostBlock> CEDAR_POST = post("cedar_post", PostBlock.Kind.CEDAR);
+    public static final DeferredBlock<PostBlock> SQUARE_COLUMN = post("square_column", PostBlock.Kind.SQUARE);
+    public static final DeferredBlock<PostBlock> ROUND_COLUMN = post("round_column", PostBlock.Kind.ROUND);
+    public static final DeferredBlock<PorchBeamBlock> CEDAR_BEAM = BLOCKS.registerBlock("cedar_beam", PorchBeamBlock::new, wood().noOcclusion());
+    public static final DeferredBlock<PorchBeamBlock> WHITE_BEAM = BLOCKS.registerBlock("white_beam", PorchBeamBlock::new, wood().noOcclusion());
+    public static final DeferredBlock<PorchRoofBlock> PORCH_RAFTERS = BLOCKS.registerBlock("porch_rafters", PorchRoofBlock::new, wood().noOcclusion().dynamicShape());
+
+    // Gutters
+    public static final DeferredBlock<GutterBlock> WHITE_GUTTER = gutter("white_gutter");
+    public static final DeferredBlock<GutterBlock> BRONZE_GUTTER = gutter("bronze_gutter");
+    public static final DeferredBlock<GutterBlock> COPPER_GUTTER = gutter("copper_gutter");
+    public static final DeferredBlock<DownspoutBlock> WHITE_DOWNSPOUT = BLOCKS.registerBlock("white_downspout", DownspoutBlock::new, fixture());
+    public static final DeferredBlock<DownspoutBlock> BRONZE_DOWNSPOUT = BLOCKS.registerBlock("bronze_downspout", DownspoutBlock::new, fixture());
+    public static final DeferredBlock<DownspoutBlock> COPPER_DOWNSPOUT = BLOCKS.registerBlock("copper_downspout", DownspoutBlock::new, fixture());
+
     private ModBlocks() {
+    }
+
+    /** A post holds up the railings beside it, so its shape depends on them. */
+    private static DeferredBlock<PostBlock> post(String name, PostBlock.Kind kind) {
+        return BLOCKS.registerBlock(name, p -> new PostBlock(kind, p), wood().noOcclusion().dynamicShape());
+    }
+
+    /** Where a gutter hangs depends on the roof behind it. */
+    private static DeferredBlock<GutterBlock> gutter(String name) {
+        return BLOCKS.registerBlock(name, GutterBlock::new, fixture().dynamicShape());
     }
 
     private static DeferredBlock<WallFrameBlock> wall(String name, Kind kind, Properties properties) {

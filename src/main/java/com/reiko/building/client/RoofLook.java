@@ -4,6 +4,7 @@ import com.reiko.building.block.RoofFrameBlock;
 import com.reiko.building.block.WallFrameBlock;
 import com.reiko.building.layer.RoofLayer;
 import com.reiko.building.layer.SoffitLayer;
+import com.reiko.building.porch.Posts;
 import com.reiko.building.roof.RoofShape;
 import com.reiko.building.roof.RoofShape.Base;
 import com.reiko.building.roof.RoofShape.Edge;
@@ -12,6 +13,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.core.BlockPos;
@@ -32,8 +34,9 @@ import net.neoforged.neoforge.client.model.data.ModelData;
  * @param phase    where the courses start, as a block is one and a half pictures long down the slope
  * @param variant  which painting of the covering to use
  * @param darkness how much darker than the open air it is behind each side, two bits each
+ * @param low      what makes it a low porch roof, or null for a steep one
  */
-record RoofLook(RoofLayer cover, SoffitLayer soffit, RoofShape shape, boolean upsideDown, long sides, int phase, int variant, int darkness) {
+record RoofLook(RoofLayer cover, SoffitLayer soffit, RoofShape shape, boolean upsideDown, long sides, int phase, int variant, int darkness, @Nullable Low low) {
     /** A free edge along the slope, for a trim board. */
     static final int RAKE = 1;
     /** Close the side under the roof. */
@@ -54,16 +57,32 @@ record RoofLook(RoofLayer cover, SoffitLayer soffit, RoofShape shape, boolean up
     /** The top of the rafters rests against a wall, on a board that is fixed to it. */
     static final int LEDGER = 256;
 
+    /** A low roof goes on under the eave of the main roof above it. */
+    static final int TUCKED = 512;
+
+    /** Metal over the joint of a low roof with a wall. */
+    static final int FLASHING = 1024;
+
+    /** @param step the quarter of the block that the roof is in */
+    record Low(int step, List<Beam> beams) {
+    }
+
+    /** A beam over the posts below, with its height in the block. */
+    record Beam(Posts.Wood wood, Direction.Axis axis, double across, double from, double to, double bottom, double top, boolean lowEnd, boolean highEnd) {
+    }
+
     /** In the inventory: one framed piece of roof rising south, with boards all around so that it reads at that size. */
     static final RoofLook ITEM = new RoofLook(RoofLayer.RAFTERS, SoffitLayer.NONE, new RoofShape(0, Base.OPEN, 1 << Direction.SOUTH.get2DDataValue(), false), false,
-            at(Direction.SOUTH, RIDGE) | at(Direction.WEST, RAKE) | at(Direction.EAST, RAKE), 0, 0, 0);
+            at(Direction.SOUTH, RIDGE) | at(Direction.WEST, RAKE) | at(Direction.EAST, RAKE), 0, 0, 0, null);
+    static final RoofLook LOW_ITEM = new RoofLook(RoofLayer.RAFTERS, SoffitLayer.NONE, new RoofShape(0, Base.OPEN, 1 << Direction.SOUTH.get2DDataValue(), false), false,
+            at(Direction.SOUTH, RIDGE) | at(Direction.WEST, RAKE) | at(Direction.EAST, RAKE), 0, 0, 0, new Low(1, List.of()));
     private static final double[] LIGHT = {1, 0.75, 0.5, 0.3};
 
     boolean has(Direction side, int what) {
         return (sides & at(side, what)) != 0;
     }
 
-    private static long at(Direction side, int what) {
+    static long at(Direction side, int what) {
         return (long) what << 16 * side.get2DDataValue();
     }
 
@@ -148,14 +167,14 @@ record RoofLook(RoofLayer cover, SoffitLayer soffit, RoofShape shape, boolean up
                     if (!wall || !Block.shouldRenderFace(below, level, under, side, under.relative(side))) {
                         boolean back = edge == Edge.HIGH;
                         double drop = (what & STEP) != 0 ? RoofShape.THICKNESS : RoofMesher.DECK;
-                        Polygons.carryUp(quads(level, under, below, side), shape.slopes(), 0, drop, back ? 1 : LIGHT[dark],
+                        Polygons.carryUp(quads(level, under, below, side), shape.slopes(), 0, 0, drop, back ? 1 : LIGHT[dark],
                                 borrowed.computeIfAbsent(back ? side : null, key -> new ArrayList<>()));
                     }
                 }
             }
             sides |= at(side, what);
         }
-        RoofLook look = new RoofLook(cover, soffit, shape, upsideDown, sides, phase, variant, darkness);
+        RoofLook look = new RoofLook(cover, soffit, shape, upsideDown, sides, phase, variant, darkness, null);
         if (shape.base() == Base.BOXED) {
             for (Direction side : Direction.Plane.HORIZONTAL) {
                 if (look.has(side, FILL)) {
@@ -203,7 +222,7 @@ record RoofLook(RoofLayer cover, SoffitLayer soffit, RoofShape shape, boolean up
         }
         Base base = shape.base() == Base.OPEN || shape.base() == Base.BOXED && soffit != SoffitLayer.NONE ? shape.base()
                 : shape.base() == Base.BOXED ? Base.OPEN : Base.SEATED;
-        return new RoofLook(RoofLayer.RAFTERS, soffit, new RoofShape(shape.slopes(), base, shape.eaves(), shape.reach()), false, sides, phase, 0, 0);
+        return new RoofLook(RoofLayer.RAFTERS, soffit, new RoofShape(shape.slopes(), base, shape.eaves(), shape.reach()), false, sides, phase, 0, 0, null);
     }
 
     /** Whether a block other than a roof covers a whole side of the block next to it. */
@@ -212,7 +231,7 @@ record RoofLook(RoofLayer cover, SoffitLayer soffit, RoofShape shape, boolean up
     }
 
     /** Whether a side of the roof meets a wall, where boards on the outside would lie in the face of it. */
-    private static boolean isAgainst(BlockAndTintGetter level, BlockPos pos, BlockState state, Direction toward) {
+    static boolean isAgainst(BlockAndTintGetter level, BlockPos pos, BlockState state, Direction toward) {
         return !(state.getBlock() instanceof RoofFrameBlock) && (hides(level, pos, state, toward.getOpposite()) || state.isFaceSturdy(level, pos, toward.getOpposite()));
     }
 

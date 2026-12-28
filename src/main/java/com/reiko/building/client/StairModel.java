@@ -83,6 +83,7 @@ public record StairModel(List<String> textures) implements IUnbakedGeometry<Stai
                 case OAK_HARDWOOD -> new Finish("oak_tread", "vinyl", 1, 0.3, 0.5, false);
                 case WALNUT_HARDWOOD -> new Finish("walnut_tread", "vinyl", 1, 0.3, 0.5, false);
                 case GRAY_CARPET, BEIGE_CARPET -> new Finish(look.steps().getSerializedName(), look.steps().getSerializedName(), 0.8, 0.55, 0, false);
+                case TREATED_DECKING, CEDAR_DECKING, COMPOSITE_DECKING -> new Finish(look.steps().getSerializedName(), Decking.lumber(look.steps()), 0.8, 0.2, 0.5, false);
                 case CERAMIC_TILE, MARBLE_TILE -> new Finish(look.steps().getSerializedName(), look.steps().getSerializedName(), 0, 0, 0, true);
             };
         }
@@ -113,6 +114,8 @@ public record StairModel(List<String> textures) implements IUnbakedGeometry<Stai
         private final double shade;
         private final double depth;
         private final String frame;
+        /** The parts that finished stairs hide. */
+        private final String rough;
 
         private Mesher(StairLook look, Function<String, TextureAtlasSprite> sprites) {
             this.look = look;
@@ -123,7 +126,8 @@ public record StairModel(List<String> textures) implements IUnbakedGeometry<Stai
             under = look.resting() ? out.flat() : out.below();
             shade = look.resting() ? 0.75 : 1;
             depth = look.isClosedBelow() ? CLOSED : BARE;
-            frame = look.isFinished() ? "vinyl" : "lumber";
+            frame = look.steps().isDecking() ? Decking.lumber(look.steps()) : look.isFinished() ? "vinyl" : "lumber";
+            rough = look.steps().isDecking() ? frame : "lumber";
         }
 
         private TextureAtlasSprite sprite(String name) {
@@ -199,7 +203,7 @@ public record StairModel(List<String> textures) implements IUnbakedGeometry<Stai
         }
 
         private void inside(Face toward, double a, double from, double to, double top) {
-            wood.piece(look.hasSteps() ? under : out.flat(), sprite("lumber"), look.hasSteps() ? shade : 0.9, toward,
+            wood.piece(look.hasSteps() ? under : out.flat(), sprite(rough), look.hasSteps() ? shade : 0.9, toward,
                     diagonal(a, from, to, bottom(from), bottom(to), top));
         }
 
@@ -245,6 +249,7 @@ public record StairModel(List<String> textures) implements IUnbakedGeometry<Stai
         private void step(double k) {
             TextureAtlasSprite tread = sprite(finish.tread);
             TextureAtlasSprite riser = sprite(finish.riser);
+            String rear = look.steps().isDecking() ? finish.riser : "subfloor";
             double top = k + 8;
             double bottom = top - TREAD;
             double nose = k - finish.nose;
@@ -255,15 +260,22 @@ public record StairModel(List<String> textures) implements IUnbakedGeometry<Stai
             double a1 = look.right().clear() ? 16 + finish.past : 16;
 
             // Smooth lighting turns black where a face reaches out of its block, so what sticks out is lit evenly.
-            wood.board(tread, Grain.ACROSS, 0, bottom, k, 16, top, back, Face.UP);
-            wood.block(out.flat(), tread, Grain.ACROSS, 1, a0, bottom, nose + finish.round, a1, top, k, Face.UP);
+            if (look.steps().isDecking()) {
+                // Two boards to a tread, with the joint between them. Their edges have no joints.
+                wood.smooth(tread, Face.UP, boards(0, 16, k, back, top, nose));
+                wood.piece(out.flat(), tread, 1, Face.UP, boards(a0, a1, nose + finish.round, k, top, nose));
+                tread = riser;
+            } else {
+                wood.board(tread, Grain.ACROSS, 0, bottom, k, 16, top, back, Face.UP);
+                wood.block(out.flat(), tread, Grain.ACROSS, 1, a0, bottom, nose + finish.round, a1, top, k, Face.UP);
+            }
             wood.block(out.flat(), tread, Grain.ALONG, 1, a0, bottom, k, 0, top, back, Face.UP);
             wood.block(out.flat(), tread, Grain.ALONG, 1, 16, bottom, k, a1, top, back, Face.UP);
             if (finish.round > 0) {
                 wood.piece(out.flat(), tread, 1, Face.UP, wood.at(a0, top - finish.round, nose, a0, nose + 8), wood.at(a1, top - finish.round, nose, a1, nose + 8),
                         wood.at(a1, top, nose + finish.round, a1, nose + 8.5), wood.at(a0, top, nose + finish.round, a0, nose + 8.5));
             }
-            wood.block(out.flat(), sprite(finish.edging ? "steel" : finish.tread), Grain.ACROSS, 1, a0, bottom, nose, a1, top - finish.round, nose, Face.FRONT);
+            wood.block(out.flat(), finish.edging ? sprite("steel") : tread, Grain.ACROSS, 1, a0, bottom, nose, a1, top - finish.round, nose, Face.FRONT);
             wood.block(out.flat(), tread, Grain.ACROSS, 1, a0, bottom, nose, a1, bottom, k, Face.DOWN);
             if (finish.edging) {
                 wood.block(out.flat(), sprite("steel"), Grain.ACROSS, 1, a0, top + 0.03, nose, a1, top + 0.03, nose + 0.4, Face.UP);
@@ -290,22 +302,27 @@ public record StairModel(List<String> textures) implements IUnbakedGeometry<Stai
             }
             wood.board(riser, Grain.ACROSS, 0, k, k, 16, bottom, k, Face.FRONT);
             if (k > 0 && look.ends()) {
-                wood.board(sprite(look.isFinished() ? "vinyl" : "subfloor"), Grain.ACROSS, 0, bottom, 16, 16, top, 16, Face.BACK);
+                wood.board(sprite(look.isFinished() ? "vinyl" : rear), Grain.ACROSS, 0, bottom, 16, 16, top, 16, Face.BACK);
             }
             if (!look.isClosedBelow()) {
                 // The riser goes down past the back of the tread below it.
                 double foot = k > 0 ? k - TREAD : look.resting() ? 0 : -TREAD;
-                wood.block(under, sprite("subfloor"), Grain.ACROSS, shade, 0, foot, k, 16, bottom, k + RISER, Face.BACK);
+                wood.block(under, sprite(rear), Grain.ACROSS, shade, 0, foot, k, 16, bottom, k + RISER, Face.BACK);
                 if (k == 0 && !look.resting()) {
-                    wood.block(under, sprite("subfloor"), Grain.ACROSS, shade, 0, foot, k, 16, foot, k + RISER, Face.DOWN);
+                    wood.block(under, sprite(rear), Grain.ACROSS, shade, 0, foot, k, 16, foot, k + RISER, Face.DOWN);
                 }
-                wood.block(under, sprite("subfloor"), Grain.ACROSS, shade, 0, bottom, k + RISER, 16, bottom, back, Face.DOWN);
+                wood.block(under, sprite(rear), Grain.ACROSS, shade, 0, bottom, k + RISER, 16, bottom, back, Face.DOWN);
             }
+        }
+
+        /** The top of the boards from one place along the stairs to another, with the first joint a board's width from the nose. */
+        private double[][] boards(double a0, double a1, double from, double to, double top, double nose) {
+            return new double[][] {wood.at(a0, top, from, a0, from - nose), wood.at(a1, top, from, a1, from - nose), wood.at(a1, top, to, a1, to - nose), wood.at(a0, top, to, a0, to - nose)};
         }
 
         /** The end of a tread and of the riser under it. */
         private void end(Face toward, double a, double side, double k, double back) {
-            TextureAtlasSprite tread = sprite(finish.tread);
+            TextureAtlasSprite tread = sprite(look.steps().isDecking() ? finish.riser : finish.tread);
             TextureAtlasSprite riser = sprite(finish.riser);
             double top = k + 8;
             double bottom = top - TREAD;

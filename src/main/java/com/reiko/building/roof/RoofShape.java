@@ -2,9 +2,11 @@ package com.reiko.building.roof;
 
 import com.reiko.building.block.Assembly;
 import com.reiko.building.block.FloorFrameBlock;
+import com.reiko.building.block.GutterBlock;
 import com.reiko.building.block.RoofFrameBlock;
 import com.reiko.building.block.WallFrameBlock;
 import com.reiko.building.block.WindowBlock;
+import com.reiko.building.porch.PorchRoofs;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.BlockPos;
@@ -133,7 +135,17 @@ public record RoofShape(int slopes, Base base, int eaves, boolean reach) {
         boolean held = holds(level, pos.below(), Direction.UP);
         int eaves = eaves(level, pos, slopes);
         Base base = base(level, pos, state, slopes, held, eaves);
-        return new RoofShape(slopes, base, eaves, eaves != 0 && base != Base.BOXED && reaches(level, pos, slopes, held));
+        return new RoofShape(slopes, base, eaves, eaves != 0 && base != Base.BOXED && reaches(level, pos, slopes, held) && !isOverPorch(level, pos, eaves));
+    }
+
+    /** A porch roof against the wall right below takes the place of the overhang. */
+    private static boolean isOverPorch(BlockGetter level, BlockPos pos, int eaves) {
+        for (Direction uphill : SIDES) {
+            if ((eaves & bit(uphill)) != 0 && PorchRoofs.meetsBelow(level, pos, uphill)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -310,7 +322,8 @@ public record RoofShape(int slopes, Base base, int eaves, boolean reach) {
         return pack(terms);
     }
 
-    private static int pack(int... terms) {
+    /** The slopes that show where sets of slopes cut each other off, as in {@link #terms}. */
+    public static int pack(int... terms) {
         int slopes = 0;
         for (int i = 0; i < 8; i++) {
             double best = -1;
@@ -425,6 +438,10 @@ public record RoofShape(int slopes, Base base, int eaves, boolean reach) {
         Block block = state.getBlock();
         if (block instanceof RoofFrameBlock) {
             return side == Direction.UP;
+        }
+        if (block instanceof GutterBlock) {
+            // Its shape goes by that of the roof, so asking for it would go back and forth between the two.
+            return false;
         }
         return block instanceof WallFrameBlock || block instanceof WindowBlock || block instanceof FloorFrameBlock
                 || Block.isFaceFull(state.getCollisionShape(level, pos), side);

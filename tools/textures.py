@@ -214,6 +214,37 @@ def tabs(w, h):
     return [(x + (y // h % 2) * w // 2, y, w - 1, h) for y in range(0, N, h) for x in range(0, N, w)]
 
 
+def decking(name, dark, light, contrast=1.0, vary=.06):
+    """Three boards to a block with open joints between them, each held by a pair of screws at every joist."""
+    a, height = np.zeros((N, N, 3)), np.ones((N, N))
+    for k, (y, h) in enumerate(((0, 21), (21, 21), (42, 22))):
+        a[y:y + h] = wood(f"{name}{k}", dark, light, 1 if contrast > .5 else 0, contrast)[y:y + h] * (1 + rng(f"{name} tone {k}").normal(0, vary))
+        height[y + h - 2:y + h] = 0
+        height[y + h - 3] = height[y] = .6
+    a = lit(a, height, .2, 0)
+    a[height == 0] *= .22
+    for y in (0, 21, 42):
+        for x in (15, 47):
+            for dy in (5, 14):
+                a[y + dy, x] = np.array((86, 82, 76)) if contrast > .5 else a[y + dy, x] * .8
+    return a
+
+
+def lattice(name, color):
+    """Slats that cross at right angles. What lies between them is clear."""
+    r = rng(name)
+    yy, xx = np.mgrid[0:N, 0:N] + .5
+    a = np.zeros((N, N, 4))
+    a[..., :3] = np.array(color, float) * .8
+    for turn, tone in ((xx - yy, .88), (xx + yy, 1.0)):
+        at = turn % 16
+        slat = at < 7
+        light = tone * np.where(at < 1, 1.08, np.where(at > 6, .74, 1)) * (1 + .03 * field(r, 3))
+        a[slat, :3] = (np.array(color, float) * light[..., None])[slat]
+        a[slat, 3] = 255
+    return a
+
+
 def osb(name):
     """Hundreds of overlapping wood strands, each a little lighter or darker and casting an edge."""
     r = rng(name)
@@ -419,6 +450,12 @@ def make(paints):
     # Treads and handrails are single planed boards.
     t["oak_tread"] = wood("oak tread", (166, 114, 64), (208, 158, 98), 0, .8, rings=4)
     t["walnut_tread"] = wood("walnut tread", (78, 50, 33), (124, 84, 56), 0, .85, rings=4)
+    # Outdoors: pressure-treated pine keeps a green tinge, and the composite is moulded, so its grain is faint.
+    for n, dark, light, contrast in (("treated", (156, 136, 98), (194, 175, 132), .9), ("cedar", (148, 94, 60), (192, 136, 92), 1.0), ("composite", (122, 121, 121), (154, 152, 150), .45)):
+        t[n + "_decking"] = decking(n + " decking", dark, light, contrast, .06 if contrast > .5 else .012)
+        t[n + "_lumber"] = wood(n + " lumber", dark, light, 0, contrast * .9, rings=4)
+    t["white_lattice"] = lattice("white lattice", (240, 241, 240))
+    t["cedar_lattice"] = lattice("cedar lattice", (184, 122, 78))
     t["gray_carpet"] = carpet("gc", (146, 146, 151))
     t["beige_carpet"] = carpet("bc", (208, 193, 166))
     t["ceramic_tile"] = masonry("ct", TILE, [(208, 198, 182), (202, 191, 174), (214, 204, 188)], (150, 144, 136), 2, .035, 9, variation=.015)
@@ -537,6 +574,8 @@ def fixtures():
     t["black_metal"] = metal("black", (30, 31, 34), (46, 47, 51), (66, 68, 72))
     t["copper_pipe"] = metal("copper", (150, 82, 50), (194, 116, 76), (226, 156, 112))
     t["bronze"] = tint((190, 156, 84), 1 + .05 * fractal(rng("bronze"), 6, 3))
+    t["bronze_gutter"] = metal("bronze gutter", (54, 44, 36), (72, 59, 49), (92, 77, 65))
+    t["copper_gutter"] = ramp(.5 + .05 * field(rng("copper gutter"), 7) + .02 * field(rng("copper gutter 2"), 1.5), (150, 88, 66), (194, 122, 94), (226, 162, 134))
     t["valve_red"] = metal("valve", (150, 26, 24), (190, 38, 34), (214, 66, 58))
     t["enamel"] = metal("enamel", (124, 129, 133), (146, 151, 155), (160, 165, 169))
     t["box_blue"] = metal("box", (30, 72, 138), (44, 94, 170), (70, 122, 196))

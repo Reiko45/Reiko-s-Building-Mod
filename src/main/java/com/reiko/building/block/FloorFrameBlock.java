@@ -26,7 +26,7 @@ public class FloorFrameBlock extends CavityFrameBlock {
     public static final MapCodec<FloorFrameBlock> CODEC = simpleCodec(FloorFrameBlock::new);
     /** The direction the joists run. */
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
-    public static final EnumProperty<FloorLayer> FLOOR = EnumProperty.create("floor", FloorLayer.class);
+    public static final EnumProperty<FloorLayer> FLOOR = EnumProperty.create("floor", FloorLayer.class, FloorLayer::isIndoors);
     public static final EnumProperty<CeilingLayer> CEILING = EnumProperty.create("ceiling", CeilingLayer.class);
 
     private static final List<EnumProperty<?>> SURFACES = List.of(FLOOR, CEILING);

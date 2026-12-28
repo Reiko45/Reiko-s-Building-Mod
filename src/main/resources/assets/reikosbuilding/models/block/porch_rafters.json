@@ -1,0 +1,12 @@
+{
+  "loader": "reikosbuilding:roof",
+  "parent": "minecraft:block/block",
+  "low": true,
+  "caps": {},
+  "panels": {},
+  "textures": {
+    "lumber": "reikosbuilding:block/lumber",
+    "lumber_vertical": "reikosbuilding:block/lumber_vertical",
+    "particle": "reikosbuilding:block/lumber"
+  }
+}

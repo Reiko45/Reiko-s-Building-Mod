@@ -2,8 +2,10 @@ package com.reiko.building.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.reiko.building.block.PorchRoofBlock;
 import com.reiko.building.block.RoofFrameBlock;
 import com.reiko.building.client.Polygons.Facet;
+import com.reiko.building.porch.PorchRoofs;
 import com.reiko.building.roof.RoofShape;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderType;
@@ -23,12 +25,13 @@ final class RoofOutline {
         Level level = Minecraft.getInstance().level;
         BlockPos pos = event.getTarget().getBlockPos();
         BlockState state = level == null ? null : level.getBlockState(pos);
-        if (state == null || !(state.getBlock() instanceof RoofFrameBlock) || !level.getWorldBorder().isWithinBounds(pos)) {
+        boolean low = state != null && PorchRoofs.isRoof(state);
+        if (state == null || !low && !(state.getBlock() instanceof RoofFrameBlock) || !level.getWorldBorder().isWithinBounds(pos)) {
             return;
         }
         event.setCanceled(true);
-        RoofShape shape = RoofShape.of(level, pos, state);
-        boolean upsideDown = state.getValue(RoofFrameBlock.HALF) == Half.TOP;
+        RoofShape shape = low ? PorchRoofs.shape(level, pos, state) : RoofShape.of(level, pos, state);
+        boolean upsideDown = !low && state.getValue(RoofFrameBlock.HALF) == Half.TOP;
         // Clear of the shingles, which would hide parts of the lines.
         double raised = state.getValue(RoofFrameBlock.COVER).stage() == 3 ? 1.3 : 0.05;
         double thickness = shape.base().isClosed() ? 16 : RoofShape.THICKNESS;
@@ -40,11 +43,23 @@ final class RoofOutline {
             for (int k = 0; k < outline.length; k++) {
                 double[] a = facet.point(outline[k], raised);
                 double[] b = facet.point(outline[(k + 1) % outline.length], raised);
+                if (low) {
+                    lower(state, a, outline[k][1]);
+                    lower(state, b, outline[(k + 1) % outline.length][1]);
+                }
                 line(lines, pose, offset, a, b, upsideDown);
                 if (!isOnRim(a, b)) {
                     continue;
                 }
                 double under = raised + thickness;
+                if (low) {
+                    double[] underA = {a[0], a[1] - under, a[2]};
+                    line(lines, pose, offset, underA, new double[] {b[0], b[1] - under, b[2]}, false);
+                    if (isCorner(a)) {
+                        line(lines, pose, offset, a, underA, false);
+                    }
+                    continue;
+                }
                 double[] underA = {a[0], Math.max(0, a[1] - under), a[2]};
                 double[] underB = {b[0], Math.max(0, b[1] - under), b[2]};
                 if ((a[1] - under) * (b[1] - under) < 0) {
@@ -60,6 +75,11 @@ final class RoofOutline {
                 }
             }
         }
+    }
+
+    /** Brings a point of a steep roof down to the slope of a porch roof. */
+    private static void lower(BlockState state, double[] point, double height) {
+        point[1] += 4 * state.getValue(PorchRoofBlock.STEP) + height / PorchRoofs.ROWS - height;
     }
 
     private static boolean isOnRim(double[] a, double[] b) {

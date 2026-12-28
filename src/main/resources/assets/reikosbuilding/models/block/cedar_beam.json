@@ -1,0 +1,8 @@
+{
+  "loader": "reikosbuilding:beam",
+  "parent": "minecraft:block/block",
+  "textures": {
+    "beam": "reikosbuilding:block/cedar_lumber",
+    "particle": "reikosbuilding:block/cedar_lumber"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "parent": "reikosbuilding:block/bronze_gutter",
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        -4.7,
+        2.3,
+        0
+      ],
+      "scale": [
+        0.625,
+        0.625,
+        0.625
+      ]
+    }
+  }
+}

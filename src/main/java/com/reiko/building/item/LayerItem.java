@@ -49,6 +49,11 @@ public class LayerItem extends Item implements FrameTool {
         }
     }
 
+    /** For a layer whose item is also a block of its own. */
+    static void salvageAs(BuildLayer layer, Item item) {
+        SALVAGE.put(layer, item);
+    }
+
     @Nullable
     public static Item salvageFor(BuildLayer layer) {
         return SALVAGE.get(layer.salvage());
@@ -73,7 +78,7 @@ public class LayerItem extends Item implements FrameTool {
             EnumProperty<?> property = layer instanceof Insulation && assembly.hasCavity(state)
                     ? Assembly.INSULATION
                     : assembly.surfaceFor(layer, level, pos, state, context.getClickedFace(), local);
-            if (property == null || !property.getValueClass().isInstance(layer)) {
+            if (property == null || !property.getPossibleValues().contains(layer)) {
                 continue;
             }
             Component problem = problemWith(assembly, state, property, layer);

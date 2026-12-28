@@ -1,0 +1,8 @@
+{
+  "loader": "reikosbuilding:beam",
+  "parent": "minecraft:block/block",
+  "textures": {
+    "beam": "reikosbuilding:block/vinyl",
+    "particle": "reikosbuilding:block/vinyl"
+  }
+}

@@ -4,6 +4,7 @@ import com.reiko.building.block.EdgeBlock;
 import com.reiko.building.block.RailingBlock;
 import com.reiko.building.block.RoofFrameBlock;
 import com.reiko.building.block.StairFrameBlock;
+import com.reiko.building.porch.Posts;
 import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nullable;
@@ -41,6 +42,10 @@ public final class Railings {
         NEXT_POST,
         /** Stops against a wall. */
         STOPPED,
+        /** Runs into a porch post in the next block, which stands right at this one, in the middle, or at the far side. */
+        NEAR_COLUMN,
+        MIDDLE_COLUMN,
+        FAR_COLUMN,
         /** The bare end of a handrail on a wall. */
         FREE
     }
@@ -146,6 +151,10 @@ public final class Railings {
         }
         if (isOn(level, next.above(), side) && slope(level, next.above(), side) == toward) {
             return End.NEXT_POST;
+        }
+        double gap = mounted ? -1 : Posts.gapTo(level, next, side, toward);
+        if (gap >= 0) {
+            return gap < 3 ? End.NEAR_COLUMN : gap < 8 ? End.MIDDLE_COLUMN : End.FAR_COLUMN;
         }
         if (isWall(level, next, toward.getOpposite())) {
             return End.STOPPED;

@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import com.reiko.building.client.Joinery.Face;
 import com.reiko.building.client.Joinery.Grain;
 import com.reiko.building.client.Joinery.Quads;
+import com.reiko.building.porch.Posts;
 import com.reiko.building.stairs.Railings;
 import com.reiko.building.stairs.Railings.End;
 import com.reiko.building.stairs.Railings.Kind;
@@ -95,6 +96,8 @@ public record RailingModel(List<String> textures, Filling filling, boolean botto
         private static final double[][] BOTTOM_RAIL = {{-0.7, 0}, {0.7, 0}, {0.7, 1}, {-0.7, 1}};
         private static final double[][] ON_WALL = {{-0.55, -1.6}, {0.55, -1.6}, {0.9, -1.1}, {0.9, -0.5}, {0.55, 0}, {-0.55, 0}, {-0.9, -0.5}, {-0.9, -1.1}};
         private static final double POST = 3;
+        /** How far a rail goes into the side of a porch post. */
+        private static final double INTO = 0.6;
 
         private final RailingModel style;
         private final Rail rail;
@@ -137,8 +140,15 @@ public record RailingModel(List<String> textures, Filling filling, boolean botto
             return switch (end) {
                 case POST, SHARED_POST -> -POST / 2;
                 case CORNER, NEXT_POST -> POST / 2;
+                case NEAR_COLUMN -> Posts.WIDE - Posts.HALF + INTO;
+                case MIDDLE_COLUMN -> 8 - Posts.HALF + INTO;
+                case FAR_COLUMN -> 16 - Posts.WIDE - Posts.HALF + INTO;
                 default -> 0;
             };
+        }
+
+        private static boolean isColumn(End end) {
+            return end == End.NEAR_COLUMN || end == End.MIDDLE_COLUMN || end == End.FAR_COLUMN;
         }
 
         private void build() {
@@ -167,10 +177,11 @@ public record RailingModel(List<String> textures, Filling filling, boolean botto
                 wood.rail(sprites.apply("baluster"), middle, BOTTOM_RAIL, path(from, to, 1), false, false);
             }
             if (style.filling == Filling.GLASS) {
-                glass(from > 0 ? POST - 0.3 : 0.15, to < 16 ? 16 - POST + 0.3 : 15.85);
+                glass(from > 0 ? POST - 0.3 : isColumn(rail.low()) ? from : 0.15, to < 16 ? 16 - POST + 0.3 : isColumn(rail.high()) ? to : 15.85);
                 return;
             }
-            for (int k = 0; k < 4; k++) {
+            // Up to three more on each side, over to a porch post.
+            for (int k = -3; k < 7; k++) {
                 double f = 2 + 4 * k;
                 if (f > from + 1 && f < to - 1) {
                     baluster(f, k);

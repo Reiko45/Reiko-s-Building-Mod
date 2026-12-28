@@ -1,0 +1,11 @@
+{
+  "loader": "reikosbuilding:post",
+  "parent": "minecraft:block/block",
+  "kind": "deck",
+  "textures": {
+    "treated_lumber": "reikosbuilding:block/treated_lumber",
+    "concrete": "reikosbuilding:block/concrete",
+    "steel": "reikosbuilding:block/steel",
+    "particle": "reikosbuilding:block/treated_lumber"
+  }
+}

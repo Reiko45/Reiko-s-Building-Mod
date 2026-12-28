@@ -43,6 +43,12 @@ public class BuildingModClient {
         event.register(ResourceLocation.fromNamespaceAndPath(BuildingMod.MODID, "cabinet"), new CabinetModel.Loader());
         event.register(ResourceLocation.fromNamespaceAndPath(BuildingMod.MODID, "fixture"), new FixtureModel.Loader());
         event.register(ResourceLocation.fromNamespaceAndPath(BuildingMod.MODID, "appliance"), new ApplianceModel.Loader());
+        event.register(ResourceLocation.fromNamespaceAndPath(BuildingMod.MODID, "deck"), new DeckModel.Loader());
+        event.register(ResourceLocation.fromNamespaceAndPath(BuildingMod.MODID, "post"), new PostModel.Loader());
+        event.register(ResourceLocation.fromNamespaceAndPath(BuildingMod.MODID, "beam"), new BeamModel.Loader());
+        event.register(ResourceLocation.fromNamespaceAndPath(BuildingMod.MODID, "lattice"), new LatticeModel.Loader());
+        event.register(ResourceLocation.fromNamespaceAndPath(BuildingMod.MODID, "gutter"), new GutterModel.Loader());
+        event.register(ResourceLocation.fromNamespaceAndPath(BuildingMod.MODID, "downspout"), new DownspoutModel.Loader());
     }
 
     /**

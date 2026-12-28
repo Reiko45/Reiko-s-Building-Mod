@@ -40,13 +40,13 @@ public class RailingBlock extends EdgeBlock {
         return shape;
     }
 
-    /** A handrail on a wall is too narrow to be in the way. */
     /** Nothing can lean on a railing. Asking for its shape here would also go back and forth between two railings side by side. */
     @Override
     protected VoxelShape getBlockSupportShape(BlockState state, BlockGetter level, BlockPos pos) {
         return Shapes.empty();
     }
 
+    /** A handrail on a wall is too narrow to be in the way. */
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         VoxelShape shape = Shapes.empty();
@@ -58,9 +58,14 @@ public class RailingBlock extends EdgeBlock {
         return shape;
     }
 
+    /** Where a level railing stands. */
+    static VoxelShape edge(Direction side, double low, double high) {
+        return StairFrameBlock.slice(side, 16 - THICKNESS, 16, low, high);
+    }
+
     /** One edge of the block between two heights over the floor, or over each step of the stairs. */
     private static VoxelShape along(BlockGetter level, BlockPos pos, Direction side, double low, double high) {
-        VoxelShape edge = StairFrameBlock.slice(side, 16 - THICKNESS, 16, low, high);
+        VoxelShape edge = edge(side, low, high);
         Direction slope = Railings.slope(level, pos, side);
         if (slope == null) {
             return edge;

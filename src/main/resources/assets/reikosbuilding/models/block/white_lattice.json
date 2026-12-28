@@ -1,0 +1,9 @@
+{
+  "loader": "reikosbuilding:lattice",
+  "parent": "minecraft:block/block",
+  "textures": {
+    "lattice": "reikosbuilding:block/white_lattice",
+    "frame": "reikosbuilding:block/vinyl",
+    "particle": "reikosbuilding:block/vinyl"
+  }
+}

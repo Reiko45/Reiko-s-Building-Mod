@@ -1,0 +1,17 @@
+{
+  "loader": "reikosbuilding:deck",
+  "parent": "minecraft:block/block",
+  "textures": {
+    "treated_lumber": "reikosbuilding:block/treated_lumber",
+    "cedar_lumber": "reikosbuilding:block/cedar_lumber",
+    "composite_lumber": "reikosbuilding:block/composite_lumber",
+    "vinyl": "reikosbuilding:block/vinyl",
+    "treated_decking": "reikosbuilding:block/treated_decking",
+    "cedar_decking": "reikosbuilding:block/cedar_decking",
+    "composite_decking": "reikosbuilding:block/composite_decking",
+    "white_lattice": "reikosbuilding:block/white_lattice",
+    "cedar_lattice": "reikosbuilding:block/cedar_lattice",
+    "concrete": "reikosbuilding:block/concrete",
+    "particle": "reikosbuilding:block/treated_lumber"
+  }
+}

@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import com.reiko.building.client.RoofMesher.Cap;
 import com.reiko.building.client.RoofMesher.Materials;
 import com.reiko.building.client.RoofMesher.Panel;
+import com.reiko.building.porch.PorchRoofs;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -38,10 +39,10 @@ import net.neoforged.neoforge.common.util.ConcatenatedListView;
 import net.neoforged.neoforge.common.util.TriState;
 
 /**
- * The model of every roof block. The file lists the textures and draws the coverings and soffits flat; the rest is
+ * The model of every roof block, steep or low. The file lists the textures and draws the coverings and soffits flat; the rest is
  * built when a block is first seen, because slopes, trim and caps depend on the blocks around it.
  */
-public record RoofModel(Map<String, Panel> panels, Map<String, Cap> caps, List<String> textures) implements IUnbakedGeometry<RoofModel> {
+public record RoofModel(Map<String, Panel> panels, Map<String, Cap> caps, List<String> textures, boolean low) implements IUnbakedGeometry<RoofModel> {
     private static final ModelProperty<RoofLook.Placed> PLACED = new ModelProperty<>();
 
     @Override
@@ -50,10 +51,10 @@ public record RoofModel(Map<String, Panel> panels, Map<String, Cap> caps, List<S
         for (String name : textures) {
             loaded.put(name, sprites.apply(context.getMaterial(name)));
         }
-        return new Baked(new Materials(panels, caps, loaded), context.getTransforms(), overrides, new ConcurrentHashMap<>());
+        return new Baked(new Materials(panels, caps, loaded), context.getTransforms(), overrides, low ? RoofLook.LOW_ITEM : RoofLook.ITEM, new ConcurrentHashMap<>());
     }
 
-    private record Baked(Materials materials, ItemTransforms transforms, ItemOverrides overrides, Map<RoofLook, Map<Direction, List<BakedQuad>>> built)
+    private record Baked(Materials materials, ItemTransforms transforms, ItemOverrides overrides, RoofLook item, Map<RoofLook, Map<Direction, List<BakedQuad>>> built)
             implements IDynamicBakedModel {
         /** Far more looks than a town has. Past this the oldest worlds' leftovers are dropped. */
         private static final int KEPT = 4096;
@@ -72,13 +73,13 @@ public record RoofModel(Map<String, Panel> panels, Map<String, Cap> caps, List<S
 
         @Override
         public ModelData getModelData(BlockAndTintGetter level, BlockPos pos, BlockState state, ModelData data) {
-            return data.derive().with(PLACED, RoofLook.of(level, pos, state)).build();
+            return data.derive().with(PLACED, PorchRoofs.isRoof(state) ? PorchRoofLook.of(level, pos, state) : RoofLook.of(level, pos, state)).build();
         }
 
         @Override
         public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource random, ModelData data, @Nullable RenderType layer) {
             RoofLook.Placed placed = data.get(PLACED);
-            List<BakedQuad> own = quads(placed == null ? RoofLook.ITEM : placed.look()).getOrDefault(side, List.of());
+            List<BakedQuad> own = quads(placed == null ? item : placed.look()).getOrDefault(side, List.of());
             List<BakedQuad> borrowed = placed == null ? null : placed.borrowed().get(side);
             return borrowed == null || borrowed.isEmpty() ? own : ConcatenatedListView.of(own, borrowed);
         }
@@ -148,7 +149,8 @@ public record RoofModel(Map<String, Panel> panels, Map<String, Cap> caps, List<S
                 caps.put(entry.getKey(), new Cap(GsonHelper.getAsDouble(cap, "edge"), GsonHelper.getAsDouble(cap, "low"), GsonHelper.getAsDouble(cap, "high"),
                         GsonHelper.getAsDouble(cap, "width"), GsonHelper.getAsDouble(cap, "left")));
             });
-            return new RoofModel(panels, caps, GsonHelper.getAsJsonObject(json, "textures").keySet().stream().filter(name -> !name.equals("particle")).toList());
+            return new RoofModel(panels, caps, GsonHelper.getAsJsonObject(json, "textures").keySet().stream().filter(name -> !name.equals("particle")).toList(),
+                    GsonHelper.getAsBoolean(json, "low", false));
         }
 
         private static double[][][] faces(JsonArray json) {

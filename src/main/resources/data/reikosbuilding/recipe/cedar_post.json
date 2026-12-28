@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "LL",
+    "DL",
+    "LL"
+  ],
+  "key": {
+    "L": {
+      "item": "reikosbuilding:lumber"
+    },
+    "D": {
+      "tag": "c:dyes/orange"
+    }
+  },
+  "result": {
+    "id": "reikosbuilding:cedar_post",
+    "count": 4
+  }
+}

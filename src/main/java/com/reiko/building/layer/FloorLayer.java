@@ -11,7 +11,11 @@ public enum FloorLayer implements BuildLayer {
     GRAY_CARPET(2, 2.1, false),
     BEIGE_CARPET(2, 2.1, false),
     CERAMIC_TILE(2, 1, false),
-    MARBLE_TILE(2, 1, false);
+    MARBLE_TILE(2, 1, false),
+    /** Boards for decks and the steps up to them. They lie right on the framing, with nothing under them. */
+    TREATED_DECKING(1, 0.9, false),
+    CEDAR_DECKING(1, 0.9, false),
+    COMPOSITE_DECKING(1, 0.9, false);
 
     private final int stage;
     private final double rValue;
@@ -21,6 +25,20 @@ public enum FloorLayer implements BuildLayer {
         this.stage = stage;
         this.rValue = rValue;
         this.paint = paint;
+    }
+
+    public boolean isDecking() {
+        return this == TREATED_DECKING || this == CEDAR_DECKING || this == COMPOSITE_DECKING;
+    }
+
+    /** What goes on floor joists, which have no room for decking. */
+    public static boolean isIndoors(FloorLayer layer) {
+        return !layer.isDecking();
+    }
+
+    @Override
+    public boolean canCover(BuildLayer current) {
+        return stage() == 2 ? current == SUBFLOOR : BuildLayer.super.canCover(current);
     }
 
     @Override
@@ -45,7 +63,7 @@ public enum FloorLayer implements BuildLayer {
 
     @Override
     public String surface() {
-        return "floor";
+        return isDecking() ? "decking" : "floor";
     }
 
     @Override

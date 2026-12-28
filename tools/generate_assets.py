@@ -24,6 +24,8 @@ INTERIOR_PAINTS = {"white": (238, 236, 230), "cream": (236, 222, 190), "gray": (
 INTERIOR = ["drywall", "taped", *[c + "_paint" for c in INTERIOR_PAINTS], "wallpaper", "shiplap", "wainscoting", "wood_paneling", "subway_tile"]
 EXTERIOR = ["sheathing", "wrapped", "white_siding", "gray_siding", "blue_siding", "cedar_shingle", "board_batten", "red_brick", "stone_veneer", "stucco"]
 FLOOR = ["subfloor", "oak_hardwood", "walnut_hardwood", "gray_carpet", "beige_carpet", "ceramic_tile", "marble_tile"]
+DECKING = ["treated_decking", "cedar_decking", "composite_decking"]
+SKIRT = ["white_lattice", "cedar_lattice"]
 CEILING = ["drywall", "taped", "white_paint", "popcorn", "beadboard"]
 ROOF = ["decking", "underlayment", "charcoal_shingle", "brown_shingle", "standing_seam", "clay_tile", "slate", "cedar_shake"]
 SOFFIT = ["white_soffit", "wood_soffit", "beadboard"]
@@ -224,7 +226,7 @@ def make_icons(t):
     save("item/damp_proofing", tub_icon((38, 38, 42), (92, 96, 102)))
     for item, tex in {"osb_sheathing": "sheathing", "drywall_sheet": "drywall"}.items():
         save("item/" + item, sheet_icon(t[tex], (190, 160, 116)))
-    for n in EXTERIOR[2:-1] + ROOF[2:] + ["shiplap", "wainscoting", "wood_paneling", "subway_tile", *SOFFIT] + FLOOR:
+    for n in EXTERIOR[2:-1] + ROOF[2:] + ["shiplap", "wainscoting", "wood_paneling", "subway_tile", *SOFFIT] + FLOOR + DECKING:
         if "carpet" not in n:
             save("item/" + n, sheet_icon(t[n], tuple(t[n][..., :3].reshape(-1, 3).mean(0))))
     for n in COUNTER:
@@ -469,14 +471,18 @@ def make_floor():
 def make_roof():
     """One model draws every roof block, because slopes, trim and ridges depend on the blocks around it, see RoofModel."""
     pictures = ["sheathing", *[n + e for n in ROOF if n != "decking" for e in ("", *(EXTRAS if n in VARIED else ()))],
-                *SOFFIT, "roof_underside", "lumber", "lumber_vertical", "vinyl"]
+                *SOFFIT, "roof_underside", "lumber", "lumber_vertical", "vinyl", "treated_lumber", "cedar_lumber"]
     path = ASSETS / "models/block/roof.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps({"loader": f"{MOD}:roof", "parent": "minecraft:block/block",
-                                "textures": {**{n: tex(n) for n in pictures}, "particle": tex("lumber")},
+                                "textures": {**{n: tex(n) for n in pictures}, "flashing": tex("steel"), "particle": tex("lumber")},
                                 "caps": relief.ROOF_CAPS, "panels": relief.ROOF_PANELS}, separators=(",", ":")) + "\n")
     blockstate("roof_rafters", {"variants": {"": use("roof")}})
     item_model("roof_rafters", tex("roof"))
+    blockstate("porch_rafters", {"variants": {"": use("roof")}})
+    dump(ASSETS / "models/block/porch_rafters.json", {"loader": f"{MOD}:roof", "parent": "minecraft:block/block", "low": True, "caps": {}, "panels": {},
+                                                      "textures": {"lumber": tex("lumber"), "lumber_vertical": tex("lumber_vertical"), "particle": tex("lumber")}})
+    item_model("porch_rafters", tex("porch_rafters"))
 
 
 RAILINGS = {
@@ -498,9 +504,32 @@ def built_model(name, loader, pictures, **extra):
 
 def make_stairs():
     """See StairModel and RailingModel."""
-    built_model("stair_stringers", "stairs", {**{n: n for n in ["lumber", "vinyl", "steel", "subfloor", "oak_tread", "walnut_tread", *FLOOR[3:], *CEILING]}, "particle": "lumber"})
+    built_model("stair_stringers", "stairs", {**{n: n for n in ["lumber", "vinyl", "steel", "subfloor", "oak_tread", "walnut_tread", *FLOOR[3:], *CEILING, *DECKING, "treated_lumber", "cedar_lumber", "composite_lumber"]}, "particle": "lumber"})
     for name, (filling, bottom_rail, slim, pictures) in RAILINGS.items():
         built_model(name, "railing", {**pictures, "particle": pictures["rail"]}, filling=filling, bottom_rail=bottom_rail, slim=slim)
+
+
+GUTTERS = ["white", "bronze", "copper"]
+
+
+def make_porches():
+    """See DeckModel, PostModel, BeamModel, LatticeModel, GutterModel and DownspoutModel. Porch rafters are drawn like other roofs."""
+    same = lambda *names: {n: n for n in names}
+    lumber = same("treated_lumber", "cedar_lumber", "composite_lumber", "vinyl")
+    built_model("deck_joists", "deck", {**lumber, **same(*DECKING, *SKIRT, "concrete"), "particle": "treated_lumber"})
+    built_model("deck_post", "post", {**same("treated_lumber", "concrete", "steel"), "particle": "treated_lumber"}, kind="deck")
+    built_model("cedar_post", "post", {**same("cedar_lumber", "black_metal"), "particle": "cedar_lumber"}, kind="cedar")
+    built_model("square_column", "post", {**same("vinyl"), "particle": "vinyl"}, kind="square")
+    built_model("round_column", "post", {**same("vinyl"), "particle": "vinyl"}, kind="round")
+    for n, wood in {"cedar": "cedar_lumber", "white": "vinyl"}.items():
+        built_model(n + "_beam", "beam", {"beam": wood, "particle": wood})
+        built_model(n + "_lattice", "lattice", {"lattice": n + "_lattice", "frame": wood, "particle": wood})
+    for n, metal in {"white": "vinyl", "bronze": "bronze_gutter", "copper": "copper_gutter"}.items():
+        built_model(n + "_gutter", "gutter", {"metal": metal, "particle": metal})
+        # It hangs outside the block of the roof, so its icon has to be moved to the middle.
+        dump(ASSETS / f"models/item/{n}_gutter.json", {"parent": tex(n + "_gutter"),
+                                                       "display": {"gui": {"rotation": [30, 225, 0], "translation": [-4.7, 2.3, 0], "scale": [0.625] * 3}}})
+        built_model(n + "_downspout", "downspout", {"metal": metal, "dark": "black_metal", "concrete": "concrete", "particle": metal})
 
 
 def make_foundation():
@@ -895,7 +924,11 @@ BLOCKS = {
     "faucet": "Faucet", "shower_head": "Shower Head", "base_cabinet": "Base Cabinet", "drawer_cabinet": "Drawer Cabinet", "wall_cabinet": "Wall Cabinet",
     "glass_wall_cabinet": "Glass Wall Cabinet", "pedestal_sink": "Pedestal Sink", "toilet": "Toilet", "alcove_bathtub": "Alcove Bathtub",
     "clawfoot_bathtub": "Clawfoot Bathtub", "stove": "Stove", "fridge": "Fridge", "range_hood": "Range Hood", "dishwasher": "Dishwasher", "vinyl_window": "Vinyl Window", "interior_door": "Interior Door", "entry_door": "Entry Door",
-    "baseboard": "Baseboard", "chair_rail": "Chair Rail", "crown_molding": "Crown Molding"}
+    "baseboard": "Baseboard", "chair_rail": "Chair Rail", "crown_molding": "Crown Molding",
+    "deck_joists": "Deck Joists", "white_lattice": "White Lattice", "cedar_lattice": "Cedar Lattice", "deck_post": "Deck Post", "cedar_post": "Cedar Porch Post",
+    "square_column": "White Square Column", "round_column": "White Round Column", "cedar_beam": "Cedar Porch Beam", "white_beam": "White Porch Beam",
+    "porch_rafters": "Porch Rafters", "white_gutter": "White Gutter", "bronze_gutter": "Bronze Gutter", "copper_gutter": "Copper Gutter",
+    "white_downspout": "White Downspout", "bronze_downspout": "Bronze Downspout", "copper_downspout": "Copper Downspout"}
 FIXTURES = ["breaker_panel", "recessed_light", "ceiling_light", "pendant_light", "wall_sconce", "porch_light", "water_main", "faucet", "shower_head"]
 ITEMS = {
     "framing_hammer": "Framing Hammer", "pry_bar": "Pry Bar", "inspection_meter": "Inspection Meter", "lumber": "2x4 Lumber",
@@ -920,7 +953,7 @@ def title(n):
     return n.replace("_", " ").title()
 
 
-for _n in [c + "_paint" for c in INTERIOR_PAINTS] + ["wallpaper", "shiplap", "wainscoting", "wood_paneling", "subway_tile", "beadboard"] + FLOOR[1:]:
+for _n in [c + "_paint" for c in INTERIOR_PAINTS] + ["wallpaper", "shiplap", "wainscoting", "wood_paneling", "subway_tile", "beadboard"] + FLOOR[1:] + DECKING:
     ITEMS[_n] = title(_n)
 
 
@@ -929,9 +962,9 @@ def make_lang():
     lang.update({f"block.{MOD}.{k}": v for k, v in BLOCKS.items()})
     lang.update({f"item.{MOD}.{k}": v for k, v in {**ITEMS, **MODELED}.items()})
     layer = lambda s, k, v: lang.__setitem__(f"layer.{MOD}.{s}.{k}", v)
-    for s, names in [("interior", INTERIOR), ("exterior", EXTERIOR), ("floor", FLOOR), ("ceiling", CEILING), ("roof", ROOF), ("soffit", SOFFIT), ("insulation", INSULATION),
-                     ("cabinet", CABINET), ("counter", COUNTER), ("sink", SINK), ("tub", TUB_TILE), ("appliance", APPLIANCE)]:
-        bare = {"interior": "open studs", "exterior": "open studs", "insulation": "no insulation", "soffit": "no soffit", "counter": "no countertop", "sink": "no sink", "tub": "white porcelain"}
+    for s, names in [("interior", INTERIOR), ("exterior", EXTERIOR), ("floor", FLOOR), ("decking", DECKING), ("ceiling", CEILING), ("roof", ROOF), ("soffit", SOFFIT), ("insulation", INSULATION),
+                     ("cabinet", CABINET), ("counter", COUNTER), ("sink", SINK), ("tub", TUB_TILE), ("appliance", APPLIANCE), ("skirt", SKIRT)]:
+        bare = {"interior": "open studs", "exterior": "open studs", "insulation": "no insulation", "soffit": "no soffit", "counter": "no countertop", "sink": "no sink", "tub": "white porcelain", "skirt": "no lattice"}
         layer(s, "none", bare.get(s, "open framing"))
         for n in names:
             layer(s, n, {**ITEMS, **MODELED}.get(n, title(n)).lower().replace("osb", "OSB"))
@@ -959,7 +992,8 @@ def make_lang():
                  "tub_empty": "The tub is empty", "tub_draining": "You pull the plug", "tub_plugged": "You put the plug back in",
                  "no_power": "No power. It needs live yellow cable or an outlet in the wall behind it or the floor below, or a redstone signal",
                  "dishwasher_dry": "No water. It needs a fluid pipe behind or below it, or a bucket of water", "tank_full": "It has all the water it needs",
-                 "has_power": "The power is on"}.items():
+                 "has_power": "The power is on", "no_eave": "Gutters go along the low edge of a roof",
+                 "no_wall_below": "A downspout needs a wall or a post below the gutter"}.items():
         lang[f"message.{MOD}.{k}"] = v
     for k, v in {"insulation": "Fits between studs or joists while one side is open", "interior": "Interior wall, over %s", "exterior": "Exterior wall, over %s",
                  "floor": "Floor or stairs, over %s", "ceiling": "Ceiling or underside of stairs, over %s", "roof": "Roof, over %s", "soffit": "Underside of a roof", "r_value": "R-%s",
@@ -986,6 +1020,16 @@ def make_lang():
                  "range_hood.2": "Use the left half for the light, and the right half for the fan that clears the steam",
                  "dishwasher.1": "Stands under the countertop between base cabinets. Needs power, and water from a fluid pipe or a bucket",
                  "dishwasher.2": "Use the button at the top right to start it. A wash takes the dye out of glass, terracotta, leather and more",
+                 "decking": "Deck joists or outside steps, right on the framing",
+                 "deck_joists": "Use it on a deck to carry on the way you look. Takes decking, and steps made of stair stringers",
+                 "lattice": "Closes the gap under a low deck, or stands along the edge of a block",
+                 "deck_post": "Use it on a post to make that taller. A beam goes over any two in line under a deck",
+                 "porch_post": "Use it on a post to make that taller. A beam goes over any two in line under porch rafters",
+                 "porch_beam": "Goes on posts, for a porch under a steep roof",
+                 "porch_rafters.1": "A low roof that rises one block over four. Use it on the front of a roof's eave to start a porch below it",
+                 "porch_rafters.2": "Use it on the lower or upper half of a porch roof to add the next row there. Takes the same materials as other roofs",
+                 "gutter": "Use it on a roof to hang it along the nearest eave, or on a gutter to carry on the way you look",
+                 "downspout": "Use it on a gutter to start on the wall below, then on itself to lead it down. Fills a cauldron when it rains",
                  "bathtub": "Two blocks long. The taps go where you click, with a fluid pipe behind, below or at that end. Sneak and use it to pull the plug"}.items():
         lang[f"tooltip.{MOD}.{k}"] = v
     for k, v in {"breaker_panel.on": "Power on", "breaker_panel.off": "Power off", "water_main.open": "Water on", "water_main.closed": "Water off"}.items():
@@ -1123,6 +1167,24 @@ def make_recipes():
     shaped("baseboard", 8, ["LLL"], L="lumber")
     shaped("chair_rail", 8, [" L ", "L L"], L="lumber")
     shaped("crown_molding", 8, ["LLL", " L "], L="lumber")
+    dye = lambda c: "#c:dyes/" + c
+    shaped("deck_joists", 4, ["LLL", " D ", "LLL"], L="lumber", D=dye("green"))
+    for n, c in {"treated": "green", "cedar": "orange", "composite": "gray"}.items():
+        shaped(n + "_decking", 8, ["LLL", "LDL"], L="lumber", D=dye(c))
+    for n, c in {"white": "white", "cedar": "orange"}.items():
+        shaped(n + "_lattice", 6, ["SDS", " S ", "S S"], S=stick, D=dye(c))
+    shaped("deck_post", 4, ["LL", "LL", "LL"], L="lumber")
+    shaped("cedar_post", 4, ["LL", "DL", "LL"], L="lumber", D=dye("orange"))
+    shaped("square_column", 4, ["LL", "DL", "LL"], L="lumber", D=dye("white"))
+    shaped("round_column", 4, [" L ", "LDL", " L "], L="lumber", D=dye("white"))
+    shaped("cedar_beam", 6, ["LLL", "LDL", "LLL"], L="lumber", D=dye("orange"))
+    shaped("white_beam", 8, ["BBB", "BDB", "BBB"], B="cedar_beam", D=dye("white"))
+    shaped("porch_rafters", 4, ["L  ", "LLL"], L="lumber")
+    for n, c in {"white": "white", "bronze": "brown"}.items():
+        shaped(n + "_gutter", 8, ["IDI", "III"], I=iron, D=dye(c))
+        shaped(n + "_downspout", 6, ["DI", " I", " I"], I=iron, D=dye(c))
+    shaped("copper_gutter", 8, ["C C", "CCC"], C=cop)
+    shaped("copper_downspout", 6, ["CC", " C", " C"], C=cop)
 
 
 def make_loot():
@@ -1134,7 +1196,7 @@ def make_loot():
             pools = [{"rolls": 1, "entries": entry(n), "conditions": [survives, state(n, half="lower")]}]
         elif n.endswith("_bathtub"):
             pools = [{"rolls": 1, "entries": entry(n), "conditions": [survives, state(n, taps="true")]}]
-        elif n in ("baseboard", "chair_rail", "crown_molding", *RAILINGS):
+        elif n in ("baseboard", "chair_rail", "crown_molding", *RAILINGS) or n.endswith(("_gutter", "_lattice")):
             pools = [{"rolls": 1, "entries": entry(n), "conditions": [survives, state(n, **{side: "true"})]} for side in FACING_Y]
         else:
             pools = [{"rolls": 1, "entries": entry(n), "conditions": [survives]}]
@@ -1142,7 +1204,8 @@ def make_loot():
 
 
 def make_tags():
-    pick = ["poured_concrete", "reinforced_concrete", "cinder_block", "steel_beam", *["steel_" + k for k in WOOD], *FIXTURES, *BATHROOM, "stove", "fridge", "range_hood", "dishwasher", "iron_railing", "glass_railing"]
+    pick = ["poured_concrete", "reinforced_concrete", "cinder_block", "steel_beam", *["steel_" + k for k in WOOD], *FIXTURES, *BATHROOM, "stove", "fridge", "range_hood", "dishwasher", "iron_railing", "glass_railing",
+            *[f"{n}_{part}" for n in GUTTERS for part in ("gutter", "downspout")]]
     shovel = ["compacted_gravel"]
     axe = [b for b in BLOCKS if b not in pick + shovel + ["vinyl_window"]]
     tag = lambda path, names: dump(DATA / "minecraft/tags" / f"{path}.json", {"values": [f"{MOD}:{n}" for n in names]})
@@ -1162,6 +1225,7 @@ def main():
     make_floor()
     make_roof()
     make_stairs()
+    make_porches()
     make_foundation()
     make_beams()
     make_openings()

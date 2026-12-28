@@ -3,6 +3,7 @@ package com.reiko.building.client;
 import com.reiko.building.client.Polygons.Facet;
 import com.reiko.building.layer.RoofLayer;
 import com.reiko.building.layer.SoffitLayer;
+import com.reiko.building.porch.PorchRoofs;
 import com.reiko.building.roof.RoofShape;
 import com.reiko.building.roof.RoofShape.Base;
 import com.reiko.building.roof.RoofShape.Edge;
@@ -53,8 +54,8 @@ final class RoofMesher {
     private static final double CAP_PAST = 0.15;
     /** A little more than the depth of the grooves in a soffit. */
     private static final double GROOVE = 0.4;
-    /** Pictures per block down the slope. */
-    private static final double COURSES = 1.5;
+    /** How far a low roof runs on under the eave of the main roof above it, up to the fascia there. */
+    private static final double TUCK = RoofShape.EAVE_CUT - 0.7;
 
     private final RoofLook look;
     private final Materials materials;
@@ -66,6 +67,18 @@ final class RoofMesher {
     private final boolean bare;
     private final boolean finished;
     private final String trim;
+    /** Everything is made for a slope of 45 degrees. How much of its rise a low roof is lowered by. */
+    private final double lowered;
+    /** How far a point that is raised off the surface moves towards the eave, and how far up, before it is lowered. */
+    private final double liftOut;
+    private final double liftUp;
+    /** Height of something lying on the roof, measured straight up, for each unit of its thickness. */
+    private final double thick;
+    /** Pictures per block down the slope. */
+    private final double courses;
+    /** Where to keep what lies in the open air. A covered low roof is dark in its own block, and takes the light from the one above. */
+    @Nullable
+    private final Direction outside;
 
     private RoofMesher(RoofLook look, Materials materials) {
         this.look = look;
@@ -76,6 +89,15 @@ final class RoofMesher {
         bare = look.cover() == RoofLayer.RAFTERS;
         finished = look.isFinished();
         trim = finished ? "vinyl" : "lumber";
+        boolean low = look.low() != null;
+        lowered = low ? 1 - 1.0 / PorchRoofs.ROWS : 0;
+        double run = 1 - lowered;
+        double length = Math.hypot(1, run);
+        liftOut = run / length;
+        liftUp = 1 / length - lowered * liftOut;
+        thick = low ? length : 1.4;
+        courses = low ? 1 : 1.5;
+        outside = low && !bare ? Direction.UP : null;
     }
 
     static Map<Direction, List<BakedQuad>> build(RoofLook look, Materials materials) {
@@ -88,6 +110,9 @@ final class RoofMesher {
             mesher.sides();
             mesher.underside();
             mesher.creases();
+            if (look.low() != null) {
+                mesher.beams(look.low());
+            }
         }
         return mesher.out;
     }
@@ -103,6 +128,32 @@ final class RoofMesher {
         };
         point[1] = up;
         return point;
+    }
+
+    /** Brings a low roof down to its own slope. Slopes meet at the same heights whatever they are, so it is enough to go by the place. */
+    private double[][] lowered(double[][] corners) {
+        if (look.low() == null) {
+            return corners;
+        }
+        double[][] moved = new double[corners.length][];
+        for (int k = 0; k < corners.length; k++) {
+            moved[k] = corners[k].clone();
+            moved[k][1] += 4 * look.low().step() - lowered * RoofShape.height(slopes, corners[k][0], corners[k][2]);
+        }
+        return moved;
+    }
+
+    /** The height that comes out level with another place on the slope. */
+    private double level(double up, double height, double like) {
+        return up + lowered * (height - like);
+    }
+
+    private void add(List<BakedQuad> quads, double[][] corners, TextureAtlasSprite sprite, double light) {
+        Polygons.add(quads, lowered(corners), sprite, light);
+    }
+
+    private void addFacing(List<BakedQuad> quads, double[][] corners, TextureAtlasSprite sprite, double light, double x, double y, double z) {
+        Polygons.addFacing(quads, lowered(corners), sprite, light, x, y, z);
     }
 
     private List<BakedQuad> list(@Nullable Direction side) {
@@ -124,9 +175,14 @@ final class RoofMesher {
 
     /** The flat pieces of the roof, made larger or smaller at its free edges. */
     private List<Facet> facets(double pastEdges, double pastEave) {
+        return facets(pastEdges, pastEave, 0);
+    }
+
+    private List<Facet> facets(double pastEdges, double pastEave, double tuck) {
         double[] past = new double[4];
         for (Direction side : Direction.Plane.HORIZONTAL) {
-            past[side.get2DDataValue()] = isEaveSide(side) ? Math.max(0, pastEave - eave) : look.has(side, RoofLook.RAKE | RoofLook.TOP) ? pastEdges : 0;
+            past[side.get2DDataValue()] = isEaveSide(side) ? Math.max(0, pastEave - eave) : look.has(side, RoofLook.RAKE | RoofLook.TOP) ? pastEdges
+                    : look.has(side, RoofLook.TUCKED) ? tuck : 0;
         }
         List<Facet> facets = new ArrayList<>();
         for (Facet facet : Facet.of(slopes, -past[1], -past[2], 16 + past[3], 16 + past[0])) {
@@ -177,7 +233,7 @@ final class RoofMesher {
                     for (int k = 0; k < corners.length; k++) {
                         placed[k] = placement.place(corners[k][0], corners[k][1], corners[k][2], corners[k][3], corners[k][4]);
                     }
-                    Polygons.add(quads, placed, sprite, light);
+                    add(quads, placed, sprite, light);
                 }
             }
         }
@@ -193,11 +249,11 @@ final class RoofMesher {
     }
 
     private double down(double height) {
-        return (16 - height) * COURSES + look.phase();
+        return (16 - height) * courses + look.phase();
     }
 
     private double height(double down) {
-        return 16 - (down - look.phase()) / COURSES;
+        return 16 - (down - look.phase()) / courses;
     }
 
     /** Covers a facet from above. */
@@ -206,10 +262,9 @@ final class RoofMesher {
         for (int k = 0; k < outline.length; k++) {
             outline[k] = new double[] {outline[k][0], down(outline[k][1])};
         }
-        double out = Math.sqrt(0.5);
         lay(quads, panel, texture, outline, 1, (u, v, lift, tu, tv) -> {
             double height = height(v);
-            return at(facet.uphill(), u, height - lift * out, height + lift * out, tu, tv);
+            return at(facet.uphill(), u, height - lift * liftOut, height + lift * liftUp, tu, tv);
         });
     }
 
@@ -219,10 +274,9 @@ final class RoofMesher {
         for (int k = 0; k < outline.length; k++) {
             outline[k] = new double[] {16 - outline[k][0], down(outline[k][1])};
         }
-        double out = Math.sqrt(0.5);
         lay(quads, panel, texture, outline, light, (u, v, lift, tu, tv) -> {
             double height = height(v);
-            return at(facet.uphill(), 16 - u, height + lift * out, height - drop - lift * out, tu, tv);
+            return at(facet.uphill(), 16 - u, height + lift * liftOut, height - drop - lift * liftUp, tu, tv);
         });
     }
 
@@ -244,7 +298,7 @@ final class RoofMesher {
             double[][] corners = {at(uphill, from, height, bottom, 0, tall), at(uphill, from, height, top, 0, 0),
                     at(uphill, to, height, top, to - from, 0), at(uphill, to, height, bottom, to - from, tall)};
             double sign = facingDown ? -1 : 1;
-            Polygons.addFacing(quads, corners, sprite(texture), light, sign * uphill.getStepX(), 0, sign * uphill.getStepZ());
+            addFacing(quads, corners, sprite(texture), light, sign * uphill.getStepX(), 0, sign * uphill.getStepZ());
         }
     }
 
@@ -265,23 +319,23 @@ final class RoofMesher {
         double drip = finished ? DRIP : 0;
         // At an eave it also has to clear the fascia.
         double past = finished ? BOARD + 0.7 : 0;
-        List<BakedQuad> quads = list(null);
-        for (Facet facet : facets(drip, past)) {
+        List<BakedQuad> quads = list(outside);
+        for (Facet facet : facets(drip, past, TUCK)) {
             layOnTop(quads, panel, texture, facet);
             if (finished) {
                 double edge = materials.caps.get(look.cover().getSerializedName()).edge();
                 if (isEave(facet.uphill())) {
-                    layUnder(quads, Panel.PLAIN, texture, facet.between(-99, eave - BOARD), 0, 1);
+                    layUnder(list(null), Panel.PLAIN, texture, facet.between(-99, eave - BOARD), 0, 1);
                     double[] width = facet.widthAt(eave - past);
                     if (width != null) {
-                        upright(quads, texture, facet.uphill(), eave - past, width[0], width[1], eave - past, eave - past + edge * 1.4, true, 1);
+                        upright(quads, texture, facet.uphill(), eave - past, width[0], width[1], eave - past, eave - past + edge * thick, true, 1);
                     }
                 }
                 if (RoofShape.edge(slopes, facet.uphill()) == Edge.HIGH && look.has(facet.uphill(), RoofLook.TOP)) {
-                    layUnder(quads, Panel.PLAIN, texture, facet.between(16 + BOARD, 99), 0, 1);
+                    layUnder(list(null), Panel.PLAIN, texture, facet.between(16 + BOARD, 99), 0, 1);
                     double[] width = facet.widthAt(16 + drip);
                     if (width != null) {
-                        upright(quads, texture, facet.uphill(), 16 + drip, width[0], width[1], 16 + drip, 16 + drip + edge * 1.4, false, 1);
+                        upright(quads, texture, facet.uphill(), 16 + drip, width[0], width[1], 16 + drip, 16 + drip + edge * thick, false, 1);
                     }
                 }
             }
@@ -290,10 +344,10 @@ final class RoofMesher {
             double edge = materials.caps.get(look.cover().getSerializedName()).edge();
             for (Direction side : Direction.Plane.HORIZONTAL) {
                 if (look.has(side, RoofLook.RAKE)) {
-                    alongSide(side, eave - past, 16 + drip, (from, to) -> {
-                        slanted(quads, texture, side, drip, from, to, 0, edge * 1.4, true);
+                    alongSide(side, eave - past, look.has(side.getClockWise(), RoofLook.TUCKED) || look.has(side.getCounterClockWise(), RoofLook.TUCKED) ? 16 + TUCK : 16 + drip, (from, to) -> {
+                        slanted(quads, texture, side, drip, from, to, 0, edge * thick, true);
                     });
-                    alongSide(side, eave - BOARD, 16 + BOARD, (from, to) -> beneath(quads, texture, side, BOARD, drip, from, to, 0));
+                    alongSide(side, eave - BOARD, 16 + BOARD, (from, to) -> beneath(list(null), texture, side, BOARD, drip, from, to, 0));
                 }
             }
         } else {
@@ -317,7 +371,8 @@ final class RoofMesher {
             }
             Direction uphill = facet.uphill();
             double top = finished ? front - 0.05 : eave - DECK;
-            upright(list(null), trim, uphill, front, width[0], width[1], bottom, top, true, 1);
+            double foot = level(bottom, front, eave);
+            upright(list(outside), trim, uphill, front, width[0], width[1], foot, top, true, 1);
             // It is mitred at the corners of the roof.
             double[] inner = facet.widthAt(eave);
             inner = inner == null ? width : inner;
@@ -326,12 +381,12 @@ final class RoofMesher {
                     : shape.base() == Base.BOXED && look.soffit() != SoffitLayer.NONE ? 0 : bottom + 0.6;
             upright(list(null), trim, uphill, eave, inner[0], inner[1], bottom, behind, false, 1);
             if (!finished) {
-                Polygons.addFacing(list(null), new double[][] {at(uphill, width[0], front, top, 0, 0), at(uphill, inner[0], eave, top, 0, 1),
+                addFacing(list(outside), new double[][] {at(uphill, width[0], front, top, 0, 0), at(uphill, inner[0], eave, top, 0, 1),
                         at(uphill, inner[1], eave, top, 16, 1), at(uphill, width[1], front, top, 16, 0)}, sprite(trim), 1, 0, 1, 0);
             }
-            double[][] under = {at(uphill, width[0], front, bottom, 0, 0), at(uphill, inner[0], eave, bottom, 0, 1),
-                    at(uphill, inner[1], eave, bottom, 16, 1), at(uphill, width[1], front, bottom, 16, 0)};
-            Polygons.addFacing(list(null), under, sprite(trim), 1, 0, -1, 0);
+            double[][] under = {at(uphill, width[0], front, foot, 0, 0), at(uphill, inner[0], eave, bottom, 0, 1),
+                    at(uphill, inner[1], eave, bottom, 16, 1), at(uphill, width[1], front, foot, 16, 0)};
+            addFacing(list(null), under, sprite(trim), 1, 0, -1, 0);
         }
     }
 
@@ -355,7 +410,7 @@ final class RoofMesher {
             double rising = uphill.getAxisDirection().getStep();
             // Run on past the block at a free end.
             double low = isEave(uphill) ? lowest : 0;
-            double high = look.has(uphill, RoofLook.TOP) && RoofShape.edge(slopes, uphill) == Edge.HIGH ? highest : 16;
+            double high = look.has(uphill, RoofLook.TOP | RoofLook.TUCKED) && RoofShape.edge(slopes, uphill) == Edge.HIGH ? highest : 16;
             double[] a = {from, heightFrom};
             double[] b = {to, heightFrom + rising * (to - from)};
             for (double[] end : new double[][] {a, b}) {
@@ -380,7 +435,7 @@ final class RoofMesher {
         double sign = outward ? 1 : -1;
         double tall = Math.min(16, top - bottom);
         double length = Math.min(16, to[0] - from[0]);
-        Polygons.addFacing(quads, new double[][] {beside(side, from[0], out, from[1] + bottom, 0, tall), beside(side, from[0], out, from[1] + top, 0, 0),
+        addFacing(quads, new double[][] {beside(side, from[0], out, from[1] + bottom, 0, tall), beside(side, from[0], out, from[1] + top, 0, 0),
                 beside(side, to[0], out, to[1] + top, length, 0), beside(side, to[0], out, to[1] + bottom, length, tall)},
                 sprite(texture), 1, sign * side.getStepX(), 0, sign * side.getStepZ());
     }
@@ -388,26 +443,30 @@ final class RoofMesher {
     /** The underside of something that sticks out past a side of the block. */
     private void beneath(List<BakedQuad> quads, String texture, Direction side, double inner, double outer, double[] from, double[] to, double drop) {
         double length = Math.min(16, to[0] - from[0]);
-        Polygons.addFacing(quads, new double[][] {beside(side, from[0], inner, from[1] - drop, 0, 0), beside(side, from[0], outer, from[1] - drop, 0, outer - inner),
+        addFacing(quads, new double[][] {beside(side, from[0], inner, from[1] - drop, 0, 0), beside(side, from[0], outer, from[1] - drop, 0, outer - inner),
                 beside(side, to[0], outer, to[1] - drop, length, outer - inner), beside(side, to[0], inner, to[1] - drop, length, 0)},
                 sprite(texture), 1, 0, -1, 0);
     }
 
     /** Trim along gable ends and at the top of a roof, and whatever closes the space under the slope. */
     private void sides() {
-        List<BakedQuad> quads = list(null);
+        List<BakedQuad> quads = list(outside);
         for (Direction side : Direction.Plane.HORIZONTAL) {
+            if (look.has(side, RoofLook.FLASHING)) {
+                flashing(side);
+            }
             if (look.has(side, RoofLook.RAKE)) {
                 double top = finished ? 0.15 : bare ? -DECK : 0.05;
                 double bottom = -SLAB - (finished ? 0.5 : 0);
-                alongSide(side, eave - BOARD, bare ? 16 : 16 + BOARD, (from, to) -> {
+                boolean tucked = look.has(side.getClockWise(), RoofLook.TUCKED) || look.has(side.getCounterClockWise(), RoofLook.TUCKED);
+                alongSide(side, eave - BOARD, bare || tucked ? 16 : 16 + BOARD, (from, to) -> {
                     slanted(quads, trim, side, BOARD, from, to, bottom, top, true);
-                    beneath(quads, trim, side, 0, BOARD, from, to, -bottom);
+                    beneath(list(null), trim, side, 0, BOARD, from, to, -bottom);
                     if (!finished) {
-                        Polygons.addFacing(quads, new double[][] {beside(side, from[0], 0, from[1] + top, 0, 0), beside(side, from[0], BOARD, from[1] + top, 0, 1),
+                        addFacing(quads, new double[][] {beside(side, from[0], 0, from[1] + top, 0, 0), beside(side, from[0], BOARD, from[1] + top, 0, 1),
                                 beside(side, to[0], BOARD, to[1] + top, 16, 1), beside(side, to[0], 0, to[1] + top, 16, 0)}, sprite(trim), 1, 0, 1, 0);
                     }
-                    slanted(quads, trim, side, 0, from, to, bottom, finished ? -DECK : top, false);
+                    slanted(list(null), trim, side, 0, from, to, bottom, finished ? -DECK : top, false);
                 });
             }
             if (look.has(side, RoofLook.FILL)) {
@@ -433,13 +492,15 @@ final class RoofMesher {
                     upright(quads, "lumber", side, 16, left, right, 16 - RAFTER - 0.6, 16 - DECK, false, 1);
                 } else {
                     double bottom = 16 - SLAB - 0.5;
-                    upright(quads, trim, side, 16 + BOARD, left, right, bottom, 16.6, false, 1);
-                    upright(quads, trim, side, 16, left, right, bottom, 16, true, 1);
-                    Polygons.addFacing(quads, new double[][] {at(side, left, 16, bottom, 0, 0), at(side, left, 16 + BOARD, bottom, 0, 1),
-                            at(side, right, 16 + BOARD, bottom, 16, 1), at(side, right, 16, bottom, 16, 0)}, sprite(trim), 1, 0, -1, 0);
+                    double foot = level(bottom, 16 + BOARD, 16);
+                    double head = level(16.6, 16 + BOARD, 16);
+                    upright(quads, trim, side, 16 + BOARD, left, right, foot, head, false, 1);
+                    upright(list(null), trim, side, 16, left, right, bottom, 16, true, 1);
+                    addFacing(list(null), new double[][] {at(side, left, 16, bottom, 0, 0), at(side, left, 16 + BOARD, foot, 0, 1),
+                            at(side, right, 16 + BOARD, foot, 16, 1), at(side, right, 16, bottom, 16, 0)}, sprite(trim), 1, 0, -1, 0);
                     if (!finished) {
-                        Polygons.addFacing(quads, new double[][] {at(side, left, 16, 16.6, 0, 0), at(side, left, 16 + BOARD, 16.6, 0, 1),
-                                at(side, right, 16 + BOARD, 16.6, 16, 1), at(side, right, 16, 16.6, 16, 0)}, sprite(trim), 1, 0, 1, 0);
+                        addFacing(quads, new double[][] {at(side, left, 16, 16.6, 0, 0), at(side, left, 16 + BOARD, head, 0, 1),
+                                at(side, right, 16 + BOARD, head, 16, 1), at(side, right, 16, 16.6, 16, 0)}, sprite(trim), 1, 0, 1, 0);
                     }
                 }
             }
@@ -449,6 +510,34 @@ final class RoofMesher {
             if (look.has(side, RoofLook.BACK)) {
                 back(side, 0, look.has(side, RoofLook.STEP) ? 16 - SLAB : 16);
             }
+        }
+    }
+
+    /** Bent metal where a low roof meets a wall, which keeps the water out of the joint. */
+    private void flashing(Direction side) {
+        double tall = 2;
+        double deep = 0.25;
+        TextureAtlasSprite sprite = sprite("flashing");
+        List<BakedQuad> quads = list(outside);
+        if (RoofShape.edge(slopes, side) == Edge.HIGH) {
+            double top = level(16 + tall, 16 - deep, 16);
+            upright(quads, "flashing", side, 16 - deep, 0, 16, 16 - deep, top, true, 1);
+            addFacing(quads, new double[][] {at(side, 0, 16 - deep, top, 0, 0), at(side, 0, 16, 16 + tall, 0, 1), at(side, 16, 16, 16 + tall, 16, 1), at(side, 16, 16 - deep, top, 16, 0)},
+                    sprite, 1, 0, 1, 0);
+            return;
+        }
+        alongSide(side, eave - BOARD - 0.7, 16, (from, to) -> {
+            slanted(quads, "flashing", side, -deep, from, to, 0, tall, false);
+            addFacing(quads, new double[][] {beside(side, from[0], -deep, from[1] + tall, 0, 0), beside(side, from[0], 0, from[1] + tall, 0, 1),
+                    beside(side, to[0], 0, to[1] + tall, 16, 1), beside(side, to[0], -deep, to[1] + tall, 16, 0)}, sprite, 1, 0, 1, 0);
+        });
+    }
+
+    /** What the posts of a porch carry. */
+    private void beams(RoofLook.Low low) {
+        for (RoofLook.Beam beam : low.beams()) {
+            Timber.beam(new Joinery(Timber.across(beam.axis()), Timber.along(beam.axis()), new Joinery.Quads()), list(null), sprite(Timber.picture(beam.wood())),
+                    beam.across(), beam.from(), beam.to(), beam.bottom(), beam.top(), beam.lowEnd(), beam.highEnd());
         }
     }
 
@@ -462,7 +551,7 @@ final class RoofMesher {
             // Just outside the block, where the outermost board of the soffit has its own edge.
             corners[k] = beside(side, outline[k][0], 0.02, outline[k][1], Math.clamp(outline[k][0], 0, 16), Math.clamp(16 - outline[k][1], 0, 16));
         }
-        Polygons.addFacing(quads, corners, sprite(finished ? "vinyl" : "sheathing"), look.lightBehind(side), side.getStepX(), 0, side.getStepZ());
+        addFacing(quads, corners, sprite(finished ? "vinyl" : "sheathing"), look.lightBehind(side), side.getStepX(), 0, side.getStepZ());
     }
 
     /** Closes the joint between a filled side and the wall behind it, down to the bottom of the grooves in the wall's finish. */
@@ -472,10 +561,10 @@ final class RoofMesher {
         double top = 16 - DECK;
         TextureAtlasSprite sprite = sprite(finished ? "vinyl" : "sheathing");
         double light = look.lightBehind(side);
-        Polygons.addFacing(quads, new double[][] {beside(side, end, 0.02, 0, 0, 16), beside(side, end, 0.02, top, 0, DECK),
+        addFacing(quads, new double[][] {beside(side, end, 0.02, 0, 0, 16), beside(side, end, 0.02, top, 0, DECK),
                 beside(side, past, 0.02, top, 1, DECK), beside(side, past, 0.02, 0, 1, 16)}, sprite, light, side.getStepX(), 0, side.getStepZ());
         if (look.has(wall, RoofLook.LEDGER)) {
-            Polygons.addFacing(quads, new double[][] {beside(side, end, 0.02, 0, 0, 16), beside(side, end, 0.02, top, 0, DECK),
+            addFacing(quads, new double[][] {beside(side, end, 0.02, 0, 0, 16), beside(side, end, 0.02, top, 0, DECK),
                     beside(side, end, -16, top, 16, DECK), beside(side, end, -16, 0, 16, 16)}, sprite, light, wall.getStepX(), 0, wall.getStepZ());
         }
     }
@@ -490,13 +579,13 @@ final class RoofMesher {
             double up = k == 0 || k == 3 ? bottom : top;
             corners[k] = at(side, across, PROUD, up, turned ? 16 - up : across, turned ? across : 16 - up);
         }
-        Polygons.addFacing(list(side), corners, sprite(soffit == SoffitLayer.NONE ? "roof_underside" : soffit.getSerializedName()), 1, side.getStepX(), 0, side.getStepZ());
+        addFacing(list(side), corners, sprite(soffit == SoffitLayer.NONE ? "roof_underside" : soffit.getSerializedName()), 1, side.getStepX(), 0, side.getStepZ());
     }
 
     /** Where to keep faces that look down into the attic, so that they get its light. */
     @Nullable
     private Direction atticSide(Direction uphill) {
-        return bare ? null : shape.base() == Base.OPEN ? Direction.DOWN : RoofShape.edge(slopes, uphill) == Edge.HIGH && !look.has(uphill, RoofLook.BLIND) ? uphill : null;
+        return bare || look.low() != null ? null : shape.base() == Base.OPEN ? Direction.DOWN : RoofShape.edge(slopes, uphill) == Edge.HIGH && !look.has(uphill, RoofLook.BLIND) ? uphill : null;
     }
 
     private void underside() {
@@ -521,7 +610,7 @@ final class RoofMesher {
                         for (int k = 0; k < top.length; k++) {
                             top[k] = at(facet.uphill(), top[k][0], top[k][1], 0.5, Math.clamp(top[k][0], 0, 16), Math.clamp(top[k][1], 0, 16));
                         }
-                        Polygons.addFacing(list(null), top, sprite("sheathing"), 1, 0, 1, 0);
+                        addFacing(list(null), top, sprite("sheathing"), 1, 0, 1, 0);
                     }
                 } else {
                     // The picture has its rafters running down, so it is turned to run them out to the eave.
@@ -529,13 +618,13 @@ final class RoofMesher {
                     for (int k = 0; k < flat.length; k++) {
                         flat[k] = at(facet.uphill(), flat[k][0], flat[k][1], 0, Math.clamp(flat[k][0], 0, 16), Math.clamp(16 - flat[k][1], 0, 16));
                     }
-                    Polygons.addFacing(list(Direction.DOWN), flat, sprite("roof_underside"), 1, 0, -1, 0);
+                    addFacing(list(Direction.DOWN), flat, sprite("roof_underside"), 1, 0, -1, 0);
                 }
                 double[] width = look.has(facet.uphill(), RoofLook.LEDGER) ? facet.widthAt(16) : null;
                 if (width != null) {
                     // Runs on into the hollows of the finish on the wall.
                     String under = soffit == SoffitLayer.NONE ? "sheathing" : boards;
-                    Polygons.addFacing(list(bare ? null : Direction.DOWN), new double[][] {at(facet.uphill(), width[0], 16, 0, 0, width[0]), at(facet.uphill(), width[0], 17, 0, 1, width[0]),
+                    addFacing(list(bare ? null : Direction.DOWN), new double[][] {at(facet.uphill(), width[0], 16, 0, 0, width[0]), at(facet.uphill(), width[0], 17, 0, 1, width[0]),
                             at(facet.uphill(), width[1], 17, 0, 1, width[1]), at(facet.uphill(), width[1], 16, 0, 0, width[1])}, sprite(under), 1, 0, -1, 0);
                 }
                 if (bare) {
@@ -556,7 +645,7 @@ final class RoofMesher {
                 for (int k = 0; k < sill.length; k++) {
                     sill[k] = at(uphill, sill[k][0], sill[k][1], 0.05, Math.clamp(sill[k][0], 0, 16), Math.clamp(16 - sill[k][1], 0, 16));
                 }
-                Polygons.addFacing(list(side), sill, sprite("lumber"), light, 0, 1, 0);
+                addFacing(list(side), sill, sprite("lumber"), light, 0, 1, 0);
             }
             if (shape.base() != Base.OPEN && isEave(uphill) && shape.reach()) {
                 // The short piece in front of the wall.
@@ -576,13 +665,13 @@ final class RoofMesher {
                 double[] edge = {side == Direction.EAST ? 16 - deep : 0, side == Direction.SOUTH ? 16 - deep : 0,
                         side == Direction.WEST ? deep : 16, side == Direction.NORTH ? deep : 16};
                 for (Facet facet : Facet.of(slopes, edge[0], edge[1], edge[2], edge[3])) {
-                    layUnder(list(null), Panel.PLAIN, "sheathing", facet.between(-99, highest), DECK, look.lightBehind(side));
+                    layUnder(list(null), Panel.PLAIN, "sheathing", facet.between(isEave(facet.uphill()) ? eave : -99, highest), DECK, look.lightBehind(side));
                 }
             }
         }
         if (shape.base() != Base.OPEN && shape.eaves() != 0 && !shape.reach() && !bare) {
             // A post under the eave, which stands out in front of the fascia.
-            Polygons.addFacing(list(null), new double[][] {{0, 0.02, 0, 0, 0}, {0, 0.02, 16, 0, 16}, {16, 0.02, 16, 16, 16}, {16, 0.02, 0, 16, 0}}, sprite(trim), 1, 0, 1, 0);
+            addFacing(list(null), new double[][] {{0, 0.02, 0, 0, 0}, {0, 0.02, 16, 0, 16}, {16, 0.02, 16, 16, 16}, {16, 0.02, 0, 16, 0}}, sprite(trim), 1, 0, 1, 0);
         }
     }
 
@@ -597,7 +686,7 @@ final class RoofMesher {
                 for (int k = 0; k < top.length; k++) {
                     top[k] = at(facet.uphill(), top[k][0], top[k][1], top[k][1] - RAFTER, Math.clamp(top[k][0], 0, 16), Math.clamp(top[k][1], 0, 16));
                 }
-                Polygons.addFacing(list(null), top, sprite("sheathing"), 1, 0, 1, 0);
+                addFacing(list(null), top, sprite("sheathing"), 1, 0, 1, 0);
             }
         }
         if (!bare && !hasSoffit) {
@@ -628,7 +717,7 @@ final class RoofMesher {
                 for (int k = 0; k < top.length; k++) {
                     top[k] = at(uphill, top[k][0], top[k][1], top[k][1] - DECK, Math.clamp(top[k][0], 0, 16), Math.clamp(16 - top[k][1] - shift, 0, 16));
                 }
-                Polygons.addFacing(quads, top, sprite("lumber_vertical"), light, 0, 1, 0);
+                addFacing(quads, top, sprite("lumber_vertical"), light, 0, 1, 0);
             }
             for (double across : new double[] {left - 0.03, right}) {
                 double lowest = Double.MAX_VALUE;
@@ -650,7 +739,7 @@ final class RoofMesher {
                 }
                 Direction along = uphill.getClockWise();
                 double sign = across < left ? -1 : 1;
-                Polygons.addFacing(quads, corners, sprite("lumber"), light, sign * along.getStepX(), 0, sign * along.getStepZ());
+                addFacing(quads, corners, sprite("lumber"), light, sign * along.getStepX(), 0, sign * along.getStepZ());
             }
         }
     }
@@ -707,14 +796,16 @@ final class RoofMesher {
         if (!bare && look.soffit() != SoffitLayer.NONE || shape.base().isClosed()) {
             return;
         }
-        List<BakedQuad> quads = list(bare ? null : Direction.DOWN);
+        List<BakedQuad> quads = list(bare || look.low() != null ? null : Direction.DOWN);
         double low = 16 - RAFTER - 0.6;
-        upright(quads, "lumber", side, 15.25, 0, 16, low, 16 - DECK, true, 1);
-        Polygons.addFacing(quads, new double[][] {at(side, 0, 15.25, low, 0, 0), at(side, 0, 16, low, 0, 1), at(side, 16, 16, low, 16, 1), at(side, 16, 15.25, low, 16, 0)},
+        double front = level(low, 15.25, 16);
+        upright(quads, "lumber", side, 15.25, 0, 16, front, level(16 - DECK, 15.25, 16), true, 1);
+        addFacing(quads, new double[][] {at(side, 0, 15.25, front, 0, 0), at(side, 0, 16, low, 0, 1), at(side, 16, 16, low, 16, 1), at(side, 16, 15.25, front, 16, 0)},
                 sprite("lumber"), 1, 0, -1, 0);
         if (bare) {
-            Polygons.addFacing(quads, new double[][] {at(side, 0, 15.25, 16 - DECK, 0, 0), at(side, 0, 16, 16 - DECK, 0, 1),
-                    at(side, 16, 16, 16 - DECK, 16, 1), at(side, 16, 15.25, 16 - DECK, 16, 0)}, sprite("lumber"), 1, 0, 1, 0);
+            double head = level(16 - DECK, 15.25, 16);
+            addFacing(quads, new double[][] {at(side, 0, 15.25, head, 0, 0), at(side, 0, 16, 16 - DECK, 0, 1),
+                    at(side, 16, 16, 16 - DECK, 16, 1), at(side, 16, 15.25, head, 16, 0)}, sprite("lumber"), 1, 0, 1, 0);
         }
     }
 
@@ -739,7 +830,7 @@ final class RoofMesher {
         double length = Math.hypot(to[0] - from[0], to[1] - from[1]);
         int count = Math.max(1, (int) Math.round(length / 4));
         TextureAtlasSprite sprite = sprite(covering(look.cover()));
-        List<BakedQuad> quads = list(null);
+        List<BakedQuad> quads = list(outside);
         for (int i = 0; i < count; i++) {
             double[][] top = new double[4][];
             double[][] foot = new double[4][];
@@ -755,24 +846,24 @@ final class RoofMesher {
                 double y = RoofShape.plane(uphill, x, z);
                 double u = cap.left() + (outer ? 0.2 + cap.width() : 0.2);
                 double v = k < 2 ? 0.3 : 3.9;
-                top[k] = new double[] {x, y + 1.4 * (k < 2 ? cap.low() : cap.high()), z, u, v};
+                top[k] = new double[] {x, y + thick * (k < 2 ? cap.low() : cap.high()), z, u, v};
                 foot[k] = new double[] {x, y, z, u, v + 0.8};
             }
-            Polygons.addFacing(quads, top, sprite, 1, 0, 1, 0);
-            Polygons.addFacing(quads, new double[][] {top[1], foot[1], foot[2], top[2]}, sprite, 1, sx, 0, sz);
+            addFacing(quads, top, sprite, 1, 0, 1, 0);
+            addFacing(quads, new double[][] {top[1], foot[1], foot[2], top[2]}, sprite, 1, sx, 0, sz);
             double ex = to[0] - from[0];
             double ez = to[1] - from[1];
             boolean last = i == count - 1;
             double[][] end = {top[3], top[2], foot[2].clone(), foot[3].clone()};
             if (!(open && last)) {
-                end[2][1] = top[2][1] - 1.4 * (cap.high() - cap.low());
-                end[3][1] = top[3][1] - 1.4 * (cap.high() - cap.low());
+                end[2][1] = top[2][1] - thick * (cap.high() - cap.low());
+                end[3][1] = top[3][1] - thick * (cap.high() - cap.low());
             }
             if (end[0][1] - end[3][1] > 1e-3) {
-                Polygons.addFacing(quads, end, sprite, 1, ex, 0, ez);
+                addFacing(quads, end, sprite, 1, ex, 0, ez);
             }
             if (i == 0 && open) {
-                Polygons.addFacing(quads, new double[][] {top[0], top[1], foot[1], foot[0]}, sprite, 1, -ex, 0, -ez);
+                addFacing(quads, new double[][] {top[0], top[1], foot[1], foot[0]}, sprite, 1, -ex, 0, -ez);
             }
         }
     }
@@ -796,7 +887,7 @@ final class RoofMesher {
                 corners[k] = new double[] {from[0] + (to[0] - from[0]) * t - sign * dz * half, cheek[k][1], from[1] + (to[1] - from[1]) * t + sign * dx * half,
                         t * length, Math.clamp(4 + h0 + (h1 - h0) * t - cheek[k][1], 0, 16)};
             }
-            Polygons.addFacing(quads, corners, sprite("lumber"), light, -sign * dz, 0, sign * dx);
+            addFacing(quads, corners, sprite("lumber"), light, -sign * dz, 0, sign * dx);
         }
         double drop = deep;
         for (int pass = 0; pass < (bare ? 2 : 1); pass++) {
@@ -810,7 +901,7 @@ final class RoofMesher {
                     corners[k] = new double[] {from[0] + (to[0] - from[0]) * t - sign * dz * half, h0 + (h1 - h0) * t - drop, from[1] + (to[1] - from[1]) * t + sign * dx * half,
                             t * length, 1 + sign};
                 }
-                Polygons.addFacing(quads, corners, sprite("lumber"), light, 0, pass == 0 ? -1 : 1, 0);
+                addFacing(quads, corners, sprite("lumber"), light, 0, pass == 0 ? -1 : 1, 0);
             }
             drop = DECK;
         }
@@ -818,7 +909,7 @@ final class RoofMesher {
 
     @Nullable
     private Direction atticSideOfCrease() {
-        return !bare && shape.base() == Base.OPEN ? Direction.DOWN : null;
+        return !bare && look.low() == null && shape.base() == Base.OPEN ? Direction.DOWN : null;
     }
 
     // ---------------------------------------------------------------- upside down
@@ -838,7 +929,7 @@ final class RoofMesher {
                 for (int k = 0; k < flat.length; k++) {
                     flat[k] = at(facet.uphill(), flat[k][0], flat[k][1], 0, flat[k][0], 16 - flat[k][1]);
                 }
-                Polygons.addFacing(list(Direction.DOWN), flat, sprite("roof_underside"), 1, 0, -1, 0);
+                addFacing(list(Direction.DOWN), flat, sprite("roof_underside"), 1, 0, -1, 0);
             }
         }
         for (Direction side : Direction.Plane.HORIZONTAL) {

@@ -17,6 +17,12 @@
     "white_paint": "reikosbuilding:block/white_paint",
     "popcorn": "reikosbuilding:block/popcorn",
     "beadboard": "reikosbuilding:block/beadboard",
+    "treated_decking": "reikosbuilding:block/treated_decking",
+    "cedar_decking": "reikosbuilding:block/cedar_decking",
+    "composite_decking": "reikosbuilding:block/composite_decking",
+    "treated_lumber": "reikosbuilding:block/treated_lumber",
+    "cedar_lumber": "reikosbuilding:block/cedar_lumber",
+    "composite_lumber": "reikosbuilding:block/composite_lumber",
     "particle": "reikosbuilding:block/lumber"
   }
 }

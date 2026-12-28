@@ -1,0 +1,10 @@
+{
+  "loader": "reikosbuilding:downspout",
+  "parent": "minecraft:block/block",
+  "textures": {
+    "metal": "reikosbuilding:block/bronze_gutter",
+    "dark": "reikosbuilding:block/black_metal",
+    "concrete": "reikosbuilding:block/concrete",
+    "particle": "reikosbuilding:block/bronze_gutter"
+  }
+}

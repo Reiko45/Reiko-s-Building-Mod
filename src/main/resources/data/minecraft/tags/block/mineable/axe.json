@@ -20,6 +20,16 @@
     "reikosbuilding:entry_door",
     "reikosbuilding:baseboard",
     "reikosbuilding:chair_rail",
-    "reikosbuilding:crown_molding"
+    "reikosbuilding:crown_molding",
+    "reikosbuilding:deck_joists",
+    "reikosbuilding:white_lattice",
+    "reikosbuilding:cedar_lattice",
+    "reikosbuilding:deck_post",
+    "reikosbuilding:cedar_post",
+    "reikosbuilding:square_column",
+    "reikosbuilding:round_column",
+    "reikosbuilding:cedar_beam",
+    "reikosbuilding:white_beam",
+    "reikosbuilding:porch_rafters"
   ]
 }

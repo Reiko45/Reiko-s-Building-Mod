@@ -26,6 +26,12 @@
     "reikosbuilding:range_hood",
     "reikosbuilding:dishwasher",
     "reikosbuilding:iron_railing",
-    "reikosbuilding:glass_railing"
+    "reikosbuilding:glass_railing",
+    "reikosbuilding:white_gutter",
+    "reikosbuilding:white_downspout",
+    "reikosbuilding:bronze_gutter",
+    "reikosbuilding:bronze_downspout",
+    "reikosbuilding:copper_gutter",
+    "reikosbuilding:copper_downspout"
   ]
 }

@@ -1,0 +1,9 @@
+{
+  "loader": "reikosbuilding:post",
+  "parent": "minecraft:block/block",
+  "kind": "round",
+  "textures": {
+    "vinyl": "reikosbuilding:block/vinyl",
+    "particle": "reikosbuilding:block/vinyl"
+  }
+}

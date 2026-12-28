@@ -60,7 +60,8 @@ public class RailingItem extends HintedBlockItem {
         return !state.canBeReplaced() && !(state.getBlock() instanceof RailingBlock);
     }
 
-    private static Direction nearestEdge(Vec3 local, Predicate<Direction> allowed) {
+    @Nullable
+    static Direction nearestEdge(Vec3 local, Predicate<Direction> allowed) {
         Direction nearest = null;
         double farthest = -1;
         for (Direction side : Direction.Plane.HORIZONTAL) {
@@ -92,8 +93,9 @@ public class RailingItem extends HintedBlockItem {
         return null;
     }
 
+    /** Puts a panel on one edge of a block, as if the player had clicked what lies behind that edge. */
     @Nullable
-    private static BlockPlaceContext at(BlockPlaceContext context, @Nullable BlockPos pos, @Nullable Direction side) {
+    static BlockPlaceContext at(BlockPlaceContext context, @Nullable BlockPos pos, @Nullable Direction side) {
         if (pos == null || side == null) {
             return null;
         }

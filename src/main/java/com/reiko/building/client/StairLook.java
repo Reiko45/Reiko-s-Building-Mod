@@ -1,5 +1,6 @@
 package com.reiko.building.client;
 
+import com.reiko.building.block.DeckFrameBlock;
 import com.reiko.building.block.StairFrameBlock;
 import com.reiko.building.layer.CeilingLayer;
 import com.reiko.building.layer.FloorLayer;
@@ -76,6 +77,7 @@ record StairLook(Direction facing, FloorLayer steps, CeilingLayer underside, boo
         BlockPos ground = next.below(2);
         boolean overGround = level.getBlockState(ground).getShadeBrightness(level, ground) < 1 && level.getBlockState(ground.above()).getShadeBrightness(level, ground.above()) == 1;
         // Next to the edge of an upper floor the treads end flush with the stairs.
-        return new Beside(false, false, false, false, overGround, !state.isFaceSturdy(level, next, side.getOpposite()));
+        return new Beside(false, false, false, false, overGround,
+                !state.isFaceSturdy(level, next, side.getOpposite()) && !(state.getBlock() instanceof DeckFrameBlock));
     }
 }

@@ -33,6 +33,11 @@ public interface Assembly {
         return surfaceAt(level, pos, state, face, local);
     }
 
+    /** The block that a layer goes on when this one is clicked, which may be another one further on. */
+    default BlockPos targetOf(BuildLayer layer, BlockGetter level, BlockPos pos, BlockState state) {
+        return pos;
+    }
+
     /** Why a layer cannot go on for a reason that lies outside its own surface, or null if nothing is in the way. */
     @Nullable
     default Component obstacleTo(BuildLayer layer, BlockState state) {

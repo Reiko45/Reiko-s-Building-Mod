@@ -3,6 +3,7 @@ package com.reiko.building.registry;
 import com.reiko.building.BuildingMod;
 import com.reiko.building.block.BathtubBlock;
 import com.reiko.building.compat.BuildCraft;
+import com.reiko.building.fireplace.FireplaceBlockEntity;
 import com.reiko.building.fixture.BathtubBlockEntity;
 import com.reiko.building.fixture.CabinetBlockEntity;
 import com.reiko.building.fixture.DishwasherBlockEntity;
@@ -47,6 +48,8 @@ public final class ModBlockEntities {
             register("plumbed", PlumbedBlockEntity::new, ModBlocks.PEDESTAL_SINK, ModBlocks.TOILET);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BathtubBlockEntity>> BATHTUB =
             register("bathtub", BathtubBlockEntity::new, ModBlocks.ALCOVE_BATHTUB, ModBlocks.CLAWFOOT_BATHTUB);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FireplaceBlockEntity>> FIREPLACE =
+            register("fireplace", FireplaceBlockEntity::new, ModBlocks.FIREPLACE);
 
     private ModBlockEntities() {
     }

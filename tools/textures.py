@@ -561,6 +561,55 @@ def paste(a, color, mask):
     a[:] = a * (1 - mask) + np.array(color, float) * mask
 
 
+def hearths(paints):
+    """Fireplaces and chimneys: painted brick, the inside of the firebox, the flue and the stones in front."""
+    t = {}
+    yy, xx = np.mgrid[0:N, 0:N] + .5
+    for c, rgb in paints.items():
+        color = np.array(rgb, float)
+        t[f"painted_brick_{c}"] = masonry(f"painted brick {c}", BRICK, [color, color * .985, color * 1.012], color * .93, 2.5, .022, 2.6, .012, .008)
+    # Firebrick is pale and laid with thin joints. Smoke has darkened it, most of all near the top.
+    r = rng("firebrick")
+    fire = running_bond(32, 16, 1)
+    clean = masonry("firebrick", fire, [(204, 178, 136), (190, 160, 118), (214, 190, 150), (198, 166, 128)], (150, 134, 110), 1.5, .06, 2.1)
+    smoke = np.clip(.62 - .007 * yy + .16 * fractal(r, 11, 3), .12, .85)[..., None]
+    t["firebrick"] = clean * (1 - smoke) + np.array((38, 34, 31)) * smoke
+    # By the light of the fire: warm, and brightest low down.
+    glow = np.clip(.3 + .011 * yy + .05 * field(r, 9), 0, 1)[..., None]
+    t["firebrick_lit"] = t["firebrick"] * (1 - .55 * glow) + clean * np.array((1.16, .8, .5)) * .62 * glow
+    r = rng("soot")
+    t["soot"] = tint((36, 33, 31), 1 + .16 * fractal(r, 8, 4) + .05 * r.standard_normal((N, N)))
+    r = rng("embers")
+    a = t["embers"] = np.zeros((N, N, 4))
+    index, inside = pebbles(r, 420)
+    heat = np.clip(r.random(420)[index] * .6 + .24 * field(r, 7) + .1, 0, 1)
+    a[..., :3] = ramp(heat, (46, 38, 35), (92, 40, 26), (206, 66, 18), (255, 142, 40), (255, 214, 118)) * np.clip(.6 + inside / 3, 0, 1)[..., None]
+    a[..., 3] = 255
+    r = rng("flue clay")
+    t["flue_clay"] = tint((184, 104, 72), 1 + .05 * fractal(r, 9, 4) + .025 * r.standard_normal((N, N)))
+    # The top of a chimney that goes on under something else: a crown of mortar, a clay flue and the hole in it.
+    top = np.maximum(np.abs(xx - 32), np.abs(yy - 32))
+    r = rng("flue")
+    a = t["flue"] = tint((168, 165, 158), 1 + .05 * fractal(r, 8, 4) + .02 * r.standard_normal((N, N)))
+    a[top < 15] *= .62
+    a[top < 14] = t["flue_clay"][top < 14]
+    a[top < 10] = t["soot"][top < 10] * np.clip(.45 + .055 * top[top < 10], 0, 1)[..., None]
+    r = rng("crown")
+    t["crown"] = lit(tint((172, 169, 162), 1 + .05 * fractal(r, 9, 4) + .025 * r.standard_normal((N, N))), .2 * field(r, 1.2), .18, .2)
+    r = rng("limestone")
+    t["limestone"] = lit(tint((198, 188, 168), 1 + .045 * fractal(r, 12, 4) + .02 * r.standard_normal((N, N))), .2 * fractal(r, 3, 2), .22, .3)
+    # The courses of the hearth are shifted, so that its narrow edge shows brick instead of a joint.
+    header = [(x, (y - 6) % N, w, h) for x, y, w, h in running_bond(32, 16, 2)]
+    t["brick_hearth"] = masonry("brick hearth", header, [(164, 80, 60), (146, 66, 51), (176, 94, 70), (134, 64, 52), (156, 74, 58)], (178, 170, 158), 2.5)
+    r = rng("slate hearth")
+    cleft = fractal(r, 16, 4)
+    t["slate_hearth"] = lit(ramp(.5 + .13 * cleft + .03 * r.standard_normal((N, N)), (62, 68, 76), (82, 89, 98), (104, 112, 120)), np.round(cleft * 1.6) / 2.4, .13, .25)
+    a = t["spark_mesh"] = np.zeros((N, N, 4))
+    a[..., :3] = tint((58, 58, 60), 1 + .1 * field(rng("mesh"), 3))
+    a[..., 3] = 255 * ((xx.astype(int) % 4 == 1) | (yy.astype(int) % 4 == 1))
+    return t
+
+
 def fixtures():
     """Cables, devices, lights and plumbing. Fronts are painted where the part sits on the block, seen from the front."""
     t = {}

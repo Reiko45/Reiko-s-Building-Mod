@@ -1,6 +1,7 @@
 package com.reiko.building.block;
 
 import com.reiko.building.compat.BuildCraft;
+import com.reiko.building.fireplace.Flue;
 import com.reiko.building.item.FrameTool;
 import com.reiko.building.roughin.Circuits;
 import com.reiko.building.roughin.Device;
@@ -16,6 +17,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -95,6 +97,12 @@ public abstract class CavityFrameBlock extends Block implements Assembly, Entity
     @Override
     protected int getSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
         return ElectricalWork.isLiveOutlet(state, level, pos, direction.getOpposite()) ? 15 : 0;
+    }
+
+    /** It makes room for a chimney. */
+    @Override
+    protected boolean canBeReplaced(BlockState state, BlockPlaceContext context) {
+        return Flue.makesRoomFor(context) || super.canBeReplaced(state, context);
     }
 
     @Override

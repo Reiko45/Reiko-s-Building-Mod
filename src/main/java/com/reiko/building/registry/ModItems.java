@@ -1,7 +1,9 @@
 package com.reiko.building.registry;
 
 import com.reiko.building.BuildingMod;
+import com.reiko.building.block.FireplaceSurroundBlock;
 import com.reiko.building.item.CableItem;
+import com.reiko.building.item.ChimneyItem;
 import com.reiko.building.item.DampProofingItem;
 import com.reiko.building.item.DeckJoistsItem;
 import com.reiko.building.item.DeviceItem;
@@ -17,15 +19,20 @@ import com.reiko.building.item.PostItem;
 import com.reiko.building.item.PryBarItem;
 import com.reiko.building.item.RailingItem;
 import com.reiko.building.item.StairStringersItem;
+import com.reiko.building.item.SurroundItem;
 import com.reiko.building.layer.ApplianceFinish;
 import com.reiko.building.layer.BuildLayer;
 import com.reiko.building.layer.CabinetFinish;
 import com.reiko.building.layer.CeilingLayer;
+import com.reiko.building.layer.ChimneyCap;
 import com.reiko.building.layer.CounterLayer;
 import com.reiko.building.layer.ExteriorLayer;
 import com.reiko.building.layer.FloorLayer;
+import com.reiko.building.layer.HearthLayer;
 import com.reiko.building.layer.Insulation;
 import com.reiko.building.layer.InteriorLayer;
+import com.reiko.building.layer.MantelLayer;
+import com.reiko.building.layer.MasonryFinish;
 import com.reiko.building.layer.RoofLayer;
 import com.reiko.building.layer.SinkLayer;
 import com.reiko.building.layer.SkirtLayer;
@@ -108,9 +115,9 @@ public final class ModItems {
     public static final DeferredItem<LayerItem> BLUE_SIDING = layer("blue_siding", SoundEvents.WOOD_PLACE, ExteriorLayer.BLUE_SIDING);
     public static final DeferredItem<LayerItem> CEDAR_SHINGLE = layer("cedar_shingle", SoundEvents.WOOD_PLACE, ExteriorLayer.CEDAR_SHINGLE);
     public static final DeferredItem<LayerItem> BOARD_BATTEN = layer("board_batten", SoundEvents.WOOD_PLACE, ExteriorLayer.BOARD_BATTEN);
-    public static final DeferredItem<LayerItem> RED_BRICK = layer("red_brick", SoundEvents.STONE_PLACE, ExteriorLayer.RED_BRICK);
-    public static final DeferredItem<LayerItem> STONE_VENEER = layer("stone_veneer", SoundEvents.STONE_PLACE, ExteriorLayer.STONE_VENEER);
-    public static final DeferredItem<LayerItem> STUCCO = tub("stucco", 32, SoundEvents.MUD_PLACE, ExteriorLayer.STUCCO);
+    public static final DeferredItem<LayerItem> RED_BRICK = layer("red_brick", SoundEvents.STONE_PLACE, ExteriorLayer.RED_BRICK, MasonryFinish.RED_BRICK);
+    public static final DeferredItem<LayerItem> STONE_VENEER = layer("stone_veneer", SoundEvents.STONE_PLACE, ExteriorLayer.STONE_VENEER, MasonryFinish.STONE_VENEER);
+    public static final DeferredItem<LayerItem> STUCCO = tub("stucco", 32, SoundEvents.MUD_PLACE, ExteriorLayer.STUCCO, MasonryFinish.STUCCO);
     public static final DeferredItem<LayerItem> CHARCOAL_SHINGLE = layer("charcoal_shingle", SoundEvents.STONE_PLACE, RoofLayer.CHARCOAL_SHINGLE);
     public static final DeferredItem<LayerItem> BROWN_SHINGLE = layer("brown_shingle", SoundEvents.STONE_PLACE, RoofLayer.BROWN_SHINGLE);
     public static final DeferredItem<LayerItem> STANDING_SEAM = layer("standing_seam", SoundEvents.METAL_PLACE, RoofLayer.STANDING_SEAM);
@@ -121,14 +128,22 @@ public final class ModItems {
     public static final DeferredItem<LayerItem> WOOD_SOFFIT = layer("wood_soffit", SoundEvents.WOOD_PLACE, SoffitLayer.WOOD_SOFFIT);
 
     // Interior finishes
-    public static final DeferredItem<LayerItem> WHITE_PAINT = tub("white_paint", 32, SoundEvents.SLIME_BLOCK_PLACE, InteriorLayer.WHITE_PAINT, CeilingLayer.WHITE_PAINT, CabinetFinish.WHITE_PAINT, ApplianceFinish.WHITE_PAINT);
-    public static final DeferredItem<LayerItem> CREAM_PAINT = tub("cream_paint", 32, SoundEvents.SLIME_BLOCK_PLACE, InteriorLayer.CREAM_PAINT, CabinetFinish.CREAM_PAINT, ApplianceFinish.CREAM_PAINT);
-    public static final DeferredItem<LayerItem> GRAY_PAINT = tub("gray_paint", 32, SoundEvents.SLIME_BLOCK_PLACE, InteriorLayer.GRAY_PAINT, CabinetFinish.GRAY_PAINT, ApplianceFinish.GRAY_PAINT);
-    public static final DeferredItem<LayerItem> SAGE_PAINT = tub("sage_paint", 32, SoundEvents.SLIME_BLOCK_PLACE, InteriorLayer.SAGE_PAINT, CabinetFinish.SAGE_PAINT, ApplianceFinish.SAGE_PAINT);
-    public static final DeferredItem<LayerItem> NAVY_PAINT = tub("navy_paint", 32, SoundEvents.SLIME_BLOCK_PLACE, InteriorLayer.NAVY_PAINT, CabinetFinish.NAVY_PAINT, ApplianceFinish.NAVY_PAINT);
-    public static final DeferredItem<LayerItem> TERRACOTTA_PAINT = tub("terracotta_paint", 32, SoundEvents.SLIME_BLOCK_PLACE, InteriorLayer.TERRACOTTA_PAINT, CabinetFinish.TERRACOTTA_PAINT, ApplianceFinish.TERRACOTTA_PAINT);
-    public static final DeferredItem<LayerItem> BLUSH_PAINT = tub("blush_paint", 32, SoundEvents.SLIME_BLOCK_PLACE, InteriorLayer.BLUSH_PAINT, CabinetFinish.BLUSH_PAINT, ApplianceFinish.BLUSH_PAINT);
-    public static final DeferredItem<LayerItem> CHARCOAL_PAINT = tub("charcoal_paint", 32, SoundEvents.SLIME_BLOCK_PLACE, InteriorLayer.CHARCOAL_PAINT, CabinetFinish.CHARCOAL_PAINT, ApplianceFinish.CHARCOAL_PAINT);
+    public static final DeferredItem<LayerItem> WHITE_PAINT = tub("white_paint", 32, SoundEvents.SLIME_BLOCK_PLACE, InteriorLayer.WHITE_PAINT, CeilingLayer.WHITE_PAINT, CabinetFinish.WHITE_PAINT, ApplianceFinish.WHITE_PAINT,
+            MasonryFinish.WHITE_PAINT, MantelLayer.WHITE_PAINT);
+    public static final DeferredItem<LayerItem> CREAM_PAINT = tub("cream_paint", 32, SoundEvents.SLIME_BLOCK_PLACE, InteriorLayer.CREAM_PAINT, CabinetFinish.CREAM_PAINT, ApplianceFinish.CREAM_PAINT,
+            MasonryFinish.CREAM_PAINT, MantelLayer.CREAM_PAINT);
+    public static final DeferredItem<LayerItem> GRAY_PAINT = tub("gray_paint", 32, SoundEvents.SLIME_BLOCK_PLACE, InteriorLayer.GRAY_PAINT, CabinetFinish.GRAY_PAINT, ApplianceFinish.GRAY_PAINT,
+            MasonryFinish.GRAY_PAINT, MantelLayer.GRAY_PAINT);
+    public static final DeferredItem<LayerItem> SAGE_PAINT = tub("sage_paint", 32, SoundEvents.SLIME_BLOCK_PLACE, InteriorLayer.SAGE_PAINT, CabinetFinish.SAGE_PAINT, ApplianceFinish.SAGE_PAINT,
+            MasonryFinish.SAGE_PAINT, MantelLayer.SAGE_PAINT);
+    public static final DeferredItem<LayerItem> NAVY_PAINT = tub("navy_paint", 32, SoundEvents.SLIME_BLOCK_PLACE, InteriorLayer.NAVY_PAINT, CabinetFinish.NAVY_PAINT, ApplianceFinish.NAVY_PAINT,
+            MasonryFinish.NAVY_PAINT, MantelLayer.NAVY_PAINT);
+    public static final DeferredItem<LayerItem> TERRACOTTA_PAINT = tub("terracotta_paint", 32, SoundEvents.SLIME_BLOCK_PLACE, InteriorLayer.TERRACOTTA_PAINT, CabinetFinish.TERRACOTTA_PAINT, ApplianceFinish.TERRACOTTA_PAINT,
+            MasonryFinish.TERRACOTTA_PAINT, MantelLayer.TERRACOTTA_PAINT);
+    public static final DeferredItem<LayerItem> BLUSH_PAINT = tub("blush_paint", 32, SoundEvents.SLIME_BLOCK_PLACE, InteriorLayer.BLUSH_PAINT, CabinetFinish.BLUSH_PAINT, ApplianceFinish.BLUSH_PAINT,
+            MasonryFinish.BLUSH_PAINT, MantelLayer.BLUSH_PAINT);
+    public static final DeferredItem<LayerItem> CHARCOAL_PAINT = tub("charcoal_paint", 32, SoundEvents.SLIME_BLOCK_PLACE, InteriorLayer.CHARCOAL_PAINT, CabinetFinish.CHARCOAL_PAINT, ApplianceFinish.CHARCOAL_PAINT,
+            MasonryFinish.CHARCOAL_PAINT, MantelLayer.CHARCOAL_PAINT);
     public static final DeferredItem<LayerItem> WALLPAPER = layer("wallpaper", SoundEvents.WOOL_PLACE, InteriorLayer.WALLPAPER);
     public static final DeferredItem<LayerItem> SHIPLAP = layer("shiplap", SoundEvents.WOOD_PLACE, InteriorLayer.SHIPLAP);
     public static final DeferredItem<LayerItem> WAINSCOTING = layer("wainscoting", SoundEvents.WOOD_PLACE, InteriorLayer.WAINSCOTING);
@@ -162,7 +177,7 @@ public final class ModItems {
     public static final DeferredItem<HintedBlockItem> DRAWER_CABINET = hinted(ModBlocks.DRAWER_CABINET, "drawer_cabinet");
     public static final DeferredItem<HintedBlockItem> WALL_CABINET = hinted(ModBlocks.WALL_CABINET, "wall_cabinet");
     public static final DeferredItem<HintedBlockItem> GLASS_WALL_CABINET = hinted(ModBlocks.GLASS_WALL_CABINET, "wall_cabinet");
-    public static final DeferredItem<LayerItem> WALNUT_STAIN = tub("walnut_stain", 32, SoundEvents.SLIME_BLOCK_PLACE, CabinetFinish.WALNUT_STAIN);
+    public static final DeferredItem<LayerItem> WALNUT_STAIN = tub("walnut_stain", 32, SoundEvents.SLIME_BLOCK_PLACE, CabinetFinish.WALNUT_STAIN, MantelLayer.WALNUT_STAIN);
     public static final DeferredItem<LayerItem> BUTCHER_BLOCK = layer("butcher_block", SoundEvents.WOOD_PLACE, CounterLayer.BUTCHER_BLOCK);
     public static final DeferredItem<LayerItem> WHITE_QUARTZ = layer("white_quartz", SoundEvents.STONE_PLACE, CounterLayer.WHITE_QUARTZ);
     public static final DeferredItem<LayerItem> MARBLE = layer("marble", SoundEvents.STONE_PLACE, CounterLayer.MARBLE);
@@ -183,6 +198,18 @@ public final class ModItems {
     public static final DeferredItem<HintedBlockItem> TOILET = hinted(ModBlocks.TOILET, "floor_fixture");
     public static final DeferredItem<HintedBlockItem> ALCOVE_BATHTUB = hinted(ModBlocks.ALCOVE_BATHTUB, "bathtub");
     public static final DeferredItem<HintedBlockItem> CLAWFOOT_BATHTUB = hinted(ModBlocks.CLAWFOOT_BATHTUB, "bathtub");
+
+    // Fireplaces and chimneys
+    public static final DeferredItem<HintedBlockItem> FIREPLACE = hinted(ModBlocks.FIREPLACE, "fireplace.1", "fireplace.2", "fireplace.3");
+    public static final DeferredItem<ChimneyItem> CHIMNEY = ITEMS.registerItem("chimney", properties -> new ChimneyItem(ModBlocks.CHIMNEY.get(), properties));
+    public static final DeferredItem<LayerItem> CLAY_CHIMNEY_POT = layer("clay_chimney_pot", SoundEvents.DECORATED_POT_PLACE, ChimneyCap.CLAY_CHIMNEY_POT);
+    public static final DeferredItem<LayerItem> STEEL_CHIMNEY_CAP = layer("steel_chimney_cap", SoundEvents.METAL_PLACE, ChimneyCap.STEEL_CHIMNEY_CAP);
+    public static final DeferredItem<LayerItem> COPPER_CHIMNEY_CAP = layer("copper_chimney_cap", SoundEvents.COPPER_PLACE, ChimneyCap.COPPER_CHIMNEY_CAP);
+    public static final DeferredItem<SurroundItem> FIREPLACE_MANTEL = ITEMS.registerItem("fireplace_mantel", properties ->
+            new SurroundItem(ModBlocks.FIREPLACE_SURROUND.get(), FireplaceSurroundBlock.MANTEL, MantelLayer.OAK, SoundEvents.WOOD_PLACE, properties, "fireplace_mantel"));
+    public static final DeferredItem<SurroundItem> BRICK_HEARTH = hearth("brick_hearth", HearthLayer.BRICK_HEARTH);
+    public static final DeferredItem<SurroundItem> SLATE_HEARTH = hearth("slate_hearth", HearthLayer.SLATE_HEARTH);
+    public static final DeferredItem<SurroundItem> MARBLE_HEARTH = hearth("marble_hearth", HearthLayer.MARBLE_HEARTH);
 
     // Openings and trim
     public static final DeferredItem<BlockItem> VINYL_WINDOW = ITEMS.registerSimpleBlockItem(ModBlocks.VINYL_WINDOW);
@@ -237,6 +264,10 @@ public final class ModItems {
 
     private static DeferredItem<HintedBlockItem> hinted(DeferredBlock<?> block, String... hints) {
         return ITEMS.registerItem(block.getId().getPath(), properties -> new HintedBlockItem(block.get(), properties, hints));
+    }
+
+    private static DeferredItem<SurroundItem> hearth(String name, HearthLayer layer) {
+        return ITEMS.registerItem(name, properties -> new SurroundItem(ModBlocks.FIREPLACE_SURROUND.get(), FireplaceSurroundBlock.HEARTH, layer, SoundEvents.STONE_PLACE, properties, "hearth"));
     }
 
     private static DeferredItem<LatticeItem> lattice(DeferredBlock<?> block, SkirtLayer layer) {

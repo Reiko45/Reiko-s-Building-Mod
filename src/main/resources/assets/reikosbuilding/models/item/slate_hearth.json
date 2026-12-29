@@ -1,0 +1,9 @@
+{
+  "loader": "reikosbuilding:surround",
+  "parent": "minecraft:block/block",
+  "hearth": "slate_hearth",
+  "textures": {
+    "slate_hearth": "reikosbuilding:block/slate_hearth",
+    "particle": "reikosbuilding:block/slate_hearth"
+  }
+}

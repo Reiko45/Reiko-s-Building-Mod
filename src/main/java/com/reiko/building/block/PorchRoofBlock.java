@@ -1,6 +1,7 @@
 package com.reiko.building.block;
 
 import com.mojang.serialization.MapCodec;
+import com.reiko.building.fireplace.Flue;
 import com.reiko.building.layer.BuildLayer;
 import com.reiko.building.layer.RoofLayer;
 import com.reiko.building.layer.SoffitLayer;
@@ -149,6 +150,12 @@ public class PorchRoofBlock extends Block implements Assembly, BeamHolder {
     @Override
     protected BlockState mirror(BlockState state, Mirror mirror) {
         return state.setValue(FACING, mirror.mirror(state.getValue(FACING)));
+    }
+
+    /** It makes room for a chimney. */
+    @Override
+    protected boolean canBeReplaced(BlockState state, BlockPlaceContext context) {
+        return Flue.makesRoomFor(context) || super.canBeReplaced(state, context);
     }
 
     @Override

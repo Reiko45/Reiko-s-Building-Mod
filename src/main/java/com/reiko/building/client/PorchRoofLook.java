@@ -3,6 +3,7 @@ package com.reiko.building.client;
 import com.reiko.building.block.PorchRoofBlock;
 import com.reiko.building.client.RoofLook.Beam;
 import com.reiko.building.client.RoofLook.Low;
+import com.reiko.building.fireplace.Flue;
 import com.reiko.building.layer.RoofLayer;
 import com.reiko.building.porch.PorchRoofs;
 import com.reiko.building.porch.Posts;
@@ -39,6 +40,8 @@ final class PorchRoofLook {
                 int look = side(level, pos, state, shape, row, side, edge);
                 // Below an eave there is no room for the flashing, and no need.
                 sides |= RoofLook.at(side, under ? look & ~RoofLook.FLASHING : look);
+            } else if (cover.stage() == 3 && Flue.isMasonry(level.getBlockState(pos.relative(side)))) {
+                sides |= RoofLook.at(side, RoofLook.FLASHING);
             }
             if (under && edge != Edge.HIGH) {
                 closed |= closed(level, pos, eave, side, edge);

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "reikosbuilding:slate"
+    },
+    {
+      "item": "reikosbuilding:slate"
+    },
+    {
+      "item": "reikosbuilding:ready_mix"
+    }
+  ],
+  "result": {
+    "id": "reikosbuilding:slate_hearth",
+    "count": 2
+  }
+}

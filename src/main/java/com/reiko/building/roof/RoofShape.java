@@ -1,6 +1,7 @@
 package com.reiko.building.roof;
 
 import com.reiko.building.block.Assembly;
+import com.reiko.building.block.ChimneyBlock;
 import com.reiko.building.block.FloorFrameBlock;
 import com.reiko.building.block.GutterBlock;
 import com.reiko.building.block.RoofFrameBlock;
@@ -35,6 +36,9 @@ public record RoofShape(int slopes, Base base, int eaves, boolean reach) {
     public static final double EAVE_CUT = 3.5;
     /** How far the roof runs past a wall that it ends on. */
     public static final double EAVE_REACH = 2.5;
+
+    /** How wide a chimney may be for the roof behind it to keep its shape. */
+    private static final int CHIMNEY_WIDTH = 4;
 
     /** What closes the roof underneath. */
     public enum Base {
@@ -200,6 +204,9 @@ public record RoofShape(int slopes, Base base, int eaves, boolean reach) {
     /** Whether a roof block reaches full height all along one side, so that the next block up can carry on from it. */
     private static boolean carries(BlockGetter level, BlockPos pos, Direction uphill) {
         BlockState state = level.getBlockState(pos);
+        if (state.getBlock() instanceof ChimneyBlock) {
+            return carriesPast(level, pos, uphill.getClockWise(), uphill) || carriesPast(level, pos, uphill.getCounterClockWise(), uphill);
+        }
         if (!isRoof(state)) {
             return false;
         }
@@ -208,6 +215,32 @@ public record RoofShape(int slopes, Base base, int eaves, boolean reach) {
             case STRAIGHT -> state.getValue(RoofFrameBlock.FACING) == uphill || wing(level, pos, state) == uphill;
             default -> state.getValue(RoofFrameBlock.FACING) == uphill || second(state) == uphill;
         };
+    }
+
+    /** A chimney only makes a hole in a roof. The slope there is that of the roof beside it. */
+    private static boolean carriesPast(BlockGetter level, BlockPos chimney, Direction side, Direction uphill) {
+        BlockPos pos = chimney;
+        for (int i = 0; i < CHIMNEY_WIDTH; i++) {
+            pos = pos.relative(side);
+            if (!(level.getBlockState(pos).getBlock() instanceof ChimneyBlock)) {
+                return isRoof(level.getBlockState(pos)) && carries(level, pos, uphill);
+            }
+        }
+        return false;
+    }
+
+    /** Where to look for the wall behind an eave. A chimney there is not part of it, so this goes to the side of that. */
+    private static BlockPos besideChimney(BlockGetter level, BlockPos pos, Direction side) {
+        for (Direction along : new Direction[] {side.getClockWise(), side.getCounterClockWise()}) {
+            BlockPos next = pos;
+            for (int i = 0; i <= CHIMNEY_WIDTH; i++) {
+                if (!(level.getBlockState(next).getBlock() instanceof ChimneyBlock)) {
+                    return next;
+                }
+                next = next.relative(along);
+            }
+        }
+        return pos;
     }
 
     /** The slopes that carry on from a block one step down. */
@@ -397,7 +430,7 @@ public record RoofShape(int slopes, Base base, int eaves, boolean reach) {
                 // Where the floor or wall below stops, this is the end of it. The block behind closes the rest.
                 if (switch (edge(slopes, side)) {
                     case SLOPED -> !holds(level, beside.below(), side.getOpposite());
-                    case HIGH -> holds(level, beside, side.getOpposite());
+                    case HIGH -> holds(level, besideChimney(level, beside, side), side.getOpposite());
                     case LOW -> false;
                 }) {
                     return Base.FILLED;
@@ -409,7 +442,7 @@ public record RoofShape(int slopes, Base base, int eaves, boolean reach) {
         for (Direction side : SIDES) {
             if (edge(slopes, side) == Edge.HIGH) {
                 high = true;
-                BlockPos behind = pos.relative(side);
+                BlockPos behind = besideChimney(level, pos.relative(side), side);
                 if (holds(level, behind, side.getOpposite()) ? eaves != 0 : isTopOfWall(level, behind.below())) {
                     return Base.BOXED;
                 }

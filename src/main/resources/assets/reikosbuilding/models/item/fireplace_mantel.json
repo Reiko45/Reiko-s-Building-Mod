@@ -1,0 +1,9 @@
+{
+  "loader": "reikosbuilding:surround",
+  "parent": "minecraft:block/block",
+  "mantel": "oak",
+  "textures": {
+    "oak": "reikosbuilding:block/oak_tread",
+    "particle": "reikosbuilding:block/oak_tread"
+  }
+}

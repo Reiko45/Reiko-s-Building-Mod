@@ -39,6 +39,7 @@ final class RoofMesher {
     record Materials(Map<String, Panel> panels, Map<String, Cap> caps, Map<String, TextureAtlasSprite> sprites) {
     }
 
+    private static final double HAIR = 0.02;
     /** Thickness of the decking. */
     static final double DECK = 0.75;
     static final double RAFTER = 3.5;
@@ -513,9 +514,9 @@ final class RoofMesher {
         }
     }
 
-    /** Bent metal where a low roof meets a wall, which keeps the water out of the joint. */
+    /** Bent metal where a roof meets a chimney or a wall, which keeps the water out of the joint. */
     private void flashing(Direction side) {
-        double tall = 2;
+        double tall = look.low() == null ? 3.5 : 2;
         double deep = 0.25;
         TextureAtlasSprite sprite = sprite("flashing");
         List<BakedQuad> quads = list(outside);
@@ -524,13 +525,42 @@ final class RoofMesher {
             upright(quads, "flashing", side, 16 - deep, 0, 16, 16 - deep, top, true, 1);
             addFacing(quads, new double[][] {at(side, 0, 16 - deep, top, 0, 0), at(side, 0, 16, 16 + tall, 0, 1), at(side, 16, 16, 16 + tall, 16, 1), at(side, 16, 16 - deep, top, 16, 0)},
                     sprite, 1, 0, 1, 0);
+            flashingEnds(quads, side, 16 - deep, 16, top, 16 + tall);
+            return;
+        }
+        if (RoofShape.edge(slopes, side) == Edge.LOW) {
+            // Behind a chimney the water runs up against it.
+            Direction uphill = side.getOpposite();
+            double top = level(tall, deep, 0);
+            upright(quads, "flashing", uphill, deep, 0, 16, deep, top, false, 1);
+            addFacing(quads, new double[][] {at(uphill, 0, 0, tall, 0, 0), at(uphill, 0, deep, top, 0, 1), at(uphill, 16, deep, top, 16, 1), at(uphill, 16, 0, tall, 16, 0)},
+                    sprite, 1, 0, 1, 0);
+            flashingEnds(quads, uphill, 0, deep, tall, top);
             return;
         }
         alongSide(side, eave - BOARD - 0.7, 16, (from, to) -> {
             slanted(quads, "flashing", side, -deep, from, to, 0, tall, false);
             addFacing(quads, new double[][] {beside(side, from[0], -deep, from[1] + tall, 0, 0), beside(side, from[0], 0, from[1] + tall, 0, 1),
                     beside(side, to[0], 0, to[1] + tall, 16, 1), beside(side, to[0], -deep, to[1] + tall, 16, 0)}, sprite, 1, 0, 1, 0);
+            boolean alongX = side.getAxis() == Direction.Axis.Z;
+            for (double[] end : List.of(from, to)) {
+                double sign = end == from ? -1 : 1;
+                // A hair further in than the ends of the roofing.
+                end = new double[] {end[0] - sign * HAIR, end[1]};
+                addFacing(quads, new double[][] {beside(side, end[0], 0, end[1], 0, 4), beside(side, end[0], -deep, end[1], 0.5, 4), beside(side, end[0], -deep, end[1] + tall, 0.5, 0),
+                        beside(side, end[0], 0, end[1] + tall, 0, 0)}, sprite, 1, alongX ? sign : 0, 0, alongX ? 0 : sign);
+            }
         });
+    }
+
+    /** The narrow ends of the metal across a slope, between two heights along that. */
+    private void flashingEnds(List<BakedQuad> quads, Direction uphill, double low, double high, double topLow, double topHigh) {
+        Direction across = uphill.getClockWise();
+        for (double end : new double[] {HAIR, 16 - HAIR}) {
+            double sign = end < 8 ? -1 : 1;
+            addFacing(quads, new double[][] {at(uphill, end, low, low, 0, 4), at(uphill, end, high, high, 0.5, 4), at(uphill, end, high, topHigh, 0.5, 0), at(uphill, end, low, topLow, 0, 0)},
+                    sprite("flashing"), 1, sign * across.getStepX(), 0, sign * across.getStepZ());
+        }
     }
 
     /** What the posts of a porch carry. */

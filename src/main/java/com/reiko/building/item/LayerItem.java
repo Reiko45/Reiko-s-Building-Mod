@@ -25,6 +25,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -67,6 +68,13 @@ public class LayerItem extends Item implements FrameTool {
         if (!(state.getBlock() instanceof Assembly assembly)) {
             return InteractionResult.PASS;
         }
+        for (BuildLayer layer : layers) {
+            BlockPos target = assembly.targetOf(layer, level, pos, state);
+            if (!target.equals(pos)) {
+                BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(target), context.getClickedFace(), target, false);
+                return useOn(new UseOnContext(level, context.getPlayer(), context.getHand(), context.getItemInHand(), hit));
+            }
+        }
         Player player = context.getPlayer();
         Vec3 local = context.getClickLocation().subtract(Vec3.atLowerCornerOf(pos));
 
@@ -107,7 +115,7 @@ public class LayerItem extends Item implements FrameTool {
         return message("needs_first", layer.atStage(current.stage() + 1).displayName());
     }
 
-    static Component message(String key, Object... args) {
+    public static Component message(String key, Object... args) {
         return Component.translatable("message." + BuildingMod.MODID + "." + key, args);
     }
 

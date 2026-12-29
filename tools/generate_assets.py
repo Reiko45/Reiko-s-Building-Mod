@@ -35,13 +35,16 @@ SINK = ["stainless_sink", "farmhouse_sink", "vanity_sink"]
 TUB_TILE = ["subway_tile", "ceramic_tile", "marble_tile"]
 CABINET = ["walnut_stain", *[c + "_paint" for c in INTERIOR_PAINTS]]
 APPLIANCE = CABINET[1:]
+MASONRY = ["red_brick", "stone_veneer", "stucco", *CABINET[1:]]
+HEARTH = ["brick_hearth", "slate_hearth", "marble_hearth"]
+CHIMNEY_CAP = ["clay_chimney_pot", "steel_chimney_cap", "copper_chimney_cap"]
 
 
 # ---------------------------------------------------------------- textures
 
 def make_textures():
     """Paints and saves every block texture. The doors come back whole as well, for their item icons."""
-    t = {**textures.make(INTERIOR_PAINTS), **textures.fixtures()}
+    t = {**textures.make(INTERIOR_PAINTS), **textures.fixtures(), **textures.hearths(INTERIOR_PAINTS)}
     for door, picture in textures.doors().items():
         t[door + "_top"], t[door + "_bottom"] = picture[:textures.N], picture[textures.N:]
         icon = np.concatenate([picture, np.full((*picture.shape[:2], 1), 255.0)], 2)
@@ -255,7 +258,7 @@ def dump(path, obj):
 
 
 def tex(name):
-    return f"{MOD}:block/{name}"
+    return name if ":" in name else f"{MOD}:block/{name}"
 
 
 
@@ -909,6 +912,31 @@ def make_appliances():
     dump(ASSETS / "models/block/frying_pan.json", {"loader": f"{MOD}:appliance", "kind": "frying_pan", "textures": {"black_metal": tex("black_metal"), "stainless": tex("stainless"), "chrome": tex("chrome"), "particle": tex("black_metal")}})
 
 
+# ---------------------------------------------------------------- fireplaces and chimneys
+
+def make_fireplaces():
+    """See MasonryModel and SurroundModel. Mantels, hearths and chimney caps on their own only exist as items."""
+    same = lambda *names: {n: n for n in names}
+    pictures = {"bare": "cinder_block", **same("red_brick", "stone_veneer", "stucco"), **{f"{c}_paint": f"painted_brick_{c}" for c in INTERIOR_PAINTS}}
+    pictures.update({k + e: v + e for k, v in pictures.items() if v in VARIED for e in EXTRAS})
+    facings = {n: relief.facing(n) for n in ("bare", "red_brick", "stone_veneer", "stucco")}
+    flue = same("flue_clay", "soot", "black_metal", "copper_gutter", "spark_mesh", "concrete", "crown")
+    built_model("chimney", "masonry", {**pictures, **flue, **same("flue", "limestone"), "particle": "cinder_block"}, facings=facings)
+    built_model("fireplace", "masonry", {**pictures, **same("flue", "limestone", "firebrick", "firebrick_lit", "soot", "embers", "black_metal", "concrete"),
+                                         "fire": "minecraft:block/campfire_fire", "log": "minecraft:block/oak_log", "particle": "cinder_block"}, facings=facings, fireplace=True)
+    part = lambda name, loader, pictures, **extra: dump(ASSETS / f"models/item/{name}.json", {
+        "loader": f"{MOD}:{loader}", "parent": "minecraft:block/block", **extra, "textures": {k: tex(v) for k, v in pictures.items()}})
+    for name, particle in zip(CHIMNEY_CAP, ("flue_clay", "black_metal", "copper_gutter")):
+        part(name, "masonry", {"bare": "cinder_block", **flue, "particle": particle}, facings={"bare": facings["bare"]}, cap=name,
+             display={"gui": {"rotation": [30, 225, 0], "translation": [0, 0, 0], "scale": [1, 1, 1]}})
+    wood = {"oak": "oak_tread", "walnut_stain": "walnut_tread", **{f"{c}_paint": f"cabinet_{c}_paint" for c in INTERIOR_PAINTS}}
+    stone = {"brick_hearth": "brick_hearth", "slate_hearth": "slate_hearth", "marble_hearth": "marble"}
+    built_model("fireplace_surround", "surround", {**wood, **stone, "particle": "oak_tread"}, mantel="oak", hearth="brick_hearth")
+    part("fireplace_mantel", "surround", {"oak": "oak_tread", "particle": "oak_tread"}, mantel="oak")
+    for name in HEARTH:
+        part(name, "surround", {name: stone[name], "particle": stone[name]}, hearth=name)
+
+
 # ---------------------------------------------------------------- names, recipes, loot, tags
 
 WOOD = ["wall_frame", "partition_frame", "outside_corner", "inside_corner"]
@@ -928,7 +956,8 @@ BLOCKS = {
     "deck_joists": "Deck Joists", "white_lattice": "White Lattice", "cedar_lattice": "Cedar Lattice", "deck_post": "Deck Post", "cedar_post": "Cedar Porch Post",
     "square_column": "White Square Column", "round_column": "White Round Column", "cedar_beam": "Cedar Porch Beam", "white_beam": "White Porch Beam",
     "porch_rafters": "Porch Rafters", "white_gutter": "White Gutter", "bronze_gutter": "Bronze Gutter", "copper_gutter": "Copper Gutter",
-    "white_downspout": "White Downspout", "bronze_downspout": "Bronze Downspout", "copper_downspout": "Copper Downspout"}
+    "white_downspout": "White Downspout", "bronze_downspout": "Bronze Downspout", "copper_downspout": "Copper Downspout",
+    "chimney": "Chimney", "fireplace": "Fireplace", "fireplace_surround": "Fireplace Surround"}
 FIXTURES = ["breaker_panel", "recessed_light", "ceiling_light", "pendant_light", "wall_sconce", "porch_light", "water_main", "faucet", "shower_head"]
 ITEMS = {
     "framing_hammer": "Framing Hammer", "pry_bar": "Pry Bar", "inspection_meter": "Inspection Meter", "lumber": "2x4 Lumber",
@@ -946,7 +975,9 @@ ITEMS = {
     "butcher_block": "Butcher Block Countertop", "white_quartz": "White Quartz Countertop", "marble": "Marble Countertop",
     "brown_granite": "Brown Granite Countertop", "black_granite": "Black Granite Countertop"}
 # These have an item model of their own.
-MODELED = {"stainless_sink": "Stainless Kitchen Sink", "farmhouse_sink": "Farmhouse Sink", "vanity_sink": "Vanity Sink"}
+MODELED = {"stainless_sink": "Stainless Kitchen Sink", "farmhouse_sink": "Farmhouse Sink", "vanity_sink": "Vanity Sink",
+           "clay_chimney_pot": "Clay Chimney Pot", "steel_chimney_cap": "Steel Chimney Cap", "copper_chimney_cap": "Copper Chimney Cap",
+           "fireplace_mantel": "Fireplace Mantel", "brick_hearth": "Brick Hearth", "slate_hearth": "Slate Hearth", "marble_hearth": "Marble Hearth"}
 
 
 def title(n):
@@ -963,8 +994,10 @@ def make_lang():
     lang.update({f"item.{MOD}.{k}": v for k, v in {**ITEMS, **MODELED}.items()})
     layer = lambda s, k, v: lang.__setitem__(f"layer.{MOD}.{s}.{k}", v)
     for s, names in [("interior", INTERIOR), ("exterior", EXTERIOR), ("floor", FLOOR), ("decking", DECKING), ("ceiling", CEILING), ("roof", ROOF), ("soffit", SOFFIT), ("insulation", INSULATION),
-                     ("cabinet", CABINET), ("counter", COUNTER), ("sink", SINK), ("tub", TUB_TILE), ("appliance", APPLIANCE), ("skirt", SKIRT)]:
-        bare = {"interior": "open studs", "exterior": "open studs", "insulation": "no insulation", "soffit": "no soffit", "counter": "no countertop", "sink": "no sink", "tub": "white porcelain", "skirt": "no lattice"}
+                     ("cabinet", CABINET), ("counter", COUNTER), ("sink", SINK), ("tub", TUB_TILE), ("appliance", APPLIANCE), ("skirt", SKIRT),
+                     ("masonry", MASONRY), ("mantel", CABINET), ("hearth", HEARTH), ("chimney_cap", CHIMNEY_CAP)]:
+        bare = {"interior": "open studs", "exterior": "open studs", "insulation": "no insulation", "soffit": "no soffit", "counter": "no countertop", "sink": "no sink", "tub": "white porcelain", "skirt": "no lattice",
+                "mantel": "no mantel", "hearth": "no hearth", "chimney_cap": "no cap"}
         layer(s, "none", bare.get(s, "open framing"))
         for n in names:
             layer(s, n, {**ITEMS, **MODELED}.get(n, title(n)).lower().replace("osb", "OSB"))
@@ -973,6 +1006,8 @@ def make_lang():
         if "drywall" in names:
             layer(s, "drywall", "bare drywall")
     layer("cabinet", "oak", "natural oak")
+    layer("mantel", "oak", "natural oak")
+    layer("masonry", "bare", "bare block")
     layer("appliance", "stainless", "stainless steel")
     layer("exterior", "sheathing", "OSB sheathing")
     layer("exterior", "wrapped", "house wrap")
@@ -994,7 +1029,10 @@ def make_lang():
                  "no_power": "No power. It needs live yellow cable or an outlet in the wall behind it or the floor below, or a redstone signal",
                  "dishwasher_dry": "No water. It needs a fluid pipe behind or below it, or a bucket of water", "tank_full": "It has all the water it needs",
                  "has_power": "The power is on", "no_eave": "Gutters go along the low edge of a roof",
-                 "no_wall_below": "A downspout needs a wall or a post below the gutter"}.items():
+                 "no_wall_below": "A downspout needs a wall or a post below the gutter",
+                 "not_chimney_top": "This goes on the very top of a chimney", "paint_needs_brick": "Only brick takes paint",
+                 "chimney_blocked": "The chimney can't go up through %s", "needs_logs": "Put some logs in first",
+                 "no_chimney": "The smoke comes into the room. It needs a chimney above it that ends under the open sky"}.items():
         lang[f"message.{MOD}.{k}"] = v
     for k, v in {"insulation": "Fits between studs or joists while one side is open", "interior": "Interior wall, over %s", "exterior": "Exterior wall, over %s",
                  "floor": "Floor or stairs, over %s", "ceiling": "Ceiling or underside of stairs, over %s", "roof": "Roof, over %s", "soffit": "Underside of a roof", "r_value": "R-%s",
@@ -1027,6 +1065,14 @@ def make_lang():
                  "deck_post": "Use it on a post to make that taller. A beam goes over any two in line under a deck",
                  "porch_post": "Use it on a post to make that taller. A beam goes over any two in line under porch rafters",
                  "porch_beam": "Goes on posts, for a porch under a steep roof",
+                 "masonry": "Chimney or fireplace, over %s", "mantel": "Mantel of a fireplace, over %s", "chimney_cap": "Top of a chimney",
+                 "chimney.1": "Stands on a fireplace, or on the ground beside a house. Use it on either one to add the next block on top",
+                 "chimney.2": "Goes up through framed floors and roofs. Sneak to place it exactly where you point",
+                 "fireplace.1": "Goes against a wall. Two side by side share one wide opening",
+                 "fireplace.2": "Burns up to four logs of any wood. Light it with flint and steel, and put it out with water or a shovel",
+                 "fireplace.3": "Needs a chimney, or it smokes up the room. On netherrack the logs never burn away",
+                 "fireplace_mantel": "Goes in front of a fireplace. Takes walnut stain and any paint for cabinets",
+                 "hearth": "Goes on the floor in front of a fireplace, with or without a mantel",
                  "porch_rafters.1": "A low roof that rises one block over eight. Use it on the eave of a roof, or on the wall behind that, to start a porch there",
                  "porch_rafters.2": "Use it on the lower or upper half of a porch roof to add the next row there. A framing hammer makes the whole roof steeper or flatter",
                  "gutter": "Use it on a roof to hang it along the nearest eave, or on a gutter to carry on the way you look",
@@ -1186,6 +1232,15 @@ def make_recipes():
         shaped(n + "_downspout", 6, ["DI", " I", " I"], I=iron, D=dye(c))
     shaped("copper_gutter", 8, ["C C", "CCC"], C=cop)
     shaped("copper_downspout", 6, ["CC", " C", " C"], C=cop)
+    brick = m + "brick"
+    shaped("chimney", 4, ["CBC", "B B", "CBC"], C="cinder_block", B=brick)
+    shaped("fireplace", 1, ["BBB", "BIB", "BBB"], B=brick, I=m + "iron_bars")
+    shaped("clay_chimney_pot", 1, ["B B", "B B", "BBB"], B=brick)
+    shaped("steel_chimney_cap", 1, [" I ", "III", "S S"], I=iron, S="metal_stud")
+    shaped("copper_chimney_cap", 1, [" C ", "CCC", "S S"], C=cop, S="metal_stud")
+    shaped("fireplace_mantel", 2, ["LLL", "L L", "L L"], L="lumber")
+    for n, stone in {"brick": "red_brick", "slate": "slate", "marble": "marble_tile"}.items():
+        shapeless(n + "_hearth", 2, stone, stone, "ready_mix")
 
 
 def make_loot():
@@ -1193,6 +1248,9 @@ def make_loot():
     state = lambda n, **p: {"condition": "minecraft:block_state_property", "block": f"{MOD}:{n}", "properties": p}
     survives = {"condition": "minecraft:survives_explosion"}
     for n in BLOCKS:
+        if n == "fireplace_surround":
+            # Gives back its mantel and hearth, see FireplaceSurroundBlock.
+            continue
         if n.endswith("_door") or n == "fridge":
             pools = [{"rolls": 1, "entries": entry(n), "conditions": [survives, state(n, half="lower")]}]
         elif n.endswith("_bathtub"):
@@ -1205,7 +1263,7 @@ def make_loot():
 
 
 def make_tags():
-    pick = ["poured_concrete", "reinforced_concrete", "cinder_block", "steel_beam", *["steel_" + k for k in WOOD], *FIXTURES, *BATHROOM, "stove", "fridge", "range_hood", "dishwasher", "iron_railing", "glass_railing",
+    pick = ["poured_concrete", "reinforced_concrete", "cinder_block", "steel_beam", *["steel_" + k for k in WOOD], *FIXTURES, *BATHROOM, "stove", "fridge", "range_hood", "dishwasher", "iron_railing", "glass_railing", "chimney", "fireplace",
             *[f"{n}_{part}" for n in GUTTERS for part in ("gutter", "downspout")]]
     shovel = ["compacted_gravel"]
     axe = [b for b in BLOCKS if b not in pick + shovel + ["vinyl_window"]]
@@ -1236,6 +1294,7 @@ def main():
     make_plumbing()
     make_fixtures()
     make_appliances()
+    make_fireplaces()
     for name in ITEMS:
         flat_item(name)
     make_lang()

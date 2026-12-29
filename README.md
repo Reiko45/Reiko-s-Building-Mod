@@ -19,6 +19,7 @@ NeoForge mod for Minecraft 1.21.1. Houses go up in the order real ones do, and e
 | Railings | On the edges of stairs and upper floors, once the floors are done. |
 | Roof | Place rafters like stairs, one step up per row. They form a true 45° slope. On them: OSB, then underlayment, then shingles, metal, tile, slate or shakes. |
 | Soffit | On the underside of rafters, for the eaves and under the gable ends: White Vented Soffit, Wood Soffit or Beadboard. |
+| Fireplace and chimney | A Fireplace against the wall, then Chimney up through the ceiling and the roof. Finish it with brick, stone or stucco. See below. |
 | Porches and decks | Deck Joists on Deck Posts or low over the ground, then decking. Posts or columns, then Porch Rafters, which take the same materials as the roof. See below. |
 | Gutters | Along the eaves, with downspouts to the ground. |
 
@@ -56,6 +57,24 @@ NeoForge mod for Minecraft 1.21.1. Houses go up in the order real ones do, and e
 - Use a **Gutter** on a roof to hang it on the nearest eave, and on a gutter to carry on the way you look. It works on steep roofs and porch roofs, and turns around corners.
 - Use a **Downspout** on a gutter to start it, then on itself to lead it down. On the ground it ends in a splash block. Over a cauldron it fills it when it rains.
 - Gutters come in white, bronze and copper.
+
+## Fireplaces and chimneys
+
+1. Set a **Fireplace** on the floor, against a wall or in an opening in it. Two or more side by side share one wide opening.
+2. Use **Chimney** on it. Each one goes on top of the last, so you can stay in the room. It goes up through framed floors, walls and roofs, whose materials you get back. Anything else in the way has to come out first. Sneak to place one exactly where you point.
+3. End it above the roof. Metal flashing closes the roof around it by itself.
+4. Use **Red Brick**, **Stone Veneer** or **Stucco** on it. On a part that has that finish already, the next one goes on the part above, all the way to the top. Any paint goes over brick.
+5. Use a **Clay Chimney Pot**, a **Steel Chimney Cap** or a **Copper Chimney Cap** anywhere on the chimney to put it on top.
+6. Use a **Fireplace Mantel** on the fireplace, and a **Brick**, **Slate** or **Marble Hearth** on the floor in front. Walnut Stain and any paint go on the mantel.
+7. Put in up to four logs of any wood and light them with flint and steel.
+
+- A log burns for one Minecraft day. Over netherrack, or any other block on which fire never goes out, it burns forever.
+- Use a shovel or a water bucket on the fire to put it out. An empty hand then takes the logs back out.
+- Smoke rises from the top of the chimney. Without a way up to the open sky it comes into the room.
+- A chimney can also stand outside against the house, behind a fireplace that is set into the wall. Start it on the ground next to the house.
+- Blocks of chimney side by side join. Where one ends lower than the one beside it, it gets a sloped shoulder.
+- The fire hurts whoever steps into it. It does not spread to the house.
+- The Pry Bar takes off caps, finishes, mantels and hearths.
 
 ## Kitchens and bathrooms
 
@@ -132,6 +151,7 @@ Walls from older worlds take cables and pipes too, once one side is pried open.
 - Cables, boxes and pipes are in a block entity (`RoughIn`) that a frame gets with its first cable, box or pipe. With BuildCraft Reborn it is one of that mod's own pipe holders (`compat.buildcraft`), which is the only code here that touches its classes. `Circuits` works out what is live when something changes, and `RoughInLook` draws it all as part of the wall.
 - Stairs and railings are drawn from code. `BuiltModel` keeps the quads for every look it has seen, `StairLook` and `Railings` work out the look from the neighbours, and `Joinery` has the boards, rods and rails they are made of. Faces with smooth lighting must stay inside their block, or the game turns them black.
 - Cabinets, sinks, toilets and tubs are drawn from code in the same way. `CabinetLook` finds the corners and the sides that show, `CabinetModel`, `FixtureModel` and `ApplianceModel` build the quads, and `Pottery` shapes the round parts out of rings. `LightAcross` keeps the light even where the two halves of a tub meet. `StoveRenderer` draws what changes on a stove in use: burners, pans, food, knobs and the clock. `DishwasherRenderer` draws the display and what is on the racks.
+- Chimneys and fireplaces are drawn from code as well: `MasonryLook` works out the look from the neighbours, `MasonryMesher` lays the bricks and stones around them, `FlueMesher` builds the tops and `FireboxMesher` the logs and flames. `Flue` finds the way that the smoke takes. `RoofShape` and `RoofLook` leave room for a chimney and put flashing around it.
 - The build downloads BuildCraft Reborn from its GitHub releases, and `runClient` includes it.
 - Roof blocks save nothing but their state as stairs, their covering and their soffit. `RoofShape` works out the slopes from the neighbours for both the game and the renderer. `RoofLook` decides which edges, boards and caps show, and `RoofMesher` builds the quads. The coverings are drawn flat in `tools/relief.py` and laid on the slopes from `models/block/roof.json`.
 - Porch roofs save the way they rise, their `Pitch` and which part of the block they are in. `PorchRoofs` works out the same slopes as `RoofShape`, and `RoofMesher` builds them as a steep roof and then lowers every point to the flatter slope. `Posts` finds the beams between posts, `Gutters` the eaves. `LatticeLook` finds how far a panel of lattice reaches. A block's shape must not depend on a neighbour that asks back for its own.

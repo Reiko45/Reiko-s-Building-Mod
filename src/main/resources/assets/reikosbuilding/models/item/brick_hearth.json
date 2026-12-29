@@ -1,0 +1,9 @@
+{
+  "loader": "reikosbuilding:surround",
+  "parent": "minecraft:block/block",
+  "hearth": "brick_hearth",
+  "textures": {
+    "brick_hearth": "reikosbuilding:block/brick_hearth",
+    "particle": "reikosbuilding:block/brick_hearth"
+  }
+}

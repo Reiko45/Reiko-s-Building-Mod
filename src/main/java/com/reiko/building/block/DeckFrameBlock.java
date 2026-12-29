@@ -1,6 +1,7 @@
 package com.reiko.building.block;
 
 import com.mojang.serialization.MapCodec;
+import com.reiko.building.fireplace.Flue;
 import com.reiko.building.layer.BuildLayer;
 import com.reiko.building.layer.FloorLayer;
 import com.reiko.building.layer.SkirtLayer;
@@ -127,6 +128,12 @@ public class DeckFrameBlock extends Block implements Assembly, BeamHolder {
     @Override
     protected BlockState rotate(BlockState state, Rotation rotation) {
         return rotation == Rotation.CLOCKWISE_90 || rotation == Rotation.COUNTERCLOCKWISE_90 ? state.cycle(AXIS) : state;
+    }
+
+    /** It makes room for a chimney. */
+    @Override
+    protected boolean canBeReplaced(BlockState state, BlockPlaceContext context) {
+        return Flue.makesRoomFor(context) || super.canBeReplaced(state, context);
     }
 
     @Override

@@ -7,10 +7,13 @@ import com.reiko.building.block.BathtubBlock;
 import com.reiko.building.block.BreakerPanelBlock;
 import com.reiko.building.block.CasedDoorBlock;
 import com.reiko.building.block.CeilingLightBlock;
+import com.reiko.building.block.ChimneyBlock;
 import com.reiko.building.block.ConcreteFormBlock;
 import com.reiko.building.block.DeckFrameBlock;
 import com.reiko.building.block.DishwasherBlock;
 import com.reiko.building.block.DownspoutBlock;
+import com.reiko.building.block.FireplaceBlock;
+import com.reiko.building.block.FireplaceSurroundBlock;
 import com.reiko.building.block.FloorFrameBlock;
 import com.reiko.building.block.FoundationBlock;
 import com.reiko.building.block.FridgeBlock;
@@ -110,6 +113,12 @@ public final class ModBlocks {
     public static final DeferredBlock<ToiletBlock> TOILET = BLOCKS.registerBlock("toilet", ToiletBlock::new, ceramic());
     public static final DeferredBlock<AlcoveBathtubBlock> ALCOVE_BATHTUB = BLOCKS.registerBlock("alcove_bathtub", AlcoveBathtubBlock::new, ceramic());
     public static final DeferredBlock<BathtubBlock> CLAWFOOT_BATHTUB = BLOCKS.registerBlock("clawfoot_bathtub", BathtubBlock::new, ceramic());
+
+    // Fireplaces and chimneys
+    public static final DeferredBlock<ChimneyBlock> CHIMNEY = BLOCKS.registerBlock("chimney", ChimneyBlock::new, concrete(2, 6));
+    public static final DeferredBlock<FireplaceBlock> FIREPLACE = BLOCKS.registerBlock("fireplace", FireplaceBlock::new,
+            concrete(2, 6).lightLevel(state -> state.getValue(FireplaceBlock.LIT) ? 15 : 0));
+    public static final DeferredBlock<FireplaceSurroundBlock> FIREPLACE_SURROUND = BLOCKS.registerBlock("fireplace_surround", FireplaceSurroundBlock::new, wood().noLootTable().noOcclusion());
 
     // Openings and trim
     public static final DeferredBlock<WindowBlock> VINYL_WINDOW = BLOCKS.registerBlock("vinyl_window", WindowBlock::new,

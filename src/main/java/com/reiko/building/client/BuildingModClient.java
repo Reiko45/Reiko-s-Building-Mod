@@ -49,6 +49,8 @@ public class BuildingModClient {
         event.register(ResourceLocation.fromNamespaceAndPath(BuildingMod.MODID, "lattice"), new LatticeModel.Loader());
         event.register(ResourceLocation.fromNamespaceAndPath(BuildingMod.MODID, "gutter"), new GutterModel.Loader());
         event.register(ResourceLocation.fromNamespaceAndPath(BuildingMod.MODID, "downspout"), new DownspoutModel.Loader());
+        event.register(ResourceLocation.fromNamespaceAndPath(BuildingMod.MODID, "masonry"), new MasonryModel.Loader());
+        event.register(ResourceLocation.fromNamespaceAndPath(BuildingMod.MODID, "surround"), new SurroundModel.Loader());
     }
 
     /**

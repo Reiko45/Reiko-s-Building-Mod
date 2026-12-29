@@ -2,6 +2,7 @@ package com.reiko.building.client;
 
 import com.reiko.building.block.RoofFrameBlock;
 import com.reiko.building.block.WallFrameBlock;
+import com.reiko.building.fireplace.Flue;
 import com.reiko.building.layer.RoofLayer;
 import com.reiko.building.layer.SoffitLayer;
 import com.reiko.building.porch.Pitch;
@@ -17,6 +18,7 @@ import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -61,7 +63,7 @@ record RoofLook(RoofLayer cover, SoffitLayer soffit, RoofShape shape, boolean up
     /** A low roof goes on under the eave of the main roof above it. */
     static final int TUCKED = 512;
 
-    /** Metal over the joint of a low roof with a wall. */
+    /** Metal over the joint with a chimney, and over that of a low roof with a wall. */
     static final int FLASHING = 1024;
 
     /**
@@ -133,7 +135,10 @@ record RoofLook(RoofLayer cover, SoffitLayer soffit, RoofShape shape, boolean up
             Edge edge = RoofShape.edge(shape.slopes(), side);
             boolean against = isAgainst(level, beside, neighbor, side);
             if (hides(level, beside, neighbor, side.getOpposite())) {
-                sides |= at(side, edge == Edge.HIGH ? LEDGER : 0);
+                sides |= at(side, (edge == Edge.HIGH ? LEDGER : 0) | (cover.stage() == 3 && !upsideDown && Flue.isMasonry(neighbor) ? FLASHING : 0));
+                if (edge == Edge.HIGH && !upsideDown) {
+                    showBack(level, pos, beside, neighbor, side, shape, borrowed);
+                }
                 continue;
             }
             boolean roof = neighbor.getBlock() instanceof RoofFrameBlock && neighbor.getValue(RoofFrameBlock.HALF) == state.getValue(RoofFrameBlock.HALF);
@@ -158,12 +163,7 @@ record RoofLook(RoofLayer cover, SoffitLayer soffit, RoofShape shape, boolean up
                         what = RoofShape.edge(above.slopes(), side.getOpposite()) != Edge.LOW ? TOP : above.base() != Base.OPEN ? STEP : 0;
                     }
                     what |= shape.base().isClosed() ? BACK : 0;
-                    if (shape.base() == Base.OPEN && !Block.shouldRenderFace(neighbor, level, beside, side.getOpposite(), pos)) {
-                        // This block is taken to be closed at the back, so the wall there leaves out its face.
-                        List<BakedQuad> faces = new ArrayList<>();
-                        Polygons.carryOver(quads(level, beside, neighbor, side.getOpposite()), side, 16 - RoofShape.THICKNESS, faces);
-                        borrowed.computeIfAbsent(Direction.DOWN, key -> new ArrayList<>()).addAll(faces);
-                    }
+                    showBack(level, pos, beside, neighbor, side, shape, borrowed);
                 }
                 what = against && (what & (TOP | BACK)) != 0 ? what & ~TOP | LEDGER : what;
             }
@@ -192,6 +192,17 @@ record RoofLook(RoofLayer cover, SoffitLayer soffit, RoofShape shape, boolean up
             }
         }
         return new Placed(look, borrowed);
+    }
+
+    /** An open block is still taken to be closed at the back, so a wall there leaves out its face. This adds what can be seen of that from below. */
+    private static void showBack(BlockAndTintGetter level, BlockPos pos, BlockPos beside, BlockState neighbor, Direction side, RoofShape shape, Map<Direction, List<BakedQuad>> borrowed) {
+        if (shape.base() == Base.OPEN && !Block.shouldRenderFace(neighbor, level, beside, side.getOpposite(), pos)) {
+            List<BakedQuad> faces = new ArrayList<>();
+            // Beside a chimney the ends of the board across the rafters are open.
+            double top = 16 - (Flue.isMasonry(neighbor) ? RoofMesher.DECK : RoofShape.THICKNESS);
+            Polygons.carryOver(quads(level, beside, neighbor, side.getOpposite()), side, top, faces);
+            borrowed.computeIfAbsent(Direction.DOWN, key -> new ArrayList<>()).addAll(faces);
+        }
     }
 
     /**
@@ -245,7 +256,9 @@ record RoofLook(RoofLayer cover, SoffitLayer soffit, RoofShape shape, boolean up
     }
 
     static List<BakedQuad> quads(BlockAndTintGetter level, BlockPos pos, BlockState state, Direction side) {
-        return Minecraft.getInstance().getBlockRenderer().getBlockModel(state).getQuads(state, side, RandomSource.create(state.getSeed(pos)), ModelData.EMPTY, null);
+        BakedModel model = Minecraft.getInstance().getBlockRenderer().getBlockModel(state);
+        ModelData data = Flue.isMasonry(state) ? model.getModelData(level, pos, state, ModelData.EMPTY) : ModelData.EMPTY;
+        return model.getQuads(state, side, RandomSource.create(state.getSeed(pos)), data, null);
     }
 
     /**

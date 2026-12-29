@@ -1,0 +1,247 @@
+{
+  "loader": "reikosbuilding:masonry",
+  "parent": "minecraft:block/block",
+  "facings": {
+    "bare": {
+      "base": 0.35,
+      "stones": [
+        [
+          0,
+          0.0,
+          16,
+          7.5,
+          0,
+          15.75
+        ],
+        [
+          0,
+          8.0,
+          16,
+          15.5,
+          0,
+          16.0
+        ]
+      ],
+      "bricks": [
+        [
+          0.25,
+          0.0,
+          15.75,
+          7.5
+        ]
+      ]
+    },
+    "red_brick": {
+      "base": 0.35,
+      "stones": [
+        [
+          0,
+          0.0,
+          16,
+          3.5,
+          0,
+          15.5
+        ],
+        [
+          0,
+          4.0,
+          16,
+          7.5,
+          0,
+          16.0
+        ],
+        [
+          0,
+          8.0,
+          16,
+          11.5,
+          0,
+          15.5
+        ],
+        [
+          0,
+          12.0,
+          16,
+          15.5,
+          0,
+          16.0
+        ]
+      ],
+      "bricks": [
+        [
+          0.0,
+          0.0,
+          7.5,
+          3.5
+        ],
+        [
+          8.0,
+          0.0,
+          15.5,
+          3.5
+        ],
+        [
+          4.0,
+          4.0,
+          11.5,
+          7.5
+        ],
+        [
+          0.0,
+          8.0,
+          7.5,
+          11.5
+        ],
+        [
+          8.0,
+          8.0,
+          15.5,
+          11.5
+        ],
+        [
+          4.0,
+          12.0,
+          11.5,
+          15.5
+        ]
+      ]
+    },
+    "stone_veneer": {
+      "base": 0.95,
+      "stones": [
+        [
+          0.0,
+          0.0,
+          6.5,
+          4.5,
+          0.43,
+          16
+        ],
+        [
+          7.0,
+          0.0,
+          15.5,
+          2.5,
+          0.34,
+          16
+        ],
+        [
+          7.0,
+          3.0,
+          11.5,
+          7.5,
+          0.48,
+          16
+        ],
+        [
+          12.0,
+          3.0,
+          16.0,
+          7.5,
+          0.01,
+          16
+        ],
+        [
+          0.0,
+          3.0,
+          3.0,
+          7.5,
+          0.01,
+          16
+        ],
+        [
+          3.0,
+          5.0,
+          6.5,
+          7.5,
+          0.45,
+          16
+        ],
+        [
+          0.0,
+          8.0,
+          4.5,
+          11.5,
+          0.3,
+          16
+        ],
+        [
+          5.0,
+          8.0,
+          11.0,
+          13.0,
+          0.31,
+          16
+        ],
+        [
+          11.5,
+          8.0,
+          15.5,
+          11.5,
+          0.26,
+          16
+        ],
+        [
+          11.5,
+          12.0,
+          16.0,
+          15.5,
+          0.27,
+          16
+        ],
+        [
+          0.0,
+          12.0,
+          4.0,
+          15.5,
+          0.27,
+          16
+        ],
+        [
+          4.0,
+          13.5,
+          11.0,
+          15.5,
+          0.25,
+          16
+        ]
+      ],
+      "bricks": []
+    },
+    "stucco": {
+      "base": 0,
+      "stones": [],
+      "bricks": []
+    }
+  },
+  "textures": {
+    "bare": "reikosbuilding:block/cinder_block",
+    "red_brick": "reikosbuilding:block/red_brick",
+    "stone_veneer": "reikosbuilding:block/stone_veneer",
+    "stucco": "reikosbuilding:block/stucco",
+    "white_paint": "reikosbuilding:block/painted_brick_white",
+    "cream_paint": "reikosbuilding:block/painted_brick_cream",
+    "gray_paint": "reikosbuilding:block/painted_brick_gray",
+    "sage_paint": "reikosbuilding:block/painted_brick_sage",
+    "navy_paint": "reikosbuilding:block/painted_brick_navy",
+    "terracotta_paint": "reikosbuilding:block/painted_brick_terracotta",
+    "blush_paint": "reikosbuilding:block/painted_brick_blush",
+    "charcoal_paint": "reikosbuilding:block/painted_brick_charcoal",
+    "bare_2": "reikosbuilding:block/cinder_block_2",
+    "bare_3": "reikosbuilding:block/cinder_block_3",
+    "red_brick_2": "reikosbuilding:block/red_brick_2",
+    "red_brick_3": "reikosbuilding:block/red_brick_3",
+    "stone_veneer_2": "reikosbuilding:block/stone_veneer_2",
+    "stone_veneer_3": "reikosbuilding:block/stone_veneer_3",
+    "flue_clay": "reikosbuilding:block/flue_clay",
+    "soot": "reikosbuilding:block/soot",
+    "black_metal": "reikosbuilding:block/black_metal",
+    "copper_gutter": "reikosbuilding:block/copper_gutter",
+    "spark_mesh": "reikosbuilding:block/spark_mesh",
+    "concrete": "reikosbuilding:block/concrete",
+    "crown": "reikosbuilding:block/crown",
+    "flue": "reikosbuilding:block/flue",
+    "limestone": "reikosbuilding:block/limestone",
+    "particle": "reikosbuilding:block/cinder_block"
+  }
+}

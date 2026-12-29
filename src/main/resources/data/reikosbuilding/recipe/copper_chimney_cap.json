@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " C ",
+    "CCC",
+    "S S"
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "S": {
+      "item": "reikosbuilding:metal_stud"
+    }
+  },
+  "result": {
+    "id": "reikosbuilding:copper_chimney_cap",
+    "count": 1
+  }
+}

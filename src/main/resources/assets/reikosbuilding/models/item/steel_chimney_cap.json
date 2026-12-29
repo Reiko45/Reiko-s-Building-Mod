@@ -1,0 +1,66 @@
+{
+  "loader": "reikosbuilding:masonry",
+  "parent": "minecraft:block/block",
+  "facings": {
+    "bare": {
+      "base": 0.35,
+      "stones": [
+        [
+          0,
+          0.0,
+          16,
+          7.5,
+          0,
+          15.75
+        ],
+        [
+          0,
+          8.0,
+          16,
+          15.5,
+          0,
+          16.0
+        ]
+      ],
+      "bricks": [
+        [
+          0.25,
+          0.0,
+          15.75,
+          7.5
+        ]
+      ]
+    }
+  },
+  "cap": "steel_chimney_cap",
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    }
+  },
+  "textures": {
+    "bare": "reikosbuilding:block/cinder_block",
+    "flue_clay": "reikosbuilding:block/flue_clay",
+    "soot": "reikosbuilding:block/soot",
+    "black_metal": "reikosbuilding:block/black_metal",
+    "copper_gutter": "reikosbuilding:block/copper_gutter",
+    "spark_mesh": "reikosbuilding:block/spark_mesh",
+    "concrete": "reikosbuilding:block/concrete",
+    "crown": "reikosbuilding:block/crown",
+    "particle": "reikosbuilding:block/black_metal"
+  }
+}

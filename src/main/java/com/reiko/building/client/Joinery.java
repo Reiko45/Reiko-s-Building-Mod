@@ -3,8 +3,10 @@ package com.reiko.building.client;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormatElement;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import net.minecraft.client.renderer.FaceInfo;
 import net.minecraft.client.renderer.block.model.BakedQuad;
@@ -29,10 +31,16 @@ record Joinery(Direction across, Direction along, Quads out) {
      * @param flat   faces that slope or stick out of the block, which smooth lighting cannot handle
      * @param below  faces that look down out of the block, lit from the space below it. The game leaves them out if that is solid
      * @param glass  see-through faces
+     * @param sides  faces of a solid block, lit from the space beside it on that side. The game leaves them out if that is solid as well
      */
-    record Quads(List<BakedQuad> smooth, List<BakedQuad> flat, List<BakedQuad> below, List<BakedQuad> glass) {
+    record Quads(List<BakedQuad> smooth, List<BakedQuad> flat, List<BakedQuad> below, List<BakedQuad> glass, Map<Direction, Quads> sides) {
         Quads() {
-            this(new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
+            this(new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new EnumMap<>(Direction.class));
+        }
+
+        /** Where the smooth and flat faces of one side go. */
+        Quads side(Direction side) {
+            return sides.computeIfAbsent(side, key -> new Quads());
         }
 
         /** Adds what is in the other one, moved by sixteenths of a block. */
@@ -41,6 +49,7 @@ record Joinery(Direction across, Direction along, Quads out) {
             move(other.flat, flat, x, y, z);
             move(other.below, below, x, y, z);
             move(other.glass, glass, x, y, z);
+            other.sides.forEach((side, quads) -> side(side).addMoved(quads, x, y, z));
         }
 
         private static void move(List<BakedQuad> from, List<BakedQuad> to, double... by) {

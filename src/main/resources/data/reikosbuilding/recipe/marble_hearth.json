@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "reikosbuilding:marble_tile"
+    },
+    {
+      "item": "reikosbuilding:marble_tile"
+    },
+    {
+      "item": "reikosbuilding:ready_mix"
+    }
+  ],
+  "result": {
+    "id": "reikosbuilding:marble_hearth",
+    "count": 2
+  }
+}

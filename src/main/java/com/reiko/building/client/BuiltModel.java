@@ -104,12 +104,16 @@ abstract class BuiltModel<L> implements IDynamicBakedModel {
 
     @Override
     public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource random, ModelData data, @Nullable RenderType layer) {
-        if (side != null && side != Direction.DOWN) {
-            return List.of();
-        }
         Quads quads = quads(data);
-        if (side == Direction.DOWN) {
-            return layer != null && layer != ReliefModel.EDGE_LAYER ? List.of() : lit(quads.below(), data.get(lightBelow));
+        if (side != null) {
+            Quads kept = quads.sides().get(side);
+            List<BakedQuad> below = side != Direction.DOWN || layer != null && layer != ReliefModel.EDGE_LAYER ? List.of() : lit(quads.below(), data.get(lightBelow));
+            if (kept == null) {
+                return below;
+            }
+            List<BakedQuad> own = layer == null ? ConcatenatedListView.of(kept.smooth(), kept.flat())
+                    : layer == RenderType.solid() ? kept.smooth() : layer == ReliefModel.EDGE_LAYER ? kept.flat() : List.of();
+            return below.isEmpty() ? own : ConcatenatedListView.of(own, below);
         }
         if (layer == null) {
             return ConcatenatedListView.of(quads.smooth(), quads.flat(), quads.glass());

@@ -65,7 +65,7 @@ public abstract class FloorFixtureBlock extends BaseEntityBlock {
         return Vec3.atLowerCornerWithOffset(pos, 0.5 + right.getStepX() * a + facing.getStepX() * f, up / 16, 0.5 + right.getStepZ() * a + facing.getStepZ() * f);
     }
 
-    protected static VoxelShape part(Direction facing, double a0, double y0, double f0, double a1, double y1, double f1) {
+    static VoxelShape part(Direction facing, double a0, double y0, double f0, double a1, double y1, double f1) {
         return switch (facing) {
             case SOUTH -> box(a0, y0, f0, a1, y1, f1);
             case NORTH -> box(16 - a1, y0, 16 - f1, 16 - a0, y1, 16 - f0);

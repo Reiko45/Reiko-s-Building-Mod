@@ -343,6 +343,20 @@ def masonry_block():
     return out
 
 
+def facing(name):
+    """A finish for chimneys and fireplaces, which are drawn from code: how deep its joints are, its courses or stones as
+    left, top, right, bottom, depth and where the last piece of the course ends, and its single bricks. See MasonryMesher."""
+    if name == "bare":
+        base, layout, boxes = .35, CMU, rows([(0, 0, 64, 30), (0, 32, 64, 30)])
+    else:
+        (base, boxes), layout = FINISHES[name], COURSES.get(name, [])
+    if name == "stucco":
+        base = 0
+    end = lambda top: max([min(x + w, 64) / 4 for x, y, w, h in layout if y == top * 4], default=16)
+    return {"base": base, "stones": [[*b[:4], b[5], end(b[1])] for b in boxes],
+            "bricks": [[x / 4, y / 4, (x + w) / 4, (y + h) / 4] for x, y, w, h in layout if x + w <= 64]}
+
+
 # ---------------------------------------------------------------- roofs
 
 # Roof panels are flat sheets that the game lays on a slope of any outline, see RoofMesher. Each face is a list of

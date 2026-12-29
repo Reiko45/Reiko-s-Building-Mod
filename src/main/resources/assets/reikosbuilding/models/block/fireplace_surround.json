@@ -1,0 +1,22 @@
+{
+  "loader": "reikosbuilding:surround",
+  "parent": "minecraft:block/block",
+  "mantel": "oak",
+  "hearth": "brick_hearth",
+  "textures": {
+    "oak": "reikosbuilding:block/oak_tread",
+    "walnut_stain": "reikosbuilding:block/walnut_tread",
+    "white_paint": "reikosbuilding:block/cabinet_white_paint",
+    "cream_paint": "reikosbuilding:block/cabinet_cream_paint",
+    "gray_paint": "reikosbuilding:block/cabinet_gray_paint",
+    "sage_paint": "reikosbuilding:block/cabinet_sage_paint",
+    "navy_paint": "reikosbuilding:block/cabinet_navy_paint",
+    "terracotta_paint": "reikosbuilding:block/cabinet_terracotta_paint",
+    "blush_paint": "reikosbuilding:block/cabinet_blush_paint",
+    "charcoal_paint": "reikosbuilding:block/cabinet_charcoal_paint",
+    "brick_hearth": "reikosbuilding:block/brick_hearth",
+    "slate_hearth": "reikosbuilding:block/slate_hearth",
+    "marble_hearth": "reikosbuilding:block/marble",
+    "particle": "reikosbuilding:block/oak_tread"
+  }
+}

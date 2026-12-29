@@ -130,20 +130,20 @@ public class PostBlock extends Block implements SimpleWaterloggedBlock {
         return around(state, Posts.HALF);
     }
 
-    /** A railing beside the post reaches over into its block. */
+    /** A railing or a panel of lattice beside the post reaches over into its block. */
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         VoxelShape shape = around(state, Posts.HALF);
         for (Direction toward : Direction.Plane.HORIZONTAL) {
-            BlockPos beside = pos.relative(toward);
-            BlockState railing = level.getBlockState(beside);
-            if (!(railing.getBlock() instanceof RailingBlock)) {
+            BlockState beside = level.getBlockState(pos.relative(toward));
+            boolean railing = beside.getBlock() instanceof RailingBlock;
+            if (!railing && !(beside.getBlock() instanceof LatticeBlock)) {
                 continue;
             }
             for (Direction side : new Direction[] {toward.getClockWise(), toward.getCounterClockWise()}) {
-                double gap = EdgeBlock.has(railing, side) ? Posts.gapTo(level, pos, side, toward.getOpposite()) : -1;
+                double gap = EdgeBlock.has(beside, side) ? Posts.gapTo(level, pos, side, toward.getOpposite()) : -1;
                 if (gap > 0) {
-                    VoxelShape edge = RailingBlock.edge(side, 0, RAILING);
+                    VoxelShape edge = railing ? RailingBlock.edge(side, 0, RAILING) : LatticeBlock.edge(side);
                     VoxelShape near = StairFrameBlock.slice(toward, 16 - gap, 16, 0, RAILING);
                     shape = Shapes.or(shape, Shapes.join(edge, near, BooleanOp.AND));
                 }

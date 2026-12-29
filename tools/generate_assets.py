@@ -1023,7 +1023,7 @@ def make_lang():
                  "dishwasher.2": "Use the button at the top right to start it. A wash takes the dye out of glass, terracotta, leather and more",
                  "decking": "Deck joists or outside steps, right on the framing",
                  "deck_joists": "Use it on a deck to carry on the way you look. Takes decking, and steps made of stair stringers",
-                 "lattice": "Closes the gap under a low deck, or stands along the edge of a block",
+                 "lattice": "Closes the gap under a low deck. Between porch posts it reaches from one to the other and up to the roof",
                  "deck_post": "Use it on a post to make that taller. A beam goes over any two in line under a deck",
                  "porch_post": "Use it on a post to make that taller. A beam goes over any two in line under porch rafters",
                  "porch_beam": "Goes on posts, for a porch under a steep roof",

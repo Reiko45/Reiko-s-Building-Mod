@@ -155,6 +155,24 @@ record Joinery(Direction across, Direction along, Quads out) {
         }
     }
 
+    /** Some sides of a board whose lower and upper edges may slope from left to right. */
+    void slanted(List<BakedQuad> quads, TextureAtlasSprite sprite, Grain grain, double a0, double a1, double low0, double low1, double high0, double high1,
+                 double f0, double f1, Face... faces) {
+        for (Face face : faces) {
+            double[][] corners = switch (face) {
+                case LEFT -> side(face, grain, a0, low0, f0, a1, high0, f1);
+                case RIGHT -> side(face, grain, a0, low1, f0, a1, high1, f1);
+                case DOWN, UP -> new double[][] {point(face, grain, a0, face == Face.UP ? high0 : low0, f0), point(face, grain, a1, face == Face.UP ? high1 : low1, f0),
+                        point(face, grain, a1, face == Face.UP ? high1 : low1, f1), point(face, grain, a0, face == Face.UP ? high0 : low0, f1)};
+                case FRONT, BACK -> {
+                    double f = face == Face.FRONT ? f0 : f1;
+                    yield new double[][] {point(face, grain, a0, low0, f), point(face, grain, a1, low1, f), point(face, grain, a1, high1, f), point(face, grain, a0, high0, f)};
+                }
+            };
+            flat(quads, sprite, 1, toward(face), corners);
+        }
+    }
+
     /** An upright strip across the stairs or along them, whose top and bottom may slope. */
     double[][] strip(double a, double f0, double f1, double low0, double low1, double high0, double high1) {
         return new double[][] {point(Face.LEFT, Grain.ALONG, a, low0, f0), point(Face.LEFT, Grain.ALONG, a, low1, f1),

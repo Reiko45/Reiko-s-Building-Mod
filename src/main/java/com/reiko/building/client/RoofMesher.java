@@ -41,7 +41,7 @@ final class RoofMesher {
 
     /** Thickness of the decking. */
     static final double DECK = 0.75;
-    private static final double RAFTER = 3.5;
+    static final double RAFTER = 3.5;
     private static final double SLAB = RoofShape.THICKNESS;
     /** Thickness of the trim boards. */
     private static final double BOARD = 0.8;

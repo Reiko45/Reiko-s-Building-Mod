@@ -125,7 +125,7 @@ public final class Posts {
         return null;
     }
 
-    /** Whether a railing along an edge of the block beside a post runs into it, and how far it has to go for that. Less than 0 if it does not. */
+    /** Whether a railing or lattice along an edge of the block beside a post runs into it, and how far it has to go for that. Less than 0 if it does not. */
     public static double gapTo(BlockGetter level, BlockPos pos, Direction side, Direction toward) {
         Post post = at(level, pos);
         if (post == null || post.on(side.getAxis()).along(side) != Place.HIGH.at()) {

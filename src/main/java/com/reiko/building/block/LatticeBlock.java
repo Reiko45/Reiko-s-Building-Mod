@@ -32,10 +32,14 @@ public class LatticeBlock extends EdgeBlock {
         VoxelShape shape = Shapes.empty();
         for (Direction side : Direction.Plane.HORIZONTAL) {
             if (has(state, side)) {
-                shape = Shapes.or(shape, StairFrameBlock.slice(side, 16 - BACK, 16, 0, 16));
+                shape = Shapes.or(shape, edge(side));
             }
         }
         return shape;
+    }
+
+    static VoxelShape edge(Direction side) {
+        return StairFrameBlock.slice(side, 16 - BACK, 16, 0, 16);
     }
 
     @Override

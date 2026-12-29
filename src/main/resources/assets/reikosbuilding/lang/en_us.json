@@ -313,7 +313,7 @@
   "tooltip.reikosbuilding.dishwasher.2": "Use the button at the top right to start it. A wash takes the dye out of glass, terracotta, leather and more",
   "tooltip.reikosbuilding.decking": "Deck joists or outside steps, right on the framing",
   "tooltip.reikosbuilding.deck_joists": "Use it on a deck to carry on the way you look. Takes decking, and steps made of stair stringers",
-  "tooltip.reikosbuilding.lattice": "Closes the gap under a low deck, or stands along the edge of a block",
+  "tooltip.reikosbuilding.lattice": "Closes the gap under a low deck. Between porch posts it reaches from one to the other and up to the roof",
   "tooltip.reikosbuilding.deck_post": "Use it on a post to make that taller. A beam goes over any two in line under a deck",
   "tooltip.reikosbuilding.porch_post": "Use it on a post to make that taller. A beam goes over any two in line under porch rafters",
   "tooltip.reikosbuilding.porch_beam": "Goes on posts, for a porch under a steep roof",

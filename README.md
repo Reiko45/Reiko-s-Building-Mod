@@ -22,6 +22,8 @@ NeoForge mod for Minecraft 1.21.1. Houses go up in the order real ones do, and e
 | Fireplace and chimney | A Fireplace against the wall, then Chimney up through the ceiling and the roof. Finish it with brick, stone or stucco. See below. |
 | Porches and decks | Deck Joists on Deck Posts or low over the ground, then decking. Posts or columns, then Porch Rafters, which take the same materials as the roof. See below. |
 | Gutters | Along the eaves, with downspouts to the ground. |
+| Garage | A Garage Door in an opening of the wall, then a Garage Door Opener inside, with a button on the wall and a remote. See below. |
+| Driveway | Driveways, slopes and walkways, dug into the ground. See below. |
 
 ## Tools
 
@@ -75,6 +77,31 @@ NeoForge mod for Minecraft 1.21.1. Houses go up in the order real ones do, and e
 - Blocks of chimney side by side join. Where one ends lower than the one beside it, it gets a sloped shoulder.
 - The fire hurts whoever steps into it. It does not spread to the house.
 - The Pry Bar takes off caps, finishes, mantels and hearths.
+
+## Garages
+
+1. Leave an opening in a wall, 2 to 9 blocks wide and 2 to 6 high.
+2. Use a **Garage Door** or a **Carriage House Garage Door** in it. One door fills the whole opening, with the frame around it. In a stud wall it faces outdoors, in any other wall it faces you.
+3. Use a glass pane on it for windows in the top row. **Walnut Stain** and any paint go on it.
+4. Use a **Garage Door Opener** on the door. It hangs itself under the ceiling behind the middle of the door, as many blocks away as the door is high plus two. Everything in between has to be free.
+5. Give it power: a live **Yellow Cable** in the ceiling above it or in the wall right above the door, or a redstone signal.
+6. Hang a **Garage Door Button** on a wall. It works the nearest opener, up to 16 blocks away. Pair a **Garage Remote** by using it on the opener or its door. It works up to 64 blocks away.
+
+- The door rolls back under the ceiling. With one free row of blocks above the opening it gets springs over the door, and without that row it hangs a little lower.
+- It also opens by hand, and with a redstone signal at the door itself.
+- It does not close on anybody. It goes up again if a player, an animal or a cart is in the way.
+- The lamp of the opener lights up when the door is used, for a minute. Sneak and use the button to switch it on or off.
+- Breaking any part takes the whole door down and gives it back. The Pry Bar takes the windows out.
+
+## Driveways and walkways
+
+1. Use a **Concrete**, **Exposed Aggregate** or **Stamped Concrete Driveway** on the ground. It is dug in, level with the grass, and you get the earth.
+2. Use more of them on the driveway to carry it on the way you look. The joints spread evenly over the whole slab by themselves.
+3. If the garage is a block higher, use a **Driveway Slope** right in front of its floor. It starts at the top. Then use more of them on it, looking the way it should go on. It comes down by one block over four. On open ground it starts at the bottom and rises away from you.
+4. Use a **Walkway** on the ground for a narrower path with grass, dirt, sand or gravel on both sides. It curves around corners and joins driveways, steps, porches and floors.
+
+- Sneak to place any of them like other blocks.
+- Breaking a walkway leaves the ground it was in.
 
 ## Kitchens and bathrooms
 
@@ -152,6 +179,8 @@ Walls from older worlds take cables and pipes too, once one side is pried open.
 - Stairs and railings are drawn from code. `BuiltModel` keeps the quads for every look it has seen, `StairLook` and `Railings` work out the look from the neighbours, and `Joinery` has the boards, rods and rails they are made of. Faces with smooth lighting must stay inside their block, or the game turns them black.
 - Cabinets, sinks, toilets and tubs are drawn from code in the same way. `CabinetLook` finds the corners and the sides that show, `CabinetModel`, `FixtureModel` and `ApplianceModel` build the quads, and `Pottery` shapes the round parts out of rings. `LightAcross` keeps the light even where the two halves of a tub meet. `StoveRenderer` draws what changes on a stove in use: burners, pans, food, knobs and the clock. `DishwasherRenderer` draws the display and what is on the racks.
 - Chimneys and fireplaces are drawn from code as well: `MasonryLook` works out the look from the neighbours, `MasonryMesher` lays the bricks and stones around them, `FlueMesher` builds the tops and `FireboxMesher` the logs and flames. `Flue` finds the way that the smoke takes. `RoofShape` and `RoofLook` leave room for a chimney and put flashing around it.
+- A garage door is one block entity in its top left block. `GarageDoor` finds all the blocks of a door or an opening, `GarageDoorBlockEntity` moves it, and `GarageDoorRenderer` draws the door with its tracks and its opener. `GarageDoorMesh` builds the sections, and `GarageTrack` has the path they follow. The blocks themselves draw only the frame.
+- `PavingModel` draws driveways, slopes and walkways. `DrivewayBlock.Seams` finds the joints from the length of the slab, so nothing about them is saved.
 - The build downloads BuildCraft Reborn from its GitHub releases, and `runClient` includes it.
 - Roof blocks save nothing but their state as stairs, their covering and their soffit. `RoofShape` works out the slopes from the neighbours for both the game and the renderer. `RoofLook` decides which edges, boards and caps show, and `RoofMesher` builds the quads. The coverings are drawn flat in `tools/relief.py` and laid on the slopes from `models/block/roof.json`.
 - Porch roofs save the way they rise, their `Pitch` and which part of the block they are in. `PorchRoofs` works out the same slopes as `RoofShape`, and `RoofMesher` builds them as a steep roof and then lowers every point to the flatter slope. `Posts` finds the beams between posts, `Gutters` the eaves. `LatticeLook` finds how far a panel of lattice reaches. A block's shape must not depend on a neighbour that asks back for its own.

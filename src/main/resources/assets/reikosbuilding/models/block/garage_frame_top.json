@@ -1,0 +1,100 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "trim": "reikosbuilding:block/vinyl",
+    "particle": "reikosbuilding:block/vinyl"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        15.6,
+        -0.02
+      ],
+      "to": [
+        16,
+        15.98,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#trim"
+        },
+        "down": {
+          "texture": "#trim",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        14.4,
+        12
+      ],
+      "to": [
+        16,
+        15.6,
+        13.7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#trim"
+        },
+        "south": {
+          "texture": "#trim"
+        },
+        "down": {
+          "texture": "#trim"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        15.97,
+        -2.5
+      ],
+      "to": [
+        16,
+        18,
+        0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#trim",
+          "uv": [
+            0,
+            0,
+            16,
+            2.03
+          ]
+        },
+        "up": {
+          "texture": "#trim",
+          "uv": [
+            0,
+            0,
+            16,
+            2.5
+          ]
+        },
+        "down": {
+          "texture": "#trim",
+          "uv": [
+            0,
+            13.5,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

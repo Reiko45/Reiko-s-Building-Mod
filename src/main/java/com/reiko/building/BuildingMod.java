@@ -2,6 +2,7 @@ package com.reiko.building;
 
 import com.reiko.building.registry.ModBlockEntities;
 import com.reiko.building.registry.ModBlocks;
+import com.reiko.building.registry.ModComponents;
 import com.reiko.building.registry.ModEntities;
 import com.reiko.building.registry.ModItems;
 import com.reiko.building.registry.ModMenus;
@@ -19,6 +20,7 @@ public class BuildingMod {
 
     public BuildingMod(IEventBus modBus) {
         ModBlocks.BLOCKS.register(modBus);
+        ModComponents.TYPES.register(modBus);
         ModItems.ITEMS.register(modBus);
         ModBlockEntities.TYPES.register(modBus);
         ModEntities.TYPES.register(modBus);

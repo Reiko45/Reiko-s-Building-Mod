@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "RR",
+    "GG"
+  ],
+  "key": {
+    "R": {
+      "item": "reikosbuilding:ready_mix"
+    },
+    "G": {
+      "item": "reikosbuilding:compacted_gravel"
+    }
+  },
+  "result": {
+    "id": "reikosbuilding:concrete_driveway",
+    "count": 4
+  }
+}

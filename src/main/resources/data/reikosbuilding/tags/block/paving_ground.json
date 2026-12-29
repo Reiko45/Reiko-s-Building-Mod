@@ -1,0 +1,11 @@
+{
+  "values": [
+    "#minecraft:dirt",
+    "#minecraft:sand",
+    "minecraft:gravel",
+    "minecraft:clay",
+    "minecraft:dirt_path",
+    "minecraft:farmland",
+    "reikosbuilding:compacted_gravel"
+  ]
+}

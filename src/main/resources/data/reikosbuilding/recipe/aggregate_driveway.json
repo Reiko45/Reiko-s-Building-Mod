@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PP",
+    "DD"
+  ],
+  "key": {
+    "P": {
+      "item": "minecraft:gravel"
+    },
+    "D": {
+      "item": "reikosbuilding:concrete_driveway"
+    }
+  },
+  "result": {
+    "id": "reikosbuilding:aggregate_driveway",
+    "count": 4
+  }
+}

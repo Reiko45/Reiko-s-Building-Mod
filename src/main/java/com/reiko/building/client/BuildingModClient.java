@@ -3,6 +3,7 @@ package com.reiko.building.client;
 import com.reiko.building.BuildingMod;
 import com.reiko.building.compat.BuildCraftClient;
 import com.reiko.building.registry.ModBlockEntities;
+import com.reiko.building.registry.ModBlocks;
 import com.reiko.building.registry.ModEntities;
 import com.reiko.building.registry.ModMenus;
 import java.util.HashMap;
@@ -10,10 +11,12 @@ import java.util.Map;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.resources.model.MultiPartBakedModel;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.GrassColor;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -32,6 +35,10 @@ public class BuildingModClient {
         modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> event.registerEntityRenderer(ModEntities.SEAT.get(), NoopRenderer::new));
         modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> event.registerBlockEntityRenderer(ModBlockEntities.STOVE.get(), StoveRenderer::new));
         modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> event.registerBlockEntityRenderer(ModBlockEntities.DISHWASHER.get(), DishwasherRenderer::new));
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> event.registerBlockEntityRenderer(ModBlockEntities.GARAGE_DOOR.get(), GarageDoorRenderer::new));
+        modBus.addListener((RegisterColorHandlersEvent.Block event) -> event.register(PavingModel::color, ModBlocks.CONCRETE_WALKWAY.get(), ModBlocks.AGGREGATE_WALKWAY.get(), ModBlocks.STAMPED_WALKWAY.get()));
+        modBus.addListener((RegisterColorHandlersEvent.Item event) -> event.register((stack, index) -> index == 0 ? 0xFF000000 | GrassColor.getDefaultColor() : -1,
+                ModBlocks.CONCRETE_WALKWAY.get(), ModBlocks.AGGREGATE_WALKWAY.get(), ModBlocks.STAMPED_WALKWAY.get()));
         NeoForge.EVENT_BUS.addListener(RoofOutline::draw);
     }
 
@@ -51,6 +58,7 @@ public class BuildingModClient {
         event.register(ResourceLocation.fromNamespaceAndPath(BuildingMod.MODID, "downspout"), new DownspoutModel.Loader());
         event.register(ResourceLocation.fromNamespaceAndPath(BuildingMod.MODID, "masonry"), new MasonryModel.Loader());
         event.register(ResourceLocation.fromNamespaceAndPath(BuildingMod.MODID, "surround"), new SurroundModel.Loader());
+        event.register(ResourceLocation.fromNamespaceAndPath(BuildingMod.MODID, "paving"), new PavingModel.Loader());
     }
 
     /**

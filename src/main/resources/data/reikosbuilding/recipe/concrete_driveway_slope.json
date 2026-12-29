@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "D  ",
+    "DD "
+  ],
+  "key": {
+    "D": {
+      "item": "reikosbuilding:concrete_driveway"
+    }
+  },
+  "result": {
+    "id": "reikosbuilding:concrete_driveway_slope",
+    "count": 4
+  }
+}

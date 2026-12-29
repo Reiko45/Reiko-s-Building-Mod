@@ -9,11 +9,15 @@ import com.reiko.building.item.DeckJoistsItem;
 import com.reiko.building.item.DeviceItem;
 import com.reiko.building.item.DownspoutItem;
 import com.reiko.building.item.FramingHammerItem;
+import com.reiko.building.item.GarageDoorItem;
+import com.reiko.building.item.GarageOpenerItem;
+import com.reiko.building.item.GarageRemoteItem;
 import com.reiko.building.item.GutterItem;
 import com.reiko.building.item.HintedBlockItem;
 import com.reiko.building.item.InspectionMeterItem;
 import com.reiko.building.item.LatticeItem;
 import com.reiko.building.item.LayerItem;
+import com.reiko.building.item.PavingItem;
 import com.reiko.building.item.PorchRaftersItem;
 import com.reiko.building.item.PostItem;
 import com.reiko.building.item.PryBarItem;
@@ -28,6 +32,7 @@ import com.reiko.building.layer.ChimneyCap;
 import com.reiko.building.layer.CounterLayer;
 import com.reiko.building.layer.ExteriorLayer;
 import com.reiko.building.layer.FloorLayer;
+import com.reiko.building.layer.GarageFinish;
 import com.reiko.building.layer.HearthLayer;
 import com.reiko.building.layer.Insulation;
 import com.reiko.building.layer.InteriorLayer;
@@ -129,21 +134,21 @@ public final class ModItems {
 
     // Interior finishes
     public static final DeferredItem<LayerItem> WHITE_PAINT = tub("white_paint", 32, SoundEvents.SLIME_BLOCK_PLACE, InteriorLayer.WHITE_PAINT, CeilingLayer.WHITE_PAINT, CabinetFinish.WHITE_PAINT, ApplianceFinish.WHITE_PAINT,
-            MasonryFinish.WHITE_PAINT, MantelLayer.WHITE_PAINT);
+            MasonryFinish.WHITE_PAINT, MantelLayer.WHITE_PAINT, GarageFinish.WHITE_PAINT);
     public static final DeferredItem<LayerItem> CREAM_PAINT = tub("cream_paint", 32, SoundEvents.SLIME_BLOCK_PLACE, InteriorLayer.CREAM_PAINT, CabinetFinish.CREAM_PAINT, ApplianceFinish.CREAM_PAINT,
-            MasonryFinish.CREAM_PAINT, MantelLayer.CREAM_PAINT);
+            MasonryFinish.CREAM_PAINT, MantelLayer.CREAM_PAINT, GarageFinish.CREAM_PAINT);
     public static final DeferredItem<LayerItem> GRAY_PAINT = tub("gray_paint", 32, SoundEvents.SLIME_BLOCK_PLACE, InteriorLayer.GRAY_PAINT, CabinetFinish.GRAY_PAINT, ApplianceFinish.GRAY_PAINT,
-            MasonryFinish.GRAY_PAINT, MantelLayer.GRAY_PAINT);
+            MasonryFinish.GRAY_PAINT, MantelLayer.GRAY_PAINT, GarageFinish.GRAY_PAINT);
     public static final DeferredItem<LayerItem> SAGE_PAINT = tub("sage_paint", 32, SoundEvents.SLIME_BLOCK_PLACE, InteriorLayer.SAGE_PAINT, CabinetFinish.SAGE_PAINT, ApplianceFinish.SAGE_PAINT,
-            MasonryFinish.SAGE_PAINT, MantelLayer.SAGE_PAINT);
+            MasonryFinish.SAGE_PAINT, MantelLayer.SAGE_PAINT, GarageFinish.SAGE_PAINT);
     public static final DeferredItem<LayerItem> NAVY_PAINT = tub("navy_paint", 32, SoundEvents.SLIME_BLOCK_PLACE, InteriorLayer.NAVY_PAINT, CabinetFinish.NAVY_PAINT, ApplianceFinish.NAVY_PAINT,
-            MasonryFinish.NAVY_PAINT, MantelLayer.NAVY_PAINT);
+            MasonryFinish.NAVY_PAINT, MantelLayer.NAVY_PAINT, GarageFinish.NAVY_PAINT);
     public static final DeferredItem<LayerItem> TERRACOTTA_PAINT = tub("terracotta_paint", 32, SoundEvents.SLIME_BLOCK_PLACE, InteriorLayer.TERRACOTTA_PAINT, CabinetFinish.TERRACOTTA_PAINT, ApplianceFinish.TERRACOTTA_PAINT,
-            MasonryFinish.TERRACOTTA_PAINT, MantelLayer.TERRACOTTA_PAINT);
+            MasonryFinish.TERRACOTTA_PAINT, MantelLayer.TERRACOTTA_PAINT, GarageFinish.TERRACOTTA_PAINT);
     public static final DeferredItem<LayerItem> BLUSH_PAINT = tub("blush_paint", 32, SoundEvents.SLIME_BLOCK_PLACE, InteriorLayer.BLUSH_PAINT, CabinetFinish.BLUSH_PAINT, ApplianceFinish.BLUSH_PAINT,
-            MasonryFinish.BLUSH_PAINT, MantelLayer.BLUSH_PAINT);
+            MasonryFinish.BLUSH_PAINT, MantelLayer.BLUSH_PAINT, GarageFinish.BLUSH_PAINT);
     public static final DeferredItem<LayerItem> CHARCOAL_PAINT = tub("charcoal_paint", 32, SoundEvents.SLIME_BLOCK_PLACE, InteriorLayer.CHARCOAL_PAINT, CabinetFinish.CHARCOAL_PAINT, ApplianceFinish.CHARCOAL_PAINT,
-            MasonryFinish.CHARCOAL_PAINT, MantelLayer.CHARCOAL_PAINT);
+            MasonryFinish.CHARCOAL_PAINT, MantelLayer.CHARCOAL_PAINT, GarageFinish.CHARCOAL_PAINT);
     public static final DeferredItem<LayerItem> WALLPAPER = layer("wallpaper", SoundEvents.WOOL_PLACE, InteriorLayer.WALLPAPER);
     public static final DeferredItem<LayerItem> SHIPLAP = layer("shiplap", SoundEvents.WOOD_PLACE, InteriorLayer.SHIPLAP);
     public static final DeferredItem<LayerItem> WAINSCOTING = layer("wainscoting", SoundEvents.WOOD_PLACE, InteriorLayer.WAINSCOTING);
@@ -177,7 +182,7 @@ public final class ModItems {
     public static final DeferredItem<HintedBlockItem> DRAWER_CABINET = hinted(ModBlocks.DRAWER_CABINET, "drawer_cabinet");
     public static final DeferredItem<HintedBlockItem> WALL_CABINET = hinted(ModBlocks.WALL_CABINET, "wall_cabinet");
     public static final DeferredItem<HintedBlockItem> GLASS_WALL_CABINET = hinted(ModBlocks.GLASS_WALL_CABINET, "wall_cabinet");
-    public static final DeferredItem<LayerItem> WALNUT_STAIN = tub("walnut_stain", 32, SoundEvents.SLIME_BLOCK_PLACE, CabinetFinish.WALNUT_STAIN, MantelLayer.WALNUT_STAIN);
+    public static final DeferredItem<LayerItem> WALNUT_STAIN = tub("walnut_stain", 32, SoundEvents.SLIME_BLOCK_PLACE, CabinetFinish.WALNUT_STAIN, MantelLayer.WALNUT_STAIN, GarageFinish.WALNUT_STAIN);
     public static final DeferredItem<LayerItem> BUTCHER_BLOCK = layer("butcher_block", SoundEvents.WOOD_PLACE, CounterLayer.BUTCHER_BLOCK);
     public static final DeferredItem<LayerItem> WHITE_QUARTZ = layer("white_quartz", SoundEvents.STONE_PLACE, CounterLayer.WHITE_QUARTZ);
     public static final DeferredItem<LayerItem> MARBLE = layer("marble", SoundEvents.STONE_PLACE, CounterLayer.MARBLE);
@@ -220,6 +225,16 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> BASEBOARD = ITEMS.registerSimpleBlockItem(ModBlocks.BASEBOARD);
     public static final DeferredItem<BlockItem> CHAIR_RAIL = ITEMS.registerSimpleBlockItem(ModBlocks.CHAIR_RAIL);
     public static final DeferredItem<BlockItem> CROWN_MOLDING = ITEMS.registerSimpleBlockItem(ModBlocks.CROWN_MOLDING);
+
+    // Garage
+    public static final DeferredItem<GarageDoorItem> GARAGE_DOOR = ITEMS.registerItem("garage_door", properties -> new GarageDoorItem(ModBlocks.GARAGE_DOOR.get(), properties));
+    public static final DeferredItem<GarageDoorItem> CARRIAGE_GARAGE_DOOR = ITEMS.registerItem("carriage_garage_door",
+            properties -> new GarageDoorItem(ModBlocks.CARRIAGE_GARAGE_DOOR.get(), properties));
+    public static final DeferredItem<GarageOpenerItem> GARAGE_OPENER = ITEMS.registerItem("garage_opener", properties -> new GarageOpenerItem(ModBlocks.GARAGE_OPENER.get(), properties));
+    public static final DeferredItem<HintedBlockItem> GARAGE_BUTTON = hinted(ModBlocks.GARAGE_BUTTON, "garage_button.1", "garage_button.2");
+    public static final DeferredItem<GarageRemoteItem> GARAGE_REMOTE = ITEMS.registerItem("garage_remote", GarageRemoteItem::new, new Item.Properties().stacksTo(1));
+
+    // Railings
     public static final DeferredItem<RailingItem> OAK_RAILING = railing(ModBlocks.OAK_RAILING);
     public static final DeferredItem<RailingItem> WALNUT_RAILING = railing(ModBlocks.WALNUT_RAILING);
     public static final DeferredItem<RailingItem> WHITE_RAILING = railing(ModBlocks.WHITE_RAILING);
@@ -249,6 +264,17 @@ public final class ModItems {
     public static final DeferredItem<DownspoutItem> BRONZE_DOWNSPOUT = downspout(ModBlocks.BRONZE_DOWNSPOUT);
     public static final DeferredItem<DownspoutItem> COPPER_DOWNSPOUT = downspout(ModBlocks.COPPER_DOWNSPOUT);
 
+    // Driveways and walkways
+    public static final DeferredItem<PavingItem> CONCRETE_DRIVEWAY = paving(ModBlocks.CONCRETE_DRIVEWAY, "driveway");
+    public static final DeferredItem<PavingItem> AGGREGATE_DRIVEWAY = paving(ModBlocks.AGGREGATE_DRIVEWAY, "driveway");
+    public static final DeferredItem<PavingItem> STAMPED_DRIVEWAY = paving(ModBlocks.STAMPED_DRIVEWAY, "driveway");
+    public static final DeferredItem<PavingItem> CONCRETE_DRIVEWAY_SLOPE = paving(ModBlocks.CONCRETE_DRIVEWAY_SLOPE, "driveway_slope");
+    public static final DeferredItem<PavingItem> AGGREGATE_DRIVEWAY_SLOPE = paving(ModBlocks.AGGREGATE_DRIVEWAY_SLOPE, "driveway_slope");
+    public static final DeferredItem<PavingItem> STAMPED_DRIVEWAY_SLOPE = paving(ModBlocks.STAMPED_DRIVEWAY_SLOPE, "driveway_slope");
+    public static final DeferredItem<PavingItem> CONCRETE_WALKWAY = paving(ModBlocks.CONCRETE_WALKWAY, "walkway");
+    public static final DeferredItem<PavingItem> AGGREGATE_WALKWAY = paving(ModBlocks.AGGREGATE_WALKWAY, "walkway");
+    public static final DeferredItem<PavingItem> STAMPED_WALKWAY = paving(ModBlocks.STAMPED_WALKWAY, "walkway");
+
     private ModItems() {
     }
 
@@ -268,6 +294,10 @@ public final class ModItems {
 
     private static DeferredItem<SurroundItem> hearth(String name, HearthLayer layer) {
         return ITEMS.registerItem(name, properties -> new SurroundItem(ModBlocks.FIREPLACE_SURROUND.get(), FireplaceSurroundBlock.HEARTH, layer, SoundEvents.STONE_PLACE, properties, "hearth"));
+    }
+
+    private static DeferredItem<PavingItem> paving(DeferredBlock<?> block, String hint) {
+        return ITEMS.registerItem(block.getId().getPath(), properties -> new PavingItem(block.get(), properties, hint + ".1", hint + ".2"));
     }
 
     private static DeferredItem<LatticeItem> lattice(DeferredBlock<?> block, SkirtLayer layer) {

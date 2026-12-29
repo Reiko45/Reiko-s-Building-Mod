@@ -12,11 +12,16 @@ import com.reiko.building.block.ConcreteFormBlock;
 import com.reiko.building.block.DeckFrameBlock;
 import com.reiko.building.block.DishwasherBlock;
 import com.reiko.building.block.DownspoutBlock;
+import com.reiko.building.block.DrivewayBlock;
+import com.reiko.building.block.DrivewaySlopeBlock;
 import com.reiko.building.block.FireplaceBlock;
 import com.reiko.building.block.FireplaceSurroundBlock;
 import com.reiko.building.block.FloorFrameBlock;
 import com.reiko.building.block.FoundationBlock;
 import com.reiko.building.block.FridgeBlock;
+import com.reiko.building.block.GarageButtonBlock;
+import com.reiko.building.block.GarageDoorBlock;
+import com.reiko.building.block.GarageOpenerBlock;
 import com.reiko.building.block.GutterBlock;
 import com.reiko.building.block.LatticeBlock;
 import com.reiko.building.block.LightFixture;
@@ -32,9 +37,10 @@ import com.reiko.building.block.StairFrameBlock;
 import com.reiko.building.block.StoveBlock;
 import com.reiko.building.block.ToiletBlock;
 import com.reiko.building.block.TrimBlock;
+import com.reiko.building.block.WalkwayBlock;
 import com.reiko.building.block.WallCabinetBlock;
-import com.reiko.building.block.WallFrameBlock;
 import com.reiko.building.block.WallFrameBlock.Kind;
+import com.reiko.building.block.WallFrameBlock;
 import com.reiko.building.block.WallLightBlock;
 import com.reiko.building.block.WaterFixtureBlock;
 import com.reiko.building.block.WaterMainBlock;
@@ -131,6 +137,13 @@ public final class ModBlocks {
     public static final DeferredBlock<TrimBlock> CHAIR_RAIL = trim("chair_rail", 8, 10);
     public static final DeferredBlock<TrimBlock> CROWN_MOLDING = trim("crown_molding", 13, 16);
 
+    // Garage
+    public static final DeferredBlock<GarageDoorBlock> GARAGE_DOOR = BLOCKS.registerBlock("garage_door", GarageDoorBlock::new, garageDoor());
+    public static final DeferredBlock<GarageDoorBlock> CARRIAGE_GARAGE_DOOR = BLOCKS.registerBlock("carriage_garage_door", GarageDoorBlock::new, garageDoor());
+    public static final DeferredBlock<GarageOpenerBlock> GARAGE_OPENER = BLOCKS.registerBlock("garage_opener", GarageOpenerBlock::new,
+            fixture().strength(1.5F, 3).pushReaction(PushReaction.BLOCK).lightLevel(state -> state.getValue(GarageOpenerBlock.LIT) ? 14 : 0));
+    public static final DeferredBlock<GarageButtonBlock> GARAGE_BUTTON = BLOCKS.registerBlock("garage_button", GarageButtonBlock::new, fixture());
+
     // Railings
     public static final DeferredBlock<RailingBlock> OAK_RAILING = railing("oak_railing", wood());
     public static final DeferredBlock<RailingBlock> WALNUT_RAILING = railing("walnut_railing", wood());
@@ -157,6 +170,17 @@ public final class ModBlocks {
     public static final DeferredBlock<DownspoutBlock> WHITE_DOWNSPOUT = BLOCKS.registerBlock("white_downspout", DownspoutBlock::new, fixture());
     public static final DeferredBlock<DownspoutBlock> BRONZE_DOWNSPOUT = BLOCKS.registerBlock("bronze_downspout", DownspoutBlock::new, fixture());
     public static final DeferredBlock<DownspoutBlock> COPPER_DOWNSPOUT = BLOCKS.registerBlock("copper_downspout", DownspoutBlock::new, fixture());
+
+    // Driveways and walkways
+    public static final DeferredBlock<DrivewayBlock> CONCRETE_DRIVEWAY = BLOCKS.registerBlock("concrete_driveway", DrivewayBlock::new, paving());
+    public static final DeferredBlock<DrivewayBlock> AGGREGATE_DRIVEWAY = BLOCKS.registerBlock("aggregate_driveway", DrivewayBlock::new, paving());
+    public static final DeferredBlock<DrivewayBlock> STAMPED_DRIVEWAY = BLOCKS.registerBlock("stamped_driveway", DrivewayBlock::new, paving());
+    public static final DeferredBlock<DrivewaySlopeBlock> CONCRETE_DRIVEWAY_SLOPE = BLOCKS.registerBlock("concrete_driveway_slope", DrivewaySlopeBlock::new, paving());
+    public static final DeferredBlock<DrivewaySlopeBlock> AGGREGATE_DRIVEWAY_SLOPE = BLOCKS.registerBlock("aggregate_driveway_slope", DrivewaySlopeBlock::new, paving());
+    public static final DeferredBlock<DrivewaySlopeBlock> STAMPED_DRIVEWAY_SLOPE = BLOCKS.registerBlock("stamped_driveway_slope", DrivewaySlopeBlock::new, paving());
+    public static final DeferredBlock<WalkwayBlock> CONCRETE_WALKWAY = BLOCKS.registerBlock("concrete_walkway", WalkwayBlock::new, paving());
+    public static final DeferredBlock<WalkwayBlock> AGGREGATE_WALKWAY = BLOCKS.registerBlock("aggregate_walkway", WalkwayBlock::new, paving());
+    public static final DeferredBlock<WalkwayBlock> STAMPED_WALKWAY = BLOCKS.registerBlock("stamped_walkway", WalkwayBlock::new, paving());
 
     private ModBlocks() {
     }
@@ -202,6 +226,11 @@ public final class ModBlocks {
         return steel().noOcclusion().pushReaction(PushReaction.BLOCK);
     }
 
+    /** It keeps daylight out by its own shape. Water must not wash it away while it is open. */
+    private static Properties garageDoor() {
+        return steel().strength(2, 6).forceSolidOn().pushReaction(PushReaction.BLOCK);
+    }
+
     private static Properties ceramic() {
         return Properties.of().mapColor(MapColor.SNOW).strength(1.5F, 3).sound(SoundType.CALCITE).noOcclusion().pushReaction(PushReaction.BLOCK);
     }
@@ -217,6 +246,10 @@ public final class ModBlocks {
 
     private static Properties steel() {
         return Properties.of().mapColor(MapColor.METAL).strength(2.5F, 6).sound(SoundType.METAL);
+    }
+
+    private static Properties paving() {
+        return concrete(1.8F, 6);
     }
 
     private static Properties concrete(float hardness, float resistance) {

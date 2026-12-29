@@ -1,0 +1,124 @@
+{
+  "variants": {
+    "facing=north,left=true,right=true,top=true": {
+      "model": "reikosbuilding:block/garage_frame_left_right_top"
+    },
+    "facing=north,left=true,right=true,top=false": {
+      "model": "reikosbuilding:block/garage_frame_left_right"
+    },
+    "facing=north,left=true,right=false,top=true": {
+      "model": "reikosbuilding:block/garage_frame_left_top"
+    },
+    "facing=north,left=true,right=false,top=false": {
+      "model": "reikosbuilding:block/garage_frame_left"
+    },
+    "facing=north,left=false,right=true,top=true": {
+      "model": "reikosbuilding:block/garage_frame_right_top"
+    },
+    "facing=north,left=false,right=true,top=false": {
+      "model": "reikosbuilding:block/garage_frame_right"
+    },
+    "facing=north,left=false,right=false,top=true": {
+      "model": "reikosbuilding:block/garage_frame_top"
+    },
+    "facing=north,left=false,right=false,top=false": {
+      "model": "reikosbuilding:block/garage_frame"
+    },
+    "facing=east,left=true,right=true,top=true": {
+      "model": "reikosbuilding:block/garage_frame_left_right_top",
+      "y": 90
+    },
+    "facing=east,left=true,right=true,top=false": {
+      "model": "reikosbuilding:block/garage_frame_left_right",
+      "y": 90
+    },
+    "facing=east,left=true,right=false,top=true": {
+      "model": "reikosbuilding:block/garage_frame_left_top",
+      "y": 90
+    },
+    "facing=east,left=true,right=false,top=false": {
+      "model": "reikosbuilding:block/garage_frame_left",
+      "y": 90
+    },
+    "facing=east,left=false,right=true,top=true": {
+      "model": "reikosbuilding:block/garage_frame_right_top",
+      "y": 90
+    },
+    "facing=east,left=false,right=true,top=false": {
+      "model": "reikosbuilding:block/garage_frame_right",
+      "y": 90
+    },
+    "facing=east,left=false,right=false,top=true": {
+      "model": "reikosbuilding:block/garage_frame_top",
+      "y": 90
+    },
+    "facing=east,left=false,right=false,top=false": {
+      "model": "reikosbuilding:block/garage_frame",
+      "y": 90
+    },
+    "facing=south,left=true,right=true,top=true": {
+      "model": "reikosbuilding:block/garage_frame_left_right_top",
+      "y": 180
+    },
+    "facing=south,left=true,right=true,top=false": {
+      "model": "reikosbuilding:block/garage_frame_left_right",
+      "y": 180
+    },
+    "facing=south,left=true,right=false,top=true": {
+      "model": "reikosbuilding:block/garage_frame_left_top",
+      "y": 180
+    },
+    "facing=south,left=true,right=false,top=false": {
+      "model": "reikosbuilding:block/garage_frame_left",
+      "y": 180
+    },
+    "facing=south,left=false,right=true,top=true": {
+      "model": "reikosbuilding:block/garage_frame_right_top",
+      "y": 180
+    },
+    "facing=south,left=false,right=true,top=false": {
+      "model": "reikosbuilding:block/garage_frame_right",
+      "y": 180
+    },
+    "facing=south,left=false,right=false,top=true": {
+      "model": "reikosbuilding:block/garage_frame_top",
+      "y": 180
+    },
+    "facing=south,left=false,right=false,top=false": {
+      "model": "reikosbuilding:block/garage_frame",
+      "y": 180
+    },
+    "facing=west,left=true,right=true,top=true": {
+      "model": "reikosbuilding:block/garage_frame_left_right_top",
+      "y": 270
+    },
+    "facing=west,left=true,right=true,top=false": {
+      "model": "reikosbuilding:block/garage_frame_left_right",
+      "y": 270
+    },
+    "facing=west,left=true,right=false,top=true": {
+      "model": "reikosbuilding:block/garage_frame_left_top",
+      "y": 270
+    },
+    "facing=west,left=true,right=false,top=false": {
+      "model": "reikosbuilding:block/garage_frame_left",
+      "y": 270
+    },
+    "facing=west,left=false,right=true,top=true": {
+      "model": "reikosbuilding:block/garage_frame_right_top",
+      "y": 270
+    },
+    "facing=west,left=false,right=true,top=false": {
+      "model": "reikosbuilding:block/garage_frame_right",
+      "y": 270
+    },
+    "facing=west,left=false,right=false,top=true": {
+      "model": "reikosbuilding:block/garage_frame_top",
+      "y": 270
+    },
+    "facing=west,left=false,right=false,top=false": {
+      "model": "reikosbuilding:block/garage_frame",
+      "y": 270
+    }
+  }
+}

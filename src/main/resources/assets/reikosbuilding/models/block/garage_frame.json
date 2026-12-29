@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "trim": "reikosbuilding:block/vinyl",
+    "particle": "reikosbuilding:block/vinyl"
+  },
+  "elements": []
+}

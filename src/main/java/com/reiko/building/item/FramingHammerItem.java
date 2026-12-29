@@ -1,6 +1,7 @@
 package com.reiko.building.item;
 
 import com.reiko.building.block.Assembly;
+import com.reiko.building.block.GarageDoorBlock;
 import com.reiko.building.block.WindowBlock;
 import com.reiko.building.porch.PitchChange;
 import com.reiko.building.porch.PorchRoofs;
@@ -27,7 +28,7 @@ public class FramingHammerItem extends Item implements FrameTool {
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
         BlockState state = level.getBlockState(pos);
-        if (!(state.getBlock() instanceof Assembly) && !(state.getBlock() instanceof WindowBlock)) {
+        if (state.getBlock() instanceof GarageDoorBlock || !(state.getBlock() instanceof Assembly) && !(state.getBlock() instanceof WindowBlock)) {
             return InteractionResult.PASS;
         }
         if (PorchRoofs.isRoof(state) && !context.isSecondaryUseActive()) {

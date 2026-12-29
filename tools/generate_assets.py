@@ -38,13 +38,16 @@ APPLIANCE = CABINET[1:]
 MASONRY = ["red_brick", "stone_veneer", "stucco", *CABINET[1:]]
 HEARTH = ["brick_hearth", "slate_hearth", "marble_hearth"]
 CHIMNEY_CAP = ["clay_chimney_pot", "steel_chimney_cap", "copper_chimney_cap"]
+GARAGE_DOORS = ["garage_door", "carriage_garage_door"]
+PAVING = {"concrete": "Concrete", "aggregate": "Exposed Aggregate", "stamped": "Stamped Concrete"}
 
 
 # ---------------------------------------------------------------- textures
 
 def make_textures():
     """Paints and saves every block texture. The doors come back whole as well, for their item icons."""
-    t = {**textures.make(INTERIOR_PAINTS), **textures.fixtures(), **textures.hearths(INTERIOR_PAINTS)}
+    t = {**textures.make(INTERIOR_PAINTS), **textures.fixtures(), **textures.hearths(INTERIOR_PAINTS), **textures.garage(INTERIOR_PAINTS), **textures.paving()}
+    t.update(textures.garage_controls(t["vinyl"]))
     for door, picture in textures.doors().items():
         t[door + "_top"], t[door + "_bottom"] = picture[:textures.N], picture[textures.N:]
         icon = np.concatenate([picture, np.full((*picture.shape[:2], 1), 255.0)], 2)
@@ -215,7 +218,62 @@ def electrical_box_icon():
     return im
 
 
+def remote_icon():
+    im = Image.new("RGBA", (N, N))
+    d = ImageDraw.Draw(im)
+    d.arc([12, 1, 19, 9], 180, 0, fill=(150, 154, 160, 255), width=2)
+    d.rounded_rectangle([8, 6, 23, 29], 4, fill=(58, 61, 67, 255), outline=(26, 28, 31, 255))
+    d.line([10, 8, 10, 26], fill=(92, 96, 104, 255))
+    d.rounded_rectangle([11, 13, 20, 24], 2, fill=(196, 200, 204, 255), outline=(30, 32, 36, 255))
+    d.polygon([15.5, 15, 18, 18, 13, 18], fill=(58, 61, 67, 255))
+    d.polygon([13, 20, 18, 20, 15.5, 23], fill=(58, 61, 67, 255))
+    d.ellipse([14, 9, 17, 11], fill=(214, 60, 48, 255))
+    return im
+
+
+def garage_door_icon(carriage):
+    """Seen from the front, in its frame, with windows."""
+    im = Image.new("RGBA", (N, N))
+    d = ImageDraw.Draw(im)
+    white, light, shade, dark, glass = (232, 232, 228, 255), (250, 250, 248, 255), (186, 187, 186, 255), (122, 124, 126, 255), (150, 186, 212, 255)
+    d.rectangle([0, 2, 31, 30], fill=light, outline=dark)
+    d.rectangle([3, 5, 28, 30], fill=white, outline=dark)
+    if carriage:
+        for left in (4, 16):
+            right = left + 11
+            d.rectangle([left, 6, right, 29], fill=shade)
+            d.line([left + 1, 13, right - 1, 28], fill=light, width=2)
+            d.line([right - 1, 13, left + 1, 28], fill=light, width=2)
+            for box in ([left, 6, right, 7], [left, 11, right, 12], [left, 28, right, 29], [left, 6, left + 1, 29], [right - 1, 6, right, 29]):
+                d.rectangle(box, fill=white)
+            for x in (left + 2, left + 5, left + 8):
+                d.rectangle([x, 8, x + 1, 10], fill=glass)
+        d.line([15, 6, 15, 29], fill=dark)
+        d.rectangle([13, 18, 13, 22], fill=(44, 46, 50, 255))
+        d.rectangle([17, 18, 17, 22], fill=(44, 46, 50, 255))
+        for y in (12, 28):
+            d.line([4, y, 7, y], fill=(44, 46, 50, 255))
+            d.line([24, y, 27, y], fill=(44, 46, 50, 255))
+    else:
+        for row in range(4):
+            y = 6 + 6 * row
+            for x in (5, 13, 21):
+                if row == 0:
+                    d.rectangle([x, y + 1, x + 5, y + 3], fill=glass)
+                    d.line([x, y + 1, x + 5, y + 1], fill=dark)
+                    d.line([x + 3, y + 1, x + 3, y + 3], fill=white)
+                else:
+                    d.rectangle([x, y + 1, x + 5, y + 4], fill=light, outline=shade)
+            if row:
+                d.line([4, y - 1, 27, y - 1], fill=dark if row == 1 else shade)
+        d.rectangle([14, 28, 17, 28], fill=(44, 46, 50, 255))
+    return im
+
+
 def make_icons(t):
+    for name in GARAGE_DOORS:
+        save("item/" + name, garage_door_icon(name.startswith("carriage")))
+    save("item/garage_remote", remote_icon())
     tool_icons()
     for name, rgb in textures.CABLES.items():
         save(f"item/{name}_cable", coil_icon(rgb))
@@ -937,6 +995,82 @@ def make_fireplaces():
         part(name, "surround", {name: stone[name], "particle": stone[name]}, hearth=name)
 
 
+# ---------------------------------------------------------------- garage
+
+def make_garage():
+    """The frame around a garage door, its opener and the button on the wall. GarageDoorRenderer draws the door and its tracks."""
+    # Everything is made for a door that faces north. Seen from there, left is where x is 16. The door hangs at the south side.
+    lay = {"ambientocclusion": False}
+    hair = .02
+    for left in (True, False):
+        for right in (True, False):
+            for top in (True, False):
+                parts = []
+                x0, x1 = (.4 if right else 0), (15.6 if left else 16)
+                y1 = 15.6 if top else 16
+                for there, a, b, c, d, inner in ((left, 15.6, 16 - hair, 14.4, 15.6, "east"), (right, hair, .4, .4, 1.6, "west")):
+                    if there:
+                        outer = "west" if inner == "east" else "east"
+                        parts += [box((a, 0, -hair), (b, 16 - hair * top, 16), "trim", omit=(inner, "south", "up", "down")),
+                                  box((c, 0, 12), (d, y1, 13.7), "trim", omit=(inner, "up", "down"))]
+                        # The casing in front of the wall. Its head lies on the two at the sides.
+                        x = (15.97, 18) if outer == "west" else (-2, .03)
+                        parts.append(box((x[0], 0, -2.5), (x[1], 15.97 if top else 16, 0), "trim", omit=("south",) if top else ("south", "up")))
+                if top:
+                    parts += [box((x0, 15.6, -hair), (x1, 16 - hair, 16), "trim", omit=("up", "south", "west", "east")),
+                              box((1.6 if right else 0, 14.4, 12), (14.4 if left else 16, 15.6, 13.7), "trim", omit=("up", *(() if right else ("west",)), *(() if left else ("east",)))),
+                              box((-2 if right else 0, 15.97, -2.5), (18 if left else 16, 18, 0), "trim", omit=("south", *(() if right else ("west",)), *(() if left else ("east",))))]
+                model(garage_frame(left, right, top), {"trim": "vinyl"}, parts, **lay)
+    flag = lambda b: str(b).lower()
+    for name in GARAGE_DOORS:
+        flat_item(name)
+        blockstate(name, {"variants": {f"facing={f},left={flag(a)},right={flag(b)},top={flag(c)}": use(garage_frame(a, b, c), y)
+                                       for f, y in FACING_Y.items() for a in (True, False) for b in (True, False) for c in (True, False)}})
+    pictures = lambda lit: {"body": "enamel", "dark": "black_metal", "strap": "steel", "lamp": "lamp_on" if lit else "lamp"}
+    for lit in (False, True):
+        glass = glowing if lit else lambda *e: list(e)
+        motor = [box((3.5, 10.2, 6), (12.5, 14.7, 14.5), "body"), box((4, 10.8, 5.5), (12, 14.2, 6), "dark", omit=("south",)), box((4, 10.8, 14.5), (12, 14.2, 15), "dark", omit=("north",)),
+                 *glass(box((4.2, 9, 6.8), (11.8, 10.2, 13.7), "lamp", omit=("up",))),
+                 box((11.3, 7.2, 14.1), (11.5, 10.2, 14.3), "dark", omit=("up",)),
+                 *[box((x, 14.7, 10.3), (x + .8, 16, 10.8), "strap", omit=("up", "down")) for x in (4.6, 10.6)]]
+        end = "_lit" if lit else ""
+        model("garage_opener" + end, pictures(lit), motor, **lay)
+        aside = [{**e, "from": [e["from"][0] - 8, *e["from"][1:]], "to": [e["to"][0] - 8, *e["to"][1:]],
+                  "faces": {side: {"uv": picture_window(side, e["from"], e["to"]) or {"up": (e["from"][0], e["from"][2], e["to"][0], e["to"][2]), "down": (e["from"][0], 16 - e["to"][2], e["to"][0], 16 - e["from"][2]),
+                                                                                      "north": (16 - e["to"][0], 16 - e["to"][1], 16 - e["from"][0], 16 - e["from"][1]),
+                                                                                      "south": (e["from"][0], 16 - e["to"][1], e["to"][0], 16 - e["from"][1])}.get(side, None), **face} for side, face in e["faces"].items()}} for e in motor]
+        for e in aside:
+            for face in e["faces"].values():
+                if face["uv"] is None:
+                    del face["uv"]
+        model("garage_opener_shifted" + end, pictures(lit), aside, **lay)
+    fixture_item("garage_opener", pictures(False), motor)
+    blockstate("garage_opener", {"variants": {f"facing={f},lit={flag(lit)},shifted={flag(aside)}": use("garage_opener" + "_shifted" * aside + "_lit" * lit, y)
+                                              for f, y in FACING_Y.items() for lit in (True, False) for aside in (True, False)}})
+
+    pictures = {"front": "garage_button", "body": "vinyl"}
+    for pressed in (False, True):
+        out = 14.75 if pressed else 14.4
+        plate = [box((5.75, 5, 15), (10.25, 12, 16), "body", omit=("south",)), box((6.4, 7.9, out), (9.6, 11.3, 15), "body", omit=("south",), north="front"),
+                 box((6.4, 5.7, 14.6), (9.6, 7.3, 15), "body", omit=("south",), north="front")]
+        model("garage_button" + "_pressed" * pressed, pictures, plate)
+        if not pressed:
+            fixture_item("garage_button", pictures, plate)
+    blockstate("garage_button", {"variants": {f"facing={f},pressed={flag(p)}": use("garage_button" + "_pressed" * p, y) for f, y in FACING_Y.items() for p in (False, True)}})
+
+
+def make_paving():
+    """See PavingModel."""
+    for n in PAVING:
+        pictures = {"surface": n + "_paving", "smooth": "paving_smooth", "joint": "paving_joint", "side": "paving_side", "particle": "paving_side"}
+        for part, kind in (("driveway", "driveway"), ("driveway_slope", "slope"), ("walkway", "walkway")):
+            built_model(f"{n}_{part}", "paving", pictures, kind=kind, joints=n != "stamped")
+
+
+def garage_frame(left, right, top):
+    return "garage_frame" + "_left" * left + "_right" * right + "_top" * top
+
+
 # ---------------------------------------------------------------- names, recipes, loot, tags
 
 WOOD = ["wall_frame", "partition_frame", "outside_corner", "inside_corner"]
@@ -957,7 +1091,9 @@ BLOCKS = {
     "square_column": "White Square Column", "round_column": "White Round Column", "cedar_beam": "Cedar Porch Beam", "white_beam": "White Porch Beam",
     "porch_rafters": "Porch Rafters", "white_gutter": "White Gutter", "bronze_gutter": "Bronze Gutter", "copper_gutter": "Copper Gutter",
     "white_downspout": "White Downspout", "bronze_downspout": "Bronze Downspout", "copper_downspout": "Copper Downspout",
-    "chimney": "Chimney", "fireplace": "Fireplace", "fireplace_surround": "Fireplace Surround"}
+    "chimney": "Chimney", "fireplace": "Fireplace", "fireplace_surround": "Fireplace Surround",
+    "garage_door": "Garage Door", "carriage_garage_door": "Carriage House Garage Door", "garage_opener": "Garage Door Opener", "garage_button": "Garage Door Button",
+    **{f"{n}_{part}": f"{name} {title}" for part, title in (("driveway", "Driveway"), ("driveway_slope", "Driveway Slope"), ("walkway", "Walkway")) for n, name in PAVING.items()}}
 FIXTURES = ["breaker_panel", "recessed_light", "ceiling_light", "pendant_light", "wall_sconce", "porch_light", "water_main", "faucet", "shower_head"]
 ITEMS = {
     "framing_hammer": "Framing Hammer", "pry_bar": "Pry Bar", "inspection_meter": "Inspection Meter", "lumber": "2x4 Lumber",
@@ -971,7 +1107,7 @@ ITEMS = {
     "clay_tile": "Clay Roof Tiles", "slate": "Slate Roof Tiles", "cedar_shake": "Cedar Shakes",
     "white_soffit": "White Vented Soffit", "wood_soffit": "Wood Soffit",
     "yellow_cable": "Yellow Cable (Power)", "red_cable": "Red Cable (Switched)", "blue_cable": "Blue Cable (Switched)", "white_cable": "White Cable (Switched)",
-    "electrical_box": "Electrical Box", "outlet": "Outlet", "light_switch": "Light Switch", "walnut_stain": "Walnut Stain",
+    "garage_remote": "Garage Remote", "electrical_box": "Electrical Box", "outlet": "Outlet", "light_switch": "Light Switch", "walnut_stain": "Walnut Stain",
     "butcher_block": "Butcher Block Countertop", "white_quartz": "White Quartz Countertop", "marble": "Marble Countertop",
     "brown_granite": "Brown Granite Countertop", "black_granite": "Black Granite Countertop"}
 # These have an item model of their own.
@@ -995,9 +1131,9 @@ def make_lang():
     layer = lambda s, k, v: lang.__setitem__(f"layer.{MOD}.{s}.{k}", v)
     for s, names in [("interior", INTERIOR), ("exterior", EXTERIOR), ("floor", FLOOR), ("decking", DECKING), ("ceiling", CEILING), ("roof", ROOF), ("soffit", SOFFIT), ("insulation", INSULATION),
                      ("cabinet", CABINET), ("counter", COUNTER), ("sink", SINK), ("tub", TUB_TILE), ("appliance", APPLIANCE), ("skirt", SKIRT),
-                     ("masonry", MASONRY), ("mantel", CABINET), ("hearth", HEARTH), ("chimney_cap", CHIMNEY_CAP)]:
+                     ("masonry", MASONRY), ("mantel", CABINET), ("hearth", HEARTH), ("chimney_cap", CHIMNEY_CAP), ("garage_door", CABINET)]:
         bare = {"interior": "open studs", "exterior": "open studs", "insulation": "no insulation", "soffit": "no soffit", "counter": "no countertop", "sink": "no sink", "tub": "white porcelain", "skirt": "no lattice",
-                "mantel": "no mantel", "hearth": "no hearth", "chimney_cap": "no cap"}
+                "mantel": "no mantel", "hearth": "no hearth", "chimney_cap": "no cap", "garage_door": "factory white"}
         layer(s, "none", bare.get(s, "open framing"))
         for n in names:
             layer(s, n, {**ITEMS, **MODELED}.get(n, title(n)).lower().replace("osb", "OSB"))
@@ -1005,6 +1141,9 @@ def make_lang():
             layer(s, "taped", "taped and mudded drywall")
         if "drywall" in names:
             layer(s, "drywall", "bare drywall")
+    layer("garage_door", "factory_white", "factory white")
+    layer("garage_windows", "none", "no windows")
+    layer("garage_windows", "glass", "windows")
     layer("cabinet", "oak", "natural oak")
     layer("mantel", "oak", "natural oak")
     layer("masonry", "bare", "bare block")
@@ -1032,6 +1171,13 @@ def make_lang():
                  "no_wall_below": "A downspout needs a wall or a post below the gutter",
                  "not_chimney_top": "This goes on the very top of a chimney", "paint_needs_brick": "Only brick takes paint",
                  "chimney_blocked": "The chimney can't go up through %s", "needs_logs": "Put some logs in first",
+                 "paving_blocked": "%s is in the way", "no_garage_opening": "A garage door fits an opening %s to %s blocks wide and up to %s high, with wall on both sides and above",
+                 "garage_door_in_the_way": "Somebody is standing in the way", "no_garage_door": "There is no garage door near enough", "has_opener": "This garage door already has an opener",
+                 "no_room_for_opener": "The opener needs %s free blocks under the ceiling behind the door",
+                 "opener_without_power": "The opener has no power. It needs live yellow cable in the ceiling over it or in the wall over the door, or a redstone signal",
+                 "opener_without_door": "The opener has lost its door", "button_without_opener": "There is no garage door opener within %s blocks",
+                 "door_without_opener": "This door has no opener yet", "remote_paired": "The remote now works this garage door", "remote_unpaired": "Use the remote on a garage door with an opener first",
+                 "remote_out_of_range": "The garage door is too far away", "remote_opener_gone": "The opener is gone",
                  "no_chimney": "The smoke comes into the room. It needs a chimney above it that ends under the open sky"}.items():
         lang[f"message.{MOD}.{k}"] = v
     for k, v in {"insulation": "Fits between studs or joists while one side is open", "interior": "Interior wall, over %s", "exterior": "Exterior wall, over %s",
@@ -1077,6 +1223,17 @@ def make_lang():
                  "porch_rafters.2": "Use it on the lower or upper half of a porch roof to add the next row there. A framing hammer makes the whole roof steeper or flatter",
                  "gutter": "Use it on a roof to hang it along the nearest eave, or on a gutter to carry on the way you look",
                  "downspout": "Use it on a gutter to start on the wall below, then on itself to lead it down. Fills a cauldron when it rains",
+                 "driveway.1": "Use it on the ground to dig it in, level with the grass", "driveway.2": "Use it on a driveway to carry on the way you look. Sneak to place it like any other block",
+                 "driveway_slope.1": "Rises one block over four, away from you. In front of a floor it starts at the top",
+                 "driveway_slope.2": "Use it on a slope to carry on up, down or sideways, the way you look",
+                 "walkway.1": "A narrower path with grass on both sides. Use it on the ground to dig it in", "walkway.2": "It curves around corners and joins driveways, steps and doors. Use it on a walkway to carry on",
+                 "garage_door": "Garage door, over %s",
+                 "garage_door.1": "Fills an opening in a wall, 2 to 9 blocks wide and 2 to 6 high, with one door", "garage_door.2": "Open it by hand, with redstone or with an opener",
+                 "garage_door.3": "Takes walnut stain and any paint, and a glass pane for windows in the top row",
+                 "garage_opener.1": "Use it on a garage door. It hangs itself under the ceiling behind it", "garage_opener.2": "Needs live yellow cable in the ceiling over it or in the wall over the door, or a redstone signal",
+                 "garage_opener.3": "Its lamp stays on for a minute after each use",
+                 "garage_button.1": "Works the nearest garage door opener within 16 blocks", "garage_button.2": "Sneak and use it for the lamp of the opener",
+                 "garage_remote.1": "Use it on a garage door with an opener to pair them", "garage_remote.paired": "Paired with the opener at %s, %s, %s", "garage_remote.2": "Works up to %s blocks away",
                  "bathtub": "Two blocks long. The taps go where you click, with a fluid pipe behind, below or at that end. Sneak and use it to pull the plug"}.items():
         lang[f"tooltip.{MOD}.{k}"] = v
     for k, v in {"breaker_panel.on": "Power on", "breaker_panel.off": "Power off", "water_main.open": "Water on", "water_main.closed": "Water off"}.items():
@@ -1243,6 +1400,22 @@ def make_recipes():
         shapeless(n + "_hearth", 2, stone, stone, "ready_mix")
 
 
+def make_garage_recipes():
+    m = "minecraft:"
+    iron, nug, red = m + "iron_ingot", m + "iron_nugget", m + "redstone"
+    shaped("garage_door", 1, ["III", "ICI", "III"], I=iron, C=m + "chain")
+    shaped("carriage_garage_door", 1, ["LLL", "LGL", "NLN"], L="lumber", G="garage_door", N=nug)
+    shaped("garage_opener", 1, ["III", "CRC", " G "], I=iron, C=m + "chain", R=red, G=m + "glowstone_dust")
+    shapeless("garage_button", 2, m + "calcite", m + "stone_button", red)
+    shaped("garage_remote", 1, ["N", "B", "R"], N=nug, B=m + "stone_button", R=red)
+    shaped("concrete_driveway", 4, ["RR", "GG"], R="ready_mix", G="compacted_gravel")
+    shaped("aggregate_driveway", 4, ["PP", "DD"], P=m + "gravel", D="concrete_driveway")
+    shaped("stamped_driveway", 4, ["PP", "DD"], P=m + "stone_bricks", D="concrete_driveway")
+    for n in PAVING:
+        shaped(n + "_driveway_slope", 4, ["D  ", "DD "], D=n + "_driveway")
+        shaped(n + "_walkway", 4, ["D", "D", "D"], D=n + "_driveway")
+
+
 def make_loot():
     entry = lambda n: [{"type": "minecraft:item", "name": f"{MOD}:{n}"}]
     state = lambda n, **p: {"condition": "minecraft:block_state_property", "block": f"{MOD}:{n}", "properties": p}
@@ -1251,7 +1424,7 @@ def make_loot():
         if n == "fireplace_surround":
             # Gives back its mantel and hearth, see FireplaceSurroundBlock.
             continue
-        if n.endswith("_door") or n == "fridge":
+        if n.endswith("_door") and n not in GARAGE_DOORS or n == "fridge":
             pools = [{"rolls": 1, "entries": entry(n), "conditions": [survives, state(n, half="lower")]}]
         elif n.endswith("_bathtub"):
             pools = [{"rolls": 1, "entries": entry(n), "conditions": [survives, state(n, taps="true")]}]
@@ -1263,7 +1436,7 @@ def make_loot():
 
 
 def make_tags():
-    pick = ["poured_concrete", "reinforced_concrete", "cinder_block", "steel_beam", *["steel_" + k for k in WOOD], *FIXTURES, *BATHROOM, "stove", "fridge", "range_hood", "dishwasher", "iron_railing", "glass_railing", "chimney", "fireplace",
+    pick = ["poured_concrete", "reinforced_concrete", "cinder_block", "steel_beam", *["steel_" + k for k in WOOD], *FIXTURES, *BATHROOM, "stove", "fridge", "range_hood", "dishwasher", "iron_railing", "glass_railing", "chimney", "fireplace", *GARAGE_DOORS, "garage_opener", "garage_button", *[f"{n}_{part}" for n in PAVING for part in ("driveway", "driveway_slope", "walkway")],
             *[f"{n}_{part}" for n in GUTTERS for part in ("gutter", "downspout")]]
     shovel = ["compacted_gravel"]
     axe = [b for b in BLOCKS if b not in pick + shovel + ["vinyl_window"]]
@@ -1271,6 +1444,8 @@ def make_tags():
     tag("block/mineable/pickaxe", pick)
     tag("block/mineable/shovel", shovel)
     tag("block/mineable/axe", axe)
+    dump(DATA / MOD / "tags/block/paving_ground.json", {"values": [
+        "#minecraft:dirt", "#minecraft:sand", "minecraft:gravel", "minecraft:clay", "minecraft:dirt_path", "minecraft:farmland", f"{MOD}:compacted_gravel"]})
     for kind in ("block", "item"):
         tag(f"{kind}/wooden_doors", ["interior_door", "entry_door"])
 
@@ -1295,10 +1470,13 @@ def main():
     make_fixtures()
     make_appliances()
     make_fireplaces()
+    make_garage()
+    make_paving()
     for name in ITEMS:
         flat_item(name)
     make_lang()
     make_recipes()
+    make_garage_recipes()
     make_loot()
     make_tags()
 

@@ -778,6 +778,128 @@ def fixtures():
     return t
 
 
+def garage(paints):
+    """Garage doors: steel pressed to look like wood, and the planks and boards of a carriage house door. Also what hangs behind them."""
+    t = {}
+    yy, xx = np.mgrid[0:N, 0:N] + .5
+    colors = {"factory_white": (236, 237, 236), **{c + "_paint": rgb for c, rgb in paints.items()}}
+    # The same grain for every color, pressed into the sheet.
+    r = rng("garage grain")
+    grain = .55 * field(r, 15, .7) + .45 * field(r, 9, .5)
+    for name, rgb in colors.items():
+        dark = np.mean(rgb) < 120
+        t["garage_door_" + name] = lit(tint(rgb, 1 + (.02 if dark else .01) * field(r, 20, 1)), grain * .07, .3, .3)
+        t["carriage_trim_" + name] = lit(tint(rgb, 1 + .008 * field(r, 20, 2)), grain * .05, .25, .2)
+    t["garage_door_walnut_stain"] = lit(wood("garage walnut", (74, 47, 31), (118, 79, 53), 0, .8, rings=6), grain * .05, .2, .2)
+    t["carriage_trim_walnut_stain"] = wood("carriage walnut", (70, 44, 29), (112, 75, 50), 0, .8, rings=4)
+    seam = xx.astype(int) % 16
+    height = np.where(seam == 0, 0, np.where((seam == 1) | (seam == 15), .7, 1.0))
+    tone = 1 + rng("garage planks").normal(0, .02, 4)[xx.astype(int) // 16]
+    for name in [*colors, "walnut_stain"]:
+        a = t["carriage_trim_" + name].transpose(1, 0, 2) * (tone if name != "walnut_stain" else 1 + (tone - 1) * 3)[..., None]
+        a = lit(a, height, .16, .1)
+        a[seam == 0] *= .62
+        t["carriage_planks_" + name] = a
+    # The inside of the panels: thin painted steel with two shallow ribs.
+    rib = .5 + .5 * np.cos((yy - 20) / 24 * 2 * np.pi)
+    t["garage_door_back"] = lit(tint((214, 216, 215), 1 + .008 * field(rng("garage back"), 9, 2)), np.clip(rib * 3 - 1.6, 0, 1) * .5, .22, .2)
+    # The steel wire of the springs, wound around the shaft.
+    coil = .5 + .5 * np.cos((xx + yy / 8) * 2 * np.pi / 4)
+    t["garage_spring"] = ramp(coil, (26, 27, 30), (62, 64, 69), (112, 115, 121))
+    return t
+
+
+def paving():
+    """Driveways. The pictures of the surface cover four by four blocks, so that they do not repeat before that. See PavingModel."""
+    global N
+    t = {}
+    r = rng("trowel")
+    t["paving_smooth"] = tint((186, 184, 177), 1 + .02 * fractal(r, 12, 3) + .006 * r.standard_normal((N, N)))
+    t["paving_joint"] = tint((104, 102, 97), 1 + .04 * field(r, 3))
+    r = rng("paving side")
+    a = t["paving_side"] = tint((160, 157, 149), 1 + .04 * fractal(r, 9, 4) + .03 * r.standard_normal((N, N)))
+    stones = field(r, 1.5) > 1.5
+    a[stones] *= .84
+    small, N = N, 4 * N
+    try:
+        yy, xx = np.mgrid[0:N, 0:N] + .5
+        # Brushed with a broom while it was wet: fine lines from side to side.
+        r = rng("broom")
+        lines = .6 * field(r, 40, .55) + .4 * field(r, 12, .5)
+        stains = fractal(r, 60, 5)
+        t["concrete_paving"] = lit(tint((180, 177, 169), 1 + .022 * stains + .01 * r.standard_normal((N, N))), lines * .1, .3, .3)
+        # Rounded pebbles that were washed out of the surface, one in each square of a grid, but not in its middle.
+        r = rng("aggregate")
+        size, count = 5, N // 5 + 1
+        place = r.uniform(.12, .88, (count, count, 2))
+        radius = r.uniform(.42, .68, (count, count))
+        px, py = xx * count / N, yy * count / N
+        best, index = np.full((N, N), -9.0), np.zeros((N, N), int)
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                i, j = (py.astype(int) + dy) % count, (px.astype(int) + dx) % count
+                away = np.hypot(py - py.astype(int) - dy - place[i, j, 0], px - px.astype(int) - dx - place[i, j, 1])
+                inside = 1 - away / radius[i, j]
+                nearer = inside > best
+                best[nearer], index[nearer] = inside[nearer], (i * count + j)[nearer]
+        colors = np.array([(168, 148, 120), (142, 124, 104), (190, 178, 158), (120, 112, 106), (156, 128, 100), (206, 198, 184), (98, 92, 90), (150, 144, 138)], float)
+        n = count * count
+        pebble = colors[r.integers(0, len(colors), n)] * r.normal(1, .07, n)[:, None]
+        mortar = tint((158, 152, 141), 1 + .05 * r.standard_normal((N, N)))
+        a = np.where((best > .06)[..., None], pebble[index], mortar)
+        t["aggregate_paving"] = lit(a, np.sqrt(np.clip(best, 0, 1)) * 1.1, .32, .5)
+        # Pressed with mats to look like cut slabs of slate, with a darker powder left in the hollows.
+        r = rng("stamped")
+        layout = [(16 * x, 16 * y, 16 * w - 2, 16 * h - 2) for x, y, w, h in ashlar(16)]
+        slab, height = cells(layout, 2, 3)
+        rock = fractal(r, 26, 5)
+        # The layers of the slate end somewhere else on every slab.
+        ridges = np.abs(fractal(r, 34, 4) - r.uniform(-2.2, 2.2, len(layout))[slab])
+        tone = r.normal(1, .045, len(layout))[slab]
+        warm = r.uniform(0, 1, len(layout))[slab][..., None]
+        a = (np.array((146, 134, 118.)) * warm + np.array((130, 128, 124.)) * (1 - warm)) * (tone * (1 + .05 * rock - .08 * np.exp(-(ridges / .08) ** 2)))[..., None]
+        a = np.where((slab >= 0)[..., None], a, tint((92, 84, 75), 1 + .05 * r.standard_normal((N, N))))
+        t["stamped_paving"] = lit(a, height + .3 * blur(rock, 2) * (slab >= 0) - .25 * np.exp(-(ridges / .06) ** 2), .24, .4)
+    finally:
+        N = small
+    return t
+
+
+def ashlar(size):
+    """Fills a square that repeats with rectangles of a few sizes."""
+    r = rng("ashlar")
+    taken = np.zeros((size, size), bool)
+    out = []
+    for y in range(size):
+        for x in range(size):
+            if taken[y, x]:
+                continue
+            shapes = [(3, 3), (4, 3), (3, 2), (2, 3), (4, 2), (2, 2), (2, 4)]
+            r.shuffle(shapes)
+            for w, h in [*shapes, (2, 1), (1, 2), (1, 1)]:
+                rows, columns = np.arange(y, y + h) % size, np.arange(x, x + w) % size
+                if not taken[np.ix_(rows, columns)].any():
+                    taken[np.ix_(rows, columns)] = True
+                    out.append((x, y, int(w), int(h)))
+                    break
+    return out
+
+
+def garage_controls(plastic):
+    """The front of the wall button: a wide key with an arrow up and one down, and a small one for the lamp. See GarageButtonBlock."""
+    a = plastic.copy()
+
+    def mark(rows, x, y, color):
+        for i, row in enumerate(rows):
+            for k, dot in enumerate(row):
+                if dot == "#":
+                    a[y + i, x + k] = color
+
+    mark(("...##...", "..####..", ".######.", "........", ".######.", "..####..", "...##..."), 28, 23, (88, 92, 98))
+    mark((".##.", "####", "####", ".##."), 30, 36, (214, 170, 72))
+    return {"garage_button": a}
+
+
 def stove_window():
     """The window of the stove, with the parts that light up beside and below it. See StoveScreen for where they are."""
     a = np.zeros((256, 256, 4))

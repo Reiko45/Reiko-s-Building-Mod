@@ -10,6 +10,8 @@ import com.reiko.building.fixture.DishwasherBlockEntity;
 import com.reiko.building.fixture.FridgeBlockEntity;
 import com.reiko.building.fixture.PlumbedBlockEntity;
 import com.reiko.building.fixture.StoveBlockEntity;
+import com.reiko.building.garage.GarageDoorBlockEntity;
+import com.reiko.building.garage.GarageOpenerBlockEntity;
 import com.reiko.building.plumbing.WaterFixtureBlockEntity;
 import com.reiko.building.plumbing.WaterMainBlockEntity;
 import java.util.function.Supplier;
@@ -50,6 +52,10 @@ public final class ModBlockEntities {
             register("bathtub", BathtubBlockEntity::new, ModBlocks.ALCOVE_BATHTUB, ModBlocks.CLAWFOOT_BATHTUB);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FireplaceBlockEntity>> FIREPLACE =
             register("fireplace", FireplaceBlockEntity::new, ModBlocks.FIREPLACE);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GarageDoorBlockEntity>> GARAGE_DOOR =
+            register("garage_door", GarageDoorBlockEntity::new, ModBlocks.GARAGE_DOOR, ModBlocks.CARRIAGE_GARAGE_DOOR);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GarageOpenerBlockEntity>> GARAGE_OPENER =
+            register("garage_opener", GarageOpenerBlockEntity::new, ModBlocks.GARAGE_OPENER);
 
     private ModBlockEntities() {
     }

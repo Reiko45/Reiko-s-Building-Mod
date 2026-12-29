@@ -1,0 +1,13 @@
+{
+  "loader": "reikosbuilding:paving",
+  "parent": "minecraft:block/block",
+  "kind": "slope",
+  "joints": true,
+  "textures": {
+    "surface": "reikosbuilding:block/concrete_paving",
+    "smooth": "reikosbuilding:block/paving_smooth",
+    "joint": "reikosbuilding:block/paving_joint",
+    "side": "reikosbuilding:block/paving_side",
+    "particle": "reikosbuilding:block/paving_side"
+  }
+}

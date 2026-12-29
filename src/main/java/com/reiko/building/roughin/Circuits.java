@@ -3,6 +3,7 @@ package com.reiko.building.roughin;
 import com.reiko.building.block.Electric;
 import com.reiko.building.block.BreakerPanelBlock;
 import com.reiko.building.block.LightFixture;
+import com.reiko.building.climate.AirDucts;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import java.util.ArrayDeque;
@@ -79,6 +80,7 @@ public final class Circuits {
         if (chunk == null) {
             return false;
         }
+        AirDucts.rejoin(chunk);
         for (Direction side : Direction.Plane.HORIZONTAL) {
             LevelChunk next = level.getChunkSource().getChunkNow(arrived.x + side.getStepX(), arrived.z + side.getStepZ());
             if (next != null) {

@@ -1,0 +1,93 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "front": "reikosbuilding:block/thermostat_front",
+    "body": "reikosbuilding:block/vinyl",
+    "screen": "reikosbuilding:block/thermostat_screen",
+    "particle": "reikosbuilding:block/thermostat_front"
+  },
+  "elements": [
+    {
+      "from": [
+        1.0,
+        3.333,
+        7.09
+      ],
+      "to": [
+        15.0,
+        12.667,
+        8.957
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.5,
+            5,
+            12.5,
+            11
+          ],
+          "texture": "#front"
+        },
+        "west": {
+          "uv": [
+            14.8,
+            5,
+            16,
+            11
+          ],
+          "texture": "#body"
+        },
+        "east": {
+          "uv": [
+            0,
+            5,
+            1.2,
+            11
+          ],
+          "texture": "#body"
+        },
+        "up": {
+          "uv": [
+            3.5,
+            14.8,
+            12.5,
+            16
+          ],
+          "texture": "#body"
+        },
+        "down": {
+          "uv": [
+            3.5,
+            0,
+            12.5,
+            1.2
+          ],
+          "texture": "#body"
+        }
+      }
+    },
+    {
+      "from": [
+        6.133,
+        4.422,
+        7.043
+      ],
+      "to": [
+        13.911,
+        11.578,
+        7.09
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.2,
+            5.7,
+            9.2,
+            10.3
+          ],
+          "texture": "#screen"
+        }
+      }
+    }
+  ]
+}

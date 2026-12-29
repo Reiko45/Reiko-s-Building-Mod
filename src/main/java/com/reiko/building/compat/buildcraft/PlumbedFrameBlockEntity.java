@@ -2,6 +2,8 @@ package com.reiko.building.compat.buildcraft;
 
 import buildcraftreborn.transport.block.BlockPipeHolder;
 import buildcraftreborn.transport.tile.TilePipeHolder;
+import com.reiko.building.climate.DuctWork;
+import com.reiko.building.climate.Ducting;
 import com.reiko.building.registry.ModBlockEntities;
 import com.reiko.building.roughin.RoughIn;
 import com.reiko.building.roughin.Wiring;
@@ -22,6 +24,7 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public class PlumbedFrameBlockEntity extends TilePipeHolder implements RoughIn {
     private final Wiring wiring = new Wiring();
+    private final Ducting ducting = new Ducting();
     private boolean hadPipe;
 
     public PlumbedFrameBlockEntity(BlockPos pos, BlockState state) {
@@ -39,6 +42,11 @@ public class PlumbedFrameBlockEntity extends TilePipeHolder implements RoughIn {
         return wiring;
     }
 
+    @Override
+    public Ducting ducting() {
+        return ducting;
+    }
+
     /** One more tick after a pipe is gone lets the holder tell its neighbors. Frames with only cables stay idle. */
     void tickPipe() {
         boolean hasPipe = getPipe() != null;
@@ -51,6 +59,7 @@ public class PlumbedFrameBlockEntity extends TilePipeHolder implements RoughIn {
     @Override
     public void addDrops(List<ItemStack> drops) {
         RoughIn.addWiringDrops(wiring, drops);
+        DuctWork.addDrops(ducting, drops);
         NonNullList<ItemStack> plumbing = NonNullList.create();
         BlockPipeHolder.addDrops(this, plumbing);
         drops.addAll(plumbing);
@@ -59,25 +68,25 @@ public class PlumbedFrameBlockEntity extends TilePipeHolder implements RoughIn {
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        tag.put("wiring", wiring.save());
+        RoughIn.save(this, tag);
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        wiring.load(tag.getCompound("wiring"));
+        RoughIn.load(this, tag);
     }
 
     @Override
     public CompoundTag writeSync(HolderLookup.Provider registries) {
         CompoundTag tag = super.getUpdateTag(registries);
-        tag.put("wiring", wiring.save());
+        RoughIn.save(this, tag);
         return tag;
     }
 
     @Override
     public void readSync(CompoundTag tag, HolderLookup.Provider registries) {
-        wiring.load(tag.getCompound("wiring"));
+        RoughIn.load(this, tag);
         handleUpdateTag(tag, registries);
     }
 

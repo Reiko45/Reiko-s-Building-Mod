@@ -1,0 +1,16 @@
+{
+  "loader": "reikosbuilding:climate",
+  "parent": "minecraft:block/block",
+  "kind": "air_conditioner",
+  "textures": {
+    "case": "reikosbuilding:block/condenser_case",
+    "louvers": "reikosbuilding:block/condenser_louvers",
+    "grille": "reikosbuilding:block/condenser_grille",
+    "label": "reikosbuilding:block/condenser_label",
+    "particle": "reikosbuilding:block/condenser_case",
+    "steel": "reikosbuilding:block/steel",
+    "black_metal": "reikosbuilding:block/black_metal",
+    "concrete": "reikosbuilding:block/concrete",
+    "copper_pipe": "reikosbuilding:block/copper_pipe"
+  }
+}

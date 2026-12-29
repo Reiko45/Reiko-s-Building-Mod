@@ -1,5 +1,6 @@
 package com.reiko.building;
 
+import com.reiko.building.climate.AirDucts;
 import com.reiko.building.registry.ModBlockEntities;
 import com.reiko.building.registry.ModBlocks;
 import com.reiko.building.registry.ModComponents;
@@ -31,5 +32,6 @@ public class BuildingMod {
         NeoForge.EVENT_BUS.addListener(RoughIn::sendWithChunk);
         NeoForge.EVENT_BUS.addListener(Circuits::chunkTicketChanged);
         NeoForge.EVENT_BUS.addListener(Circuits::afterTick);
+        NeoForge.EVENT_BUS.addListener(AirDucts::afterTick);
     }
 }

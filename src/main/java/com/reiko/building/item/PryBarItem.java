@@ -2,6 +2,10 @@ package com.reiko.building.item;
 
 import com.reiko.building.block.Assembly;
 import com.reiko.building.block.ConcreteFormBlock;
+import com.reiko.building.block.DuctBlock;
+import com.reiko.building.climate.DuctWork;
+import com.reiko.building.climate.Ducting;
+import com.reiko.building.climate.VentFinish;
 import com.reiko.building.compat.BuildCraft;
 import com.reiko.building.layer.BuildLayer;
 import com.reiko.building.layer.Insulation;
@@ -44,6 +48,9 @@ public class PryBarItem extends Item implements FrameTool {
         if (state.getBlock() instanceof ConcreteFormBlock && state.getValue(ConcreteFormBlock.STAGE).isCured()) {
             return replace(context, ConcreteFormBlock.stripped(state), ModBlocks.CONCRETE_FORM.get().asItem());
         }
+        if (state.getBlock() instanceof DuctBlock && state.getValue(DuctBlock.VENT) != VentFinish.NONE) {
+            return replace(context, DuctBlock.withoutVent(state), ModItems.VENTS.get(state.getValue(DuctBlock.VENT)).get());
+        }
         if (!(state.getBlock() instanceof Assembly assembly)) {
             return InteractionResult.PASS;
         }
@@ -53,6 +60,11 @@ public class PryBarItem extends Item implements FrameTool {
         Device device = roughIn == null || side < 0 ? Device.NONE : roughIn.wiring().device(side);
         if (device.needsBox() && ElectricalWork.isOnPlate(pos, context.getClickedFace(), context.getClickLocation())) {
             return finish(context, () -> stackOf(ModItems.deviceItem(ElectricalWork.unmount(level, pos, side))));
+        }
+        int opening = Ducting.sideAt(state, context.getClickedFace());
+        boolean hasVent = roughIn != null && roughIn.ducting().hasVent(opening);
+        if (hasVent && DuctWork.isOnVent(state, level, pos, context.getClickedFace(), context.getClickLocation())) {
+            return finish(context, () -> stackOf(ModItems.VENTS.get(DuctWork.unmount(level, pos, opening))));
         }
         Vec3 local = context.getClickLocation().subtract(Vec3.atLowerCornerOf(pos));
         EnumProperty<?> surface = assembly.surfaceAt(level, pos, state, context.getClickedFace(), local);
@@ -66,6 +78,9 @@ public class PryBarItem extends Item implements FrameTool {
         if (device != Device.NONE) {
             return finish(context, () -> stackOf(ModItems.deviceItem(ElectricalWork.unmount(level, pos, side))));
         }
+        if (hasVent) {
+            return finish(context, () -> stackOf(ModItems.VENTS.get(DuctWork.unmount(level, pos, opening))));
+        }
         if (assembly.hasCavity(state) && state.getValue(Assembly.INSULATION) != Insulation.NONE) {
             Item batt = LayerItem.salvageFor(state.getValue(Assembly.INSULATION));
             return replace(context, state.setValue(Assembly.INSULATION, Insulation.NONE), batt);
@@ -75,6 +90,9 @@ public class PryBarItem extends Item implements FrameTool {
         }
         if (BuildCraft.hasPipe(roughIn)) {
             return finish(context, () -> BuildCraft.removePipe(roughIn));
+        }
+        if (roughIn != null && roughIn.ducting().hasDuct()) {
+            return finish(context, () -> DuctWork.pullDuct(level, pos));
         }
         return InteractionResult.PASS;
     }

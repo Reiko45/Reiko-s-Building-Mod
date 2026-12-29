@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "reikosbuilding:block/thermostat"
+    },
+    "facing=east": {
+      "model": "reikosbuilding:block/thermostat",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "reikosbuilding:block/thermostat",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "reikosbuilding:block/thermostat",
+      "y": 270
+    }
+  }
+}

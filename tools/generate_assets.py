@@ -38,6 +38,7 @@ APPLIANCE = CABINET[1:]
 MASONRY = ["red_brick", "stone_veneer", "stucco", *CABINET[1:]]
 HEARTH = ["brick_hearth", "slate_hearth", "marble_hearth"]
 CHIMNEY_CAP = ["clay_chimney_pot", "steel_chimney_cap", "copper_chimney_cap"]
+VENTS = {"white_vent": "White Vent", "black_vent": "Black Vent", "brass_vent": "Brass Vent"}
 GARAGE_DOORS = ["garage_door", "carriage_garage_door"]
 PAVING = {"concrete": "Concrete", "aggregate": "Exposed Aggregate", "stamped": "Stamped Concrete"}
 
@@ -48,6 +49,7 @@ def make_textures():
     """Paints and saves every block texture. The doors come back whole as well, for their item icons."""
     t = {**textures.make(INTERIOR_PAINTS), **textures.fixtures(), **textures.hearths(INTERIOR_PAINTS), **textures.garage(INTERIOR_PAINTS), **textures.paving()}
     t.update(textures.garage_controls(t["vinyl"]))
+    t.update(textures.climate(t["vinyl"]))
     for door, picture in textures.doors().items():
         t[door + "_top"], t[door + "_bottom"] = picture[:textures.N], picture[textures.N:]
         icon = np.concatenate([picture, np.full((*picture.shape[:2], 1), 255.0)], 2)
@@ -231,6 +233,21 @@ def remote_icon():
     return im
 
 
+def vent_icon(color):
+    """A register with slats, from the front."""
+    im = Image.new("RGBA", (N, N))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle([1, 6, 30, 25], 1, fill=shade(color, .98), outline=shade(color, .55))
+    d.line([2, 7, 29, 7], fill=shade(color, 1.18))
+    d.rectangle([4, 9, 27, 22], fill=(24, 25, 28, 255))
+    for y in range(9, 22, 3):
+        d.line([4, y, 27, y], fill=shade(color, 1.1))
+        d.line([4, y + 1, 27, y + 1], fill=shade(color, .78))
+    d.rectangle([15, 9, 16, 22], fill=shade(color, .92))
+    d.rectangle([28, 13, 29, 16], fill=shade(color, .6))
+    return im
+
+
 def garage_door_icon(carriage):
     """Seen from the front, in its frame, with windows."""
     im = Image.new("RGBA", (N, N))
@@ -274,6 +291,8 @@ def make_icons(t):
     for name in GARAGE_DOORS:
         save("item/" + name, garage_door_icon(name.startswith("carriage")))
     save("item/garage_remote", remote_icon())
+    for name, rgb in {"white_vent": (226, 227, 226), "black_vent": (58, 60, 65), "brass_vent": (206, 172, 98)}.items():
+        save("item/" + name, vent_icon(rgb))
     tool_icons()
     for name, rgb in textures.CABLES.items():
         save(f"item/{name}_cable", coil_icon(rgb))
@@ -1059,6 +1078,22 @@ def make_garage():
     blockstate("garage_button", {"variants": {f"facing={f},pressed={flag(p)}": use("garage_button" + "_pressed" * p, y) for f, y in FACING_Y.items() for p in (False, True)}})
 
 
+def make_climate():
+    """See ClimateModel, DuctModel and DuctMesher. The numbers on the thermostat are up to its renderer."""
+    same = lambda *names: {n: n for n in names}
+    built_model("central_furnace", "climate", {"case": "furnace_case", "front": "furnace_front", "flames": "furnace_flames", "particle": "furnace_case",
+                                               **same("steel", "black_metal", "black_glass", "brass", "copper_pipe", "vinyl", "valve_red", "lamp_green")}, kind="central_furnace", **half_size([0, 0, 0]))
+    built_model("air_conditioner", "climate", {"case": "condenser_case", "louvers": "condenser_louvers", "grille": "condenser_grille", "label": "condenser_label", "particle": "condenser_case",
+                                               **same("steel", "black_metal", "concrete", "copper_pipe")}, kind="air_conditioner")
+    built_model("duct", "duct", {**same("steel", "black_metal", "vinyl", "brass"), "particle": "steel"})
+    pictures = {"front": "thermostat_front", "body": "vinyl", "screen": "black_glass"}
+    # Seen from the room, left is where x is large.
+    plate = [box((3.5, 5, 14.8), (12.5, 11, 16), "body", omit=("south",), north="front"), box((6.8, 5.7, 14.77), (11.8, 10.3, 14.8), "screen", omit=("south", "west", "east", "up", "down"))]
+    model("thermostat", pictures, plate)
+    fixture_item("thermostat", {**pictures, "screen": "thermostat_screen"}, plate)
+    blockstate("thermostat", {"variants": {f"facing={f}": use("thermostat", y) for f, y in FACING_Y.items()}})
+
+
 def make_paving():
     """See PavingModel."""
     for n in PAVING:
@@ -1085,7 +1120,8 @@ BLOCKS = {
     "pendant_light": "Pendant Light", "wall_sconce": "Wall Sconce", "porch_light": "Porch Light", "water_main": "Water Main",
     "faucet": "Faucet", "shower_head": "Shower Head", "base_cabinet": "Base Cabinet", "drawer_cabinet": "Drawer Cabinet", "wall_cabinet": "Wall Cabinet",
     "glass_wall_cabinet": "Glass Wall Cabinet", "pedestal_sink": "Pedestal Sink", "toilet": "Toilet", "alcove_bathtub": "Alcove Bathtub",
-    "clawfoot_bathtub": "Clawfoot Bathtub", "stove": "Stove", "fridge": "Fridge", "range_hood": "Range Hood", "dishwasher": "Dishwasher", "vinyl_window": "Vinyl Window", "interior_door": "Interior Door", "entry_door": "Entry Door",
+    "clawfoot_bathtub": "Clawfoot Bathtub", "stove": "Stove", "fridge": "Fridge", "range_hood": "Range Hood", "dishwasher": "Dishwasher",
+    "central_furnace": "Central Furnace", "air_conditioner": "Air Conditioner", "thermostat": "Thermostat", "duct": "Air Duct", "vinyl_window": "Vinyl Window", "interior_door": "Interior Door", "entry_door": "Entry Door",
     "baseboard": "Baseboard", "chair_rail": "Chair Rail", "crown_molding": "Crown Molding",
     "deck_joists": "Deck Joists", "white_lattice": "White Lattice", "cedar_lattice": "Cedar Lattice", "deck_post": "Deck Post", "cedar_post": "Cedar Porch Post",
     "square_column": "White Square Column", "round_column": "White Round Column", "cedar_beam": "Cedar Porch Beam", "white_beam": "White Porch Beam",
@@ -1107,7 +1143,7 @@ ITEMS = {
     "clay_tile": "Clay Roof Tiles", "slate": "Slate Roof Tiles", "cedar_shake": "Cedar Shakes",
     "white_soffit": "White Vented Soffit", "wood_soffit": "Wood Soffit",
     "yellow_cable": "Yellow Cable (Power)", "red_cable": "Red Cable (Switched)", "blue_cable": "Blue Cable (Switched)", "white_cable": "White Cable (Switched)",
-    "garage_remote": "Garage Remote", "electrical_box": "Electrical Box", "outlet": "Outlet", "light_switch": "Light Switch", "walnut_stain": "Walnut Stain",
+    "garage_remote": "Garage Remote", **VENTS, "electrical_box": "Electrical Box", "outlet": "Outlet", "light_switch": "Light Switch", "walnut_stain": "Walnut Stain",
     "butcher_block": "Butcher Block Countertop", "white_quartz": "White Quartz Countertop", "marble": "Marble Countertop",
     "brown_granite": "Brown Granite Countertop", "black_granite": "Black Granite Countertop"}
 # These have an item model of their own.
@@ -1178,6 +1214,22 @@ def make_lang():
                  "opener_without_door": "The opener has lost its door", "button_without_opener": "There is no garage door opener within %s blocks",
                  "door_without_opener": "This door has no opener yet", "remote_paired": "The remote now works this garage door", "remote_unpaired": "Use the remote on a garage door with an opener first",
                  "remote_out_of_range": "The garage door is too far away", "remote_opener_gone": "The opener is gone",
+                 "duct_present": "There is already a duct in here. Sneak to put one in front", "wall_closed_to_duct": "Both sides are closed up. Pry one open to get into the wall, or sneak to put the duct in front",
+                 "pipe_in_the_way": "The pipe in here leaves no room for a duct", "duct_in_the_way": "The duct in here leaves no room for a pipe",
+                 "no_vent_here": "A vent doesn't fit on this side", "needs_duct": "Needs a duct behind it", "box_in_the_way": "The electrical box is in the way",
+                 "vent_present": "There is already a vent like this here", "vent_in_the_way": "The vent is in the way",
+                 "duct_still": "duct: idle", "duct_warm": "duct: warm air", "duct_cool": "duct: cool air",
+                 "furnace_still": "Ready. %s of %s vents open. A thermostat turns it on", "furnace_warm": "Heating. %s of %s vents open", "furnace_cool": "Cooling. %s of %s vents open",
+                 "furnace_without_vents": "Its ducts don't lead to any vents yet. They start at the top, back or sides of the upper half, or right below",
+                 "furnace_without_power": "The furnace has no power", "vents_without_furnace": "The vents in here don't lead to a furnace",
+                 "conditioner_ready": "Ready. It runs when a furnace within 32 blocks has to cool", "conditioner_running": "Cooling",
+                 "conditioner_without_power": "The air conditioner has no power. It needs live yellow cable in the wall behind it or the floor below, or a redstone signal",
+                 "conditioner_blocked": "The air conditioner needs a free block above it", "no_conditioner": "Needs an air conditioner outdoors, within 32 blocks of the furnace",
+                 "thermostat_auto": "Auto, set to %s", "thermostat_heat": "Heat, set to %s", "thermostat_cool": "Cool, set to %s", "thermostat_off": "Off",
+                 "thermostat_now": "%s inside, %s outside", "thermostat_measuring": "It is still measuring the room", "thermostat_heating": "Heating", "thermostat_cooling": "Cooling",
+                 "thermostat_without_vents": "No vent opens into this room", "vents_shut": "All vents in here are shut",
+                 "room": "%s blocks of air | %s of %s vents open", "room_endless": "the space goes on and on", "room_openings": "%s openings to the outdoors",
+                 "room_needs": "vents needed to keep it warm in a frost: %s",
                  "no_chimney": "The smoke comes into the room. It needs a chimney above it that ends under the open sky"}.items():
         lang[f"message.{MOD}.{k}"] = v
     for k, v in {"insulation": "Fits between studs or joists while one side is open", "interior": "Interior wall, over %s", "exterior": "Exterior wall, over %s",
@@ -1234,12 +1286,19 @@ def make_lang():
                  "garage_opener.3": "Its lamp stays on for a minute after each use",
                  "garage_button.1": "Works the nearest garage door opener within 16 blocks", "garage_button.2": "Sneak and use it for the lamp of the opener",
                  "garage_remote.1": "Use it on a garage door with an opener to pair them", "garage_remote.paired": "Paired with the opener at %s, %s, %s", "garage_remote.2": "Works up to %s blocks away",
+                 "central_furnace.1": "Two blocks tall. Blows warm air into ducts at its top, back and sides or below it, or cool air with an air conditioner outdoors",
+                 "central_furnace.2": "Runs on power: live yellow cable behind or below it, or a redstone signal. A thermostat turns it on",
+                 "air_conditioner.1": "Stands outdoors within 32 blocks of a furnace, with a free block above it", "air_conditioner.2": "Runs on power: live yellow cable behind or below it, or a redstone signal",
+                 "thermostat.1": "Hang it in a room with vents. It turns the furnace on and off to keep the temperature", "thermostat.2": "Use the arrows to set the temperature, and the screen for auto, heat, cool or off",
+                 "thermostat.3": "Sneak and use it to change between Fahrenheit and Celsius",
+                 "duct.1": "Runs from a furnace to the vents, through open studs and joists or out in the open", "duct.2": "Sneak to place it in front of a stud wall instead of in it",
+                 "vent.1": "Goes on any wall, floor or ceiling with a duct inside, or on a duct in the open", "vent.2": "Use it to open or shut it",
                  "bathtub": "Two blocks long. The taps go where you click, with a fluid pipe behind, below or at that end. Sneak and use it to pull the plug"}.items():
         lang[f"tooltip.{MOD}.{k}"] = v
     for k, v in {"breaker_panel.on": "Power on", "breaker_panel.off": "Power off", "water_main.open": "Water on", "water_main.closed": "Water off"}.items():
         lang[f"block.{MOD}.{k}"] = v
     lang[f"container.{MOD}.freezer"] = "Freezer"
-    lang.update({f"display.{MOD}.ready": "Ready", f"display.{MOD}.done": "Done"})
+    lang.update({f"display.{MOD}.{k}": v for k, v in {"ready": "Ready", "done": "Done", "auto": "AUTO", "heat": "HEAT", "cool": "COOL", "off": "OFF"}.items()})
     dump(ASSETS / "lang/en_us.json", lang)
 
 
@@ -1416,6 +1475,18 @@ def make_garage_recipes():
         shaped(n + "_walkway", 4, ["D", "D", "D"], D=n + "_driveway")
 
 
+def make_climate_recipes():
+    m = "minecraft:"
+    iron, cop, red, bars = m + "iron_ingot", m + "copper_ingot", m + "redstone", m + "iron_bars"
+    shaped("central_furnace", 1, ["IDI", "CFC", "IRI"], I=iron, D="duct", C=cop, F=m + "furnace", R=red)
+    shaped("air_conditioner", 1, ["IBI", "CRC", "IBI"], I=iron, B=bars, C=cop, R=red)
+    shaped("thermostat", 1, ["GC", "RQ"], G=m + "glass_pane", C=cop, R=red, Q=m + "quartz")
+    shaped("duct", 8, [" I ", "I I", " I "], I=iron)
+    shapeless("white_vent", 4, bars, bars, m + "white_dye")
+    shapeless("black_vent", 4, bars, bars, m + "black_dye")
+    shapeless("brass_vent", 4, bars, bars, m + "gold_nugget", m + "gold_nugget")
+
+
 def make_loot():
     entry = lambda n: [{"type": "minecraft:item", "name": f"{MOD}:{n}"}]
     state = lambda n, **p: {"condition": "minecraft:block_state_property", "block": f"{MOD}:{n}", "properties": p}
@@ -1424,7 +1495,7 @@ def make_loot():
         if n == "fireplace_surround":
             # Gives back its mantel and hearth, see FireplaceSurroundBlock.
             continue
-        if n.endswith("_door") and n not in GARAGE_DOORS or n == "fridge":
+        if n.endswith("_door") and n not in GARAGE_DOORS or n in ("fridge", "central_furnace"):
             pools = [{"rolls": 1, "entries": entry(n), "conditions": [survives, state(n, half="lower")]}]
         elif n.endswith("_bathtub"):
             pools = [{"rolls": 1, "entries": entry(n), "conditions": [survives, state(n, taps="true")]}]
@@ -1436,7 +1507,7 @@ def make_loot():
 
 
 def make_tags():
-    pick = ["poured_concrete", "reinforced_concrete", "cinder_block", "steel_beam", *["steel_" + k for k in WOOD], *FIXTURES, *BATHROOM, "stove", "fridge", "range_hood", "dishwasher", "iron_railing", "glass_railing", "chimney", "fireplace", *GARAGE_DOORS, "garage_opener", "garage_button", *[f"{n}_{part}" for n in PAVING for part in ("driveway", "driveway_slope", "walkway")],
+    pick = ["poured_concrete", "reinforced_concrete", "cinder_block", "steel_beam", *["steel_" + k for k in WOOD], *FIXTURES, *BATHROOM, "stove", "fridge", "range_hood", "dishwasher", "central_furnace", "air_conditioner", "thermostat", "duct", "iron_railing", "glass_railing", "chimney", "fireplace", *GARAGE_DOORS, "garage_opener", "garage_button", *[f"{n}_{part}" for n in PAVING for part in ("driveway", "driveway_slope", "walkway")],
             *[f"{n}_{part}" for n in GUTTERS for part in ("gutter", "downspout")]]
     shovel = ["compacted_gravel"]
     axe = [b for b in BLOCKS if b not in pick + shovel + ["vinyl_window"]]
@@ -1471,12 +1542,14 @@ def main():
     make_appliances()
     make_fireplaces()
     make_garage()
+    make_climate()
     make_paving()
     for name in ITEMS:
         flat_item(name)
     make_lang()
     make_recipes()
     make_garage_recipes()
+    make_climate_recipes()
     make_loot()
     make_tags()
 

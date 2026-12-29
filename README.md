@@ -9,7 +9,7 @@ NeoForge mod for Minecraft 1.21.1. Houses go up in the order real ones do, and e
 | Foundation | Place Concrete Forms, add Rebar (optional), pour Ready-Mix, wait one minute, strip the form with a Pry Bar. Coat below-grade concrete with Damp-Proofing. |
 | Framing | Place stud walls, partitions, corners, floor joists and rafters. Walls face you when placed, so frame them from outside. |
 | Shell | OSB, then house wrap, then siding, brick, stone or stucco. |
-| Rough-in | While the studs are open: cables, electrical boxes and pipes. See below. |
+| Rough-in | While the studs are open: cables, electrical boxes, pipes and air ducts. See below. |
 | Insulation | Fiberglass, mineral wool or spray foam, while one side of the wall is still open. |
 | Interior | Drywall, then joint compound, then paint, wallpaper, tile or wood. |
 | Fixtures | Outlets and switches go on their boxes. Lights, faucets and shower heads go on the finished wall or ceiling. |
@@ -22,14 +22,15 @@ NeoForge mod for Minecraft 1.21.1. Houses go up in the order real ones do, and e
 | Fireplace and chimney | A Fireplace against the wall, then Chimney up through the ceiling and the roof. Finish it with brick, stone or stucco. See below. |
 | Porches and decks | Deck Joists on Deck Posts or low over the ground, then decking. Posts or columns, then Porch Rafters, which take the same materials as the roof. See below. |
 | Gutters | Along the eaves, with downspouts to the ground. |
+| Heating and cooling | A Central Furnace, Air Ducts to every room, vents, a Thermostat, and an Air Conditioner outdoors. See below. |
 | Garage | A Garage Door in an opening of the wall, then a Garage Door Opener inside, with a button on the wall and a remote. See below. |
 | Driveway | Driveways, slopes and walkways, dug into the ground. See below. |
 
 ## Tools
 
-- **Pry Bar** takes the outermost layer off and returns the material. With a side open it also takes out boxes, insulation, cables and pipes, in that order.
-- **Framing Hammer** turns a frame a quarter turn, keeping its layers. On a porch roof it changes the slope.
-- **Inspection Meter** lists the layers and total R-value of a wall, floor or roof, which cables in it are live, and what its pipe carries.
+- **Pry Bar** takes the outermost layer off and returns the material. With a side open it also takes out boxes, insulation, cables, pipes and ducts, in that order. Used on a vent, it takes off the vent.
+- **Framing Hammer** turns a frame a quarter turn, keeping its layers. It also turns a furnace or an air conditioner. On a porch roof it changes the slope.
+- **Inspection Meter** lists the layers and total R-value of a wall, floor or roof, which cables in it are live, and what its pipe or duct carries. On a thermostat it tells how large the room is and how many vents it needs.
 
 ## Stairs and railings
 
@@ -77,6 +78,21 @@ NeoForge mod for Minecraft 1.21.1. Houses go up in the order real ones do, and e
 - Blocks of chimney side by side join. Where one ends lower than the one beside it, it gets a sloped shoulder.
 - The fire hurts whoever steps into it. It does not spread to the house.
 - The Pry Bar takes off caps, finishes, mantels and hearths.
+
+## Heating and cooling
+
+1. Set a **Central Furnace** on the floor, for example in a closet or a basement. It is two blocks tall. Give it power: a live **Yellow Cable** in the wall behind it or the floor below it, or a redstone signal.
+2. Run **Air Ducts** from the top, the back or the sides of its upper half, or from right below it. A duct goes into every kind of stud wall, corner and floor joist with an open side, and joins the ones in the next blocks. Anywhere else it stands out in the open, for basements and attics. Sneak to place one in front of a stud wall instead of in it.
+3. Put a **White**, **Black** or **Brass Vent** on a wall, floor or ceiling with a duct in it, before or after it is finished. Every room needs at least one. One more goes on each duct in the open.
+4. Hang a **Thermostat** in the room. The arrows on its right set the temperature. Use its screen for auto, heat, cool or off. Sneak and use it to change between Fahrenheit and Celsius.
+5. For cool air, set an **Air Conditioner** outdoors, up to 32 blocks from the furnace, with a free block above it. It needs power as well. In front of a foundation it takes it from the wall on top of that.
+
+- Use a vent to shut it or open it again.
+- The temperature outdoors comes from the biome, the time of day and the rain. Each room warms up or cools down slowly. Insulation keeps it longer, and windows and open doors let it out. A fire in a fireplace warms the room too.
+- A thermostat takes care of all rooms that are open to it. Doors indoors don't count, because air gets through below them.
+- One furnace has enough air for 12 open vents. With more of them, each one blows less.
+- Use the furnace, the air conditioner or the thermostat to read what is missing. The Inspection Meter tells more about the room.
+- A block of wall holds either a pipe or a duct, not both. Cables fit next to a duct.
 
 ## Garages
 
@@ -180,6 +196,7 @@ Walls from older worlds take cables and pipes too, once one side is pried open.
 - Cabinets, sinks, toilets and tubs are drawn from code in the same way. `CabinetLook` finds the corners and the sides that show, `CabinetModel`, `FixtureModel` and `ApplianceModel` build the quads, and `Pottery` shapes the round parts out of rings. `LightAcross` keeps the light even where the two halves of a tub meet. `StoveRenderer` draws what changes on a stove in use: burners, pans, food, knobs and the clock. `DishwasherRenderer` draws the display and what is on the racks.
 - Chimneys and fireplaces are drawn from code as well: `MasonryLook` works out the look from the neighbours, `MasonryMesher` lays the bricks and stones around them, `FlueMesher` builds the tops and `FireboxMesher` the logs and flames. `Flue` finds the way that the smoke takes. `RoofShape` and `RoofLook` leave room for a chimney and put flashing around it.
 - A garage door is one block entity in its top left block. `GarageDoor` finds all the blocks of a door or an opening, `GarageDoorBlockEntity` moves it, and `GarageDoorRenderer` draws the door with its tracks and its opener. `GarageDoorMesh` builds the sections, and `GarageTrack` has the path they follow. The blocks themselves draw only the frame.
+- Ducts and vents are in the same block entity as the cables (`Ducting`). `AirDucts` works out which vents blow when something changes. `ThermostatBlockEntity` keeps the temperature, once a second, for the space that `RoomScan` finds around it, a few hundred blocks per tick. `Weather` has the temperature outdoors. `DuctMesher` draws ducts and vents both in frames and in the open, and `ClimateModel` the furnace and the air conditioner, whose fan `AirConditionerRenderer` turns.
 - `PavingModel` draws driveways, slopes and walkways. `DrivewayBlock.Seams` finds the joints from the length of the slab, so nothing about them is saved.
 - The build downloads BuildCraft Reborn from its GitHub releases, and `runClient` includes it.
 - Roof blocks save nothing but their state as stairs, their covering and their soffit. `RoofShape` works out the slopes from the neighbours for both the game and the renderer. `RoofLook` decides which edges, boards and caps show, and `RoofMesher` builds the quads. The coverings are drawn flat in `tools/relief.py` and laid on the slopes from `models/block/roof.json`.

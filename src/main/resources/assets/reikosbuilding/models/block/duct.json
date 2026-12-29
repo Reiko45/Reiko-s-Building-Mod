@@ -1,0 +1,11 @@
+{
+  "loader": "reikosbuilding:duct",
+  "parent": "minecraft:block/block",
+  "textures": {
+    "steel": "reikosbuilding:block/steel",
+    "black_metal": "reikosbuilding:block/black_metal",
+    "vinyl": "reikosbuilding:block/vinyl",
+    "brass": "reikosbuilding:block/brass",
+    "particle": "reikosbuilding:block/steel"
+  }
+}

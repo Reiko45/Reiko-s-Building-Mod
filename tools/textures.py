@@ -900,6 +900,98 @@ def garage_controls(plastic):
     return {"garage_button": a}
 
 
+def climate(plastic):
+    """The furnace, the air conditioner and the thermostat. Fronts are painted where the part sits on the block, seen from the front."""
+    t = {}
+    yy, xx = np.mgrid[0:N, 0:N] + .5
+    metal = lambda name, *colors: ramp(.5 + .06 * field(rng(name), .7, 9) + .04 * field(rng(name + " 2"), 6), *colors)
+
+    # The doors of the furnace. FurnaceMesher has the same heights: burners at 6.2 to 11.2, blower at 1 to 5.8, coil case above 11.6.
+    t["furnace_case"] = metal("furnace case", (150, 155, 159), (170, 175, 179), (186, 190, 194))
+    a = t["furnace_front"] = metal("furnace front", (176, 181, 185), (196, 200, 204), (210, 214, 217))
+    a[:, 5:7] = a[:, 5:7] * 1.07
+    a[:, 57:59] = a[:, 57:59] * .9
+    for top, bottom in ((0, 17), (19, 39), (41, 60)):
+        a[top + 1] = np.minimum(a[top + 1] * 1.12, 255)
+        a[bottom - 1:bottom + 1] = a[bottom - 1:bottom + 1] * .84
+    # Pressed louvers with a dark gap below each.
+    for x, w, rows in ((13, 38, (22, 25, 28)), (12, 40, (46, 49, 52, 55))):
+        for y in rows:
+            a[y, x:x + w] = np.minimum(a[y, x:x + w] * 1.1, 255)
+            a[y + 1, x:x + w] = (62, 65, 69)
+            a[y + 2, x:x + w] = a[y + 2, x:x + w] * .82
+    for y in (20, 42):
+        # A grip to lift the door out by.
+        paste(a, (92, 96, 100), rounded(27, y, 10, 1.6, .8))
+    # The badge, and the yellow label that tells how much it uses.
+    paste(a, (32, 66, 122), rounded(10, 31, 11, 5, 1))
+    a[33, 12:19] = a[34, 12:17] = (226, 232, 240)
+    paste(a, (244, 206, 52), rounded(43, 30.4, 10, 8, .6))
+    a[31, 44:52] = a[32, 44:49] = (40, 40, 38)
+    for y, end in ((34, 51), (35, 48), (36, 50)):
+        a[y, 44:end] = (96, 84, 40)
+    # The coil case has only screws.
+    screws(a, [(9, 4), (54, 4), (9, 13), (54, 13)], False)
+
+    # Gas flames through a small window: blue at the burners and orange above. The window is at 6.6 to 9.4 and 7.3 to 8.5.
+    a = t["furnace_flames"] = np.zeros((N, N, 3))
+    tongue = np.abs(np.sin((xx - 26.4) / 2.8 * np.pi))
+    height = np.clip((34.8 - yy) / 4.8, 0, 1)
+    heat = np.clip(1.15 * tongue - height * .9 + .1, 0, 1)
+    a[:] = ramp(heat, (44, 16, 8), (196, 74, 18), (255, 158, 48), (255, 224, 150))
+    a[height < .22] = (92, 152, 255)
+    t["lamp_green"] = tint((96, 226, 112), np.ones((N, N)))
+
+    # Louvers with a dark gap under each, stamped in vertical fields.
+    case = t["condenser_case"] = metal("condenser", (186, 186, 178), (204, 204, 196), (218, 218, 211))
+    line = yy.astype(int) % 4
+    a = t["condenser_louvers"] = case * np.array([1.06, .92, .3, .55])[line][..., None]
+    for x in (0, 16, 32, 48):
+        a[:, x:x + 2] = case[:, x:x + 2] * np.array([.86, 1.02])[None, :, None]
+
+    # The top: a plate with a round hole, and a grille of wire rings over it. It is clear between the wires.
+    a = t["condenser_grille"] = np.concatenate([case, np.full((N, N, 1), 255.0)], 2)
+    d = np.hypot(xx - 32, yy - 32)
+    a[d < 23.5, 3] = 0
+    angle = np.arctan2(yy - 32, xx - 32)
+    rings = (d < 23.5) & ((d - 6.5) % 4.2 < 1.15) & (d > 6)
+    spokes = (d < 23.5) & (d > 6) & (np.abs((angle / (np.pi / 4) + .5) % 1 - .5) * d * np.pi / 4 < .62)
+    a[rings | spokes] = (70, 72, 76, 255)
+    cap = d < 6.4
+    a[cap] = (*((86, 88, 92)), 255)
+    a[(d > 5.2) & cap, :3] = (56, 58, 62)
+    rim = (d >= 23.5) & (d < 25.4)
+    a[rim, :3] = a[rim, :3] * np.where(xx + yy < 64, .78, 1.08)[rim][:, None]
+
+    # The sticker on the panel, at 11.3 to 14.3 and 9 to 12.4. See ConditionerMesher.
+    a = t["condenser_label"] = np.full((N, N, 3), 236.0)
+    a[15:19, 46:57] = (32, 66, 122)
+    a[16:18, 47:52] = (226, 232, 240)
+    for y in range(20, 28, 2):
+        a[y, 47:56 - (y * 7) % 4] = (120, 122, 126)
+
+    # The thermostat: a dark screen on the left, and one key to make it warmer above one to make it cooler. See ThermostatBlock.
+    a = t["thermostat_front"] = plastic.copy()
+    paste(a, (178, 178, 172), rounded(15.4, 21.4, 22.8, 21.2, 2))
+    for y, rows in ((22.6, ("..##..", ".####.", "######")), (33, ("######", ".####.", "..##.."))):
+        paste(a, (196, 197, 194), rounded(39.4, y, 8.8, 8.8, 1.8))
+        paste(a, (246, 246, 243), rounded(39.9, y + .4, 7.8, 7.6, 1.5))
+        for i, row in enumerate(rows):
+            for k, dot in enumerate(row):
+                if dot == "#":
+                    a[int(y) + 3 + i, 41 + k] = (222, 104, 44) if y < 30 else (52, 124, 200)
+    # The screen of the one in the inventory, which has no renderer to write on it.
+    a = t["thermostat_screen"] = tint((20, 21, 25), np.ones((N, N)))
+    digits = {"7": ("###", "..#", ".#.", ".#.", ".#."), "0": ("###", "#.#", "#.#", "#.#", "###")}
+    for left, digit in ((21, "7"), (27, "0")):
+        for i, row in enumerate(digits[digit]):
+            for k, dot in enumerate(row):
+                if dot == "#":
+                    a[26 + i, left + k + (k == 2)] = (242, 246, 250)
+    a[36, 20:32] = (255, 154, 60)
+    return t
+
+
 def stove_window():
     """The window of the stove, with the parts that light up beside and below it. See StoveScreen for where they are."""
     a = np.zeros((256, 256, 4))

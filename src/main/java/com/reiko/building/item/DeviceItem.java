@@ -5,6 +5,7 @@ import com.reiko.building.block.Assembly;
 import com.reiko.building.block.CavityFrameBlock;
 import com.reiko.building.roughin.Device;
 import com.reiko.building.roughin.ElectricalWork;
+import com.reiko.building.roughin.RoughIn;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -43,6 +44,10 @@ public class DeviceItem extends Item implements FrameTool {
         int side = ElectricalWork.sideAt(state, face);
         if (side < 0) {
             return LayerItem.refuse(level, player, LayerItem.message("no_box_here"));
+        }
+        RoughIn roughIn = RoughIn.at(level, pos);
+        if (roughIn != null && roughIn.ducting().hasVent(side)) {
+            return LayerItem.refuse(level, player, LayerItem.message("vent_in_the_way"));
         }
         Device current = ElectricalWork.deviceOn(state, level, pos, face);
         if (current != Device.NONE && (current.needsBox() || device == Device.BOX)) {

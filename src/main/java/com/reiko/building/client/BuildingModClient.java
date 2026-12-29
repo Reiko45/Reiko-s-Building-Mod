@@ -36,6 +36,8 @@ public class BuildingModClient {
         modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> event.registerBlockEntityRenderer(ModBlockEntities.STOVE.get(), StoveRenderer::new));
         modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> event.registerBlockEntityRenderer(ModBlockEntities.DISHWASHER.get(), DishwasherRenderer::new));
         modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> event.registerBlockEntityRenderer(ModBlockEntities.GARAGE_DOOR.get(), GarageDoorRenderer::new));
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> event.registerBlockEntityRenderer(ModBlockEntities.AIR_CONDITIONER.get(), AirConditionerRenderer::new));
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> event.registerBlockEntityRenderer(ModBlockEntities.THERMOSTAT.get(), ThermostatRenderer::new));
         modBus.addListener((RegisterColorHandlersEvent.Block event) -> event.register(PavingModel::color, ModBlocks.CONCRETE_WALKWAY.get(), ModBlocks.AGGREGATE_WALKWAY.get(), ModBlocks.STAMPED_WALKWAY.get()));
         modBus.addListener((RegisterColorHandlersEvent.Item event) -> event.register((stack, index) -> index == 0 ? 0xFF000000 | GrassColor.getDefaultColor() : -1,
                 ModBlocks.CONCRETE_WALKWAY.get(), ModBlocks.AGGREGATE_WALKWAY.get(), ModBlocks.STAMPED_WALKWAY.get()));
@@ -59,6 +61,8 @@ public class BuildingModClient {
         event.register(ResourceLocation.fromNamespaceAndPath(BuildingMod.MODID, "masonry"), new MasonryModel.Loader());
         event.register(ResourceLocation.fromNamespaceAndPath(BuildingMod.MODID, "surround"), new SurroundModel.Loader());
         event.register(ResourceLocation.fromNamespaceAndPath(BuildingMod.MODID, "paving"), new PavingModel.Loader());
+        event.register(ResourceLocation.fromNamespaceAndPath(BuildingMod.MODID, "duct"), new DuctModel.Loader());
+        event.register(ResourceLocation.fromNamespaceAndPath(BuildingMod.MODID, "climate"), new ClimateModel.Loader());
     }
 
     /**

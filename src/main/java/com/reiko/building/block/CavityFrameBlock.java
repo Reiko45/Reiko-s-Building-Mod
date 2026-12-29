@@ -1,5 +1,7 @@
 package com.reiko.building.block;
 
+import com.reiko.building.climate.AirDucts;
+import com.reiko.building.climate.DuctWork;
 import com.reiko.building.compat.BuildCraft;
 import com.reiko.building.fireplace.Flue;
 import com.reiko.building.item.FrameTool;
@@ -12,6 +14,7 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
@@ -31,7 +34,7 @@ import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.BlockHitResult;
 
-/** Studs or joists, with room between them for cables, electrical boxes and pipes. */
+/** Studs or joists, with room between them for cables, electrical boxes, ducts and pipes. */
 public abstract class CavityFrameBlock extends Block implements Assembly, EntityBlock {
     protected CavityFrameBlock(BlockBehaviour.Properties properties) {
         super(properties);
@@ -66,7 +69,8 @@ public abstract class CavityFrameBlock extends Block implements Assembly, Entity
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        return ElectricalWork.flipSwitch(state, level, pos, hit) ? InteractionResult.sidedSuccess(level.isClientSide) : InteractionResult.PASS;
+        return ElectricalWork.flipSwitch(state, level, pos, hit) || DuctWork.toggleVent(state, level, pos, hit.getDirection(), hit.getLocation())
+                ? InteractionResult.sidedSuccess(level.isClientSide) : InteractionResult.PASS;
     }
 
     @Override
@@ -79,8 +83,14 @@ public abstract class CavityFrameBlock extends Block implements Assembly, Entity
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (!state.is(newState.getBlock()) && RoughIn.at(level, pos) != null) {
             Circuits.recheck(level, pos);
+            AirDucts.recheck(level, pos);
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
+    }
+
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        DuctWork.showDraft(state, level, pos, random);
     }
 
     /** What is plugged in at an outlet gets a redstone signal. */

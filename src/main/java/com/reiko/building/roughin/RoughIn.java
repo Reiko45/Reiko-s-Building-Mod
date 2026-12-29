@@ -1,6 +1,7 @@
 package com.reiko.building.roughin;
 
 import com.reiko.building.block.CavityFrameBlock;
+import com.reiko.building.climate.Ducting;
 import com.reiko.building.registry.ModBlockEntities;
 import com.reiko.building.registry.ModItems;
 import java.util.List;
@@ -21,11 +22,13 @@ import net.neoforged.neoforge.event.level.ChunkWatchEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * What runs through the hollow of a frame: cables, electrical boxes and plumbing. It is a block entity that a frame
- * only gets with its first cable, box or pipe, because most frames in a house never hold any.
+ * What runs through the hollow of a frame: cables, electrical boxes, ducts and plumbing. It is a block entity that a
+ * frame only gets with its first cable, box, duct or pipe, because most frames in a house never hold any.
  */
 public interface RoughIn {
     Wiring wiring();
+
+    Ducting ducting();
 
     /** Everything that comes loose when the frame is broken. */
     void addDrops(List<ItemStack> drops);
@@ -68,6 +71,19 @@ public interface RoughIn {
     @SuppressWarnings("unchecked")
     default Packet<ClientGamePacketListener> updatePacket() {
         return (Packet<ClientGamePacketListener>) (Packet<?>) RoughInPayload.of(this).toVanillaClientbound();
+    }
+
+    /** Saves the cables, boxes, ducts and vents. Frames without a duct are saved as they were before there were any. */
+    static void save(RoughIn frame, CompoundTag tag) {
+        tag.put("wiring", frame.wiring().save());
+        if (!frame.ducting().isEmpty()) {
+            tag.put("ducting", frame.ducting().save());
+        }
+    }
+
+    static void load(RoughIn frame, CompoundTag tag) {
+        frame.wiring().load(tag.getCompound("wiring"));
+        frame.ducting().load(tag.getCompound("ducting"));
     }
 
     /** Adds the electrical parts to what a frame drops. */

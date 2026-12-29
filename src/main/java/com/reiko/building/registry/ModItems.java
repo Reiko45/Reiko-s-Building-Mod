@@ -2,12 +2,14 @@ package com.reiko.building.registry;
 
 import com.reiko.building.BuildingMod;
 import com.reiko.building.block.FireplaceSurroundBlock;
+import com.reiko.building.climate.VentFinish;
 import com.reiko.building.item.CableItem;
 import com.reiko.building.item.ChimneyItem;
 import com.reiko.building.item.DampProofingItem;
 import com.reiko.building.item.DeckJoistsItem;
 import com.reiko.building.item.DeviceItem;
 import com.reiko.building.item.DownspoutItem;
+import com.reiko.building.item.DuctItem;
 import com.reiko.building.item.FramingHammerItem;
 import com.reiko.building.item.GarageDoorItem;
 import com.reiko.building.item.GarageOpenerItem;
@@ -24,6 +26,7 @@ import com.reiko.building.item.PryBarItem;
 import com.reiko.building.item.RailingItem;
 import com.reiko.building.item.StairStringersItem;
 import com.reiko.building.item.SurroundItem;
+import com.reiko.building.item.VentItem;
 import com.reiko.building.layer.ApplianceFinish;
 import com.reiko.building.layer.BuildLayer;
 import com.reiko.building.layer.CabinetFinish;
@@ -104,6 +107,13 @@ public final class ModItems {
     public static final Map<Cable, DeferredItem<CableItem>> CABLES = cables();
     public static final DeferredItem<DeviceItem> ELECTRICAL_BOX = device("electrical_box", Device.BOX);
     public static final DeferredItem<HintedBlockItem> WATER_MAIN = hinted(ModBlocks.WATER_MAIN, "water_main");
+
+    // Heating and cooling
+    public static final DeferredItem<HintedBlockItem> CENTRAL_FURNACE = hinted(ModBlocks.CENTRAL_FURNACE, "central_furnace.1", "central_furnace.2");
+    public static final DeferredItem<HintedBlockItem> AIR_CONDITIONER = hinted(ModBlocks.AIR_CONDITIONER, "air_conditioner.1", "air_conditioner.2");
+    public static final DeferredItem<HintedBlockItem> THERMOSTAT = hinted(ModBlocks.THERMOSTAT, "thermostat.1", "thermostat.2", "thermostat.3");
+    public static final DeferredItem<DuctItem> DUCT = ITEMS.registerItem("duct", properties -> new DuctItem(ModBlocks.DUCT.get(), properties));
+    public static final Map<VentFinish, DeferredItem<VentItem>> VENTS = vents();
 
     // Insulation
     public static final DeferredItem<LayerItem> FIBERGLASS_BATT = layer("fiberglass_batt", SoundEvents.WOOL_PLACE, Insulation.FIBERGLASS);
@@ -322,6 +332,16 @@ public final class ModItems {
 
     private static DeferredItem<DeviceItem> device(String name, Device device) {
         return ITEMS.registerItem(name, properties -> new DeviceItem(device, properties));
+    }
+
+    private static Map<VentFinish, DeferredItem<VentItem>> vents() {
+        Map<VentFinish, DeferredItem<VentItem>> vents = new EnumMap<>(VentFinish.class);
+        for (VentFinish finish : VentFinish.values()) {
+            if (finish != VentFinish.NONE) {
+                vents.put(finish, ITEMS.registerItem(finish.getSerializedName() + "_vent", properties -> new VentItem(finish, properties)));
+            }
+        }
+        return vents;
     }
 
     private static Map<Cable, DeferredItem<CableItem>> cables() {

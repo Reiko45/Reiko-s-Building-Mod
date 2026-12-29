@@ -6,6 +6,9 @@ import com.reiko.building.block.BreakerPanelBlock;
 import com.reiko.building.block.FloorFrameBlock;
 import com.reiko.building.block.LightFixture;
 import com.reiko.building.block.WallFrameBlock;
+import com.reiko.building.climate.AirDucts;
+import com.reiko.building.climate.Ducting;
+import com.reiko.building.climate.VentFinish;
 import com.reiko.building.compat.BuildCraftClient;
 import com.reiko.building.layer.CeilingLayer;
 import com.reiko.building.layer.FloorLayer;
@@ -23,6 +26,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import javax.annotation.Nullable;
+import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.BlockElement;
@@ -49,10 +53,10 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 /**
- * What is seen of the cables, boxes and pipes in one frame. All of it is lit from the open side of the frame, because
+ * What is seen of the cables, boxes, ducts and pipes in one frame. All of it is lit from the open side of the frame, because
  * the light inside a wall is that of the wall and not of the room.
  *
- * @param wiring cables and devices, drawn along with the edges of the finish
+ * @param wiring cables, devices, ducts and vents, drawn along with the edges of the finish
  * @param pipe the solid parts of a pipe
  * @param glass the clear parts of a pipe
  */
@@ -84,6 +88,7 @@ public record RoughInLook(List<BakedQuad> wiring, List<BakedQuad> pipe, List<Bak
 
     /** Set whenever resources load, which is before any wall is drawn. */
     private static volatile Map<Cable, TextureAtlasSprite> jackets = Map.of();
+    private static volatile Map<String, TextureAtlasSprite> metals = Map.of();
     private static volatile Map<Fitting, Map<Direction, List<BakedQuad>>> fittings = Map.of();
 
     static void registerModels(ModelEvent.RegisterAdditional event) {
@@ -95,10 +100,16 @@ public record RoughInLook(List<BakedQuad> wiring, List<BakedQuad> pipe, List<Bak
     static void collectModels(ModelEvent.ModifyBakingResult event) {
         Map<Cable, TextureAtlasSprite> sprites = new EnumMap<>(Cable.class);
         for (Cable cable : Cable.values()) {
-            sprites.put(cable, event.getTextureGetter().apply(new Material(TextureAtlas.LOCATION_BLOCKS,
-                    ResourceLocation.fromNamespaceAndPath(BuildingMod.MODID, "block/" + cable.getSerializedName() + "_cable"))));
+            sprites.put(cable, sprite(event, cable.getSerializedName() + "_cable"));
         }
         jackets = sprites;
+        Map<String, TextureAtlasSprite> sheets = new HashMap<>();
+        for (VentFinish finish : VentFinish.values()) {
+            sheets.put(DuctMesher.picture(finish), sprite(event, DuctMesher.picture(finish)));
+        }
+        sheets.put(DuctMesher.METAL, sprite(event, DuctMesher.METAL));
+        sheets.put(DuctMesher.HOLLOW, sprite(event, DuctMesher.HOLLOW));
+        metals = sheets;
 
         Map<Fitting, Map<Direction, List<BakedQuad>>> turned = new EnumMap<>(Fitting.class);
         for (Fitting fitting : Fitting.values()) {
@@ -110,6 +121,10 @@ public record RoughInLook(List<BakedQuad> wiring, List<BakedQuad> pipe, List<Bak
             turned.put(fitting, bySide);
         }
         fittings = turned;
+    }
+
+    private static TextureAtlasSprite sprite(ModelEvent.ModifyBakingResult event, String name) {
+        return event.getTextureGetter().apply(new Material(TextureAtlas.LOCATION_BLOCKS, ResourceLocation.fromNamespaceAndPath(BuildingMod.MODID, "block/" + name)));
     }
 
     /** Turns a quad that was made for the north side of a wall. */
@@ -139,6 +154,7 @@ public record RoughInLook(List<BakedQuad> wiring, List<BakedQuad> pipe, List<Bak
                 addDevice(wiring, side, side == 0 ? facing : facing.getOpposite(), open, electrical);
             }
         }
+        addVents(level, pos, state, frame.ducting(), electrical);
         List<BakedQuad> pipe = new ArrayList<>();
         List<BakedQuad> glass = new ArrayList<>();
         if (!open.isEmpty()) {
@@ -148,6 +164,9 @@ public record RoughInLook(List<BakedQuad> wiring, List<BakedQuad> pipe, List<Bak
                 if (wiring.has(cable)) {
                     new Route(cable, cables).draw(level, pos, state, wiring);
                 }
+            }
+            if (frame.ducting().hasDuct()) {
+                addDuct(level, pos, state, frame.ducting(), cables);
             }
             light(cables, open, brightest, electrical);
             light(BuildCraftClient.pipeQuads(data, RenderType.cutout()), open, brightest, pipe);
@@ -219,6 +238,42 @@ public record RoughInLook(List<BakedQuad> wiring, List<BakedQuad> pipe, List<Bak
                 quads.add(ReliefModel.litFrom(quad, face));
             }
         }
+    }
+
+    /** They are lit from the room. It is dark inside a closed wall or ceiling, and that is where the game would look for the slats. */
+    private static void addVents(BlockAndTintGetter level, BlockPos pos, BlockState state, Ducting ducting, List<BakedQuad> quads) {
+        if (!ducting.hasVents()) {
+            return;
+        }
+        Direction.Axis joists = state.getBlock() instanceof FloorFrameBlock ? state.getValue(FloorFrameBlock.AXIS) : Direction.Axis.X;
+        for (Direction face : Direction.values()) {
+            int side = Ducting.sideAt(state, face);
+            if (ducting.hasVent(side)) {
+                List<BakedQuad> vent = new ArrayList<>();
+                new DuctMesher(metals::get, vent).ventInFrame(face, joists, ducting.vent(side), ducting.isOpen(side));
+                vent.replaceAll(quad -> ReliefModel.litFrom(quad, face));
+                int room = LevelRenderer.getLightColor(level, pos.relative(face));
+                PlacedLight light = (x, z) -> room;
+                quads.addAll(light.on(vent));
+            }
+        }
+    }
+
+    /** It goes on into the next duct, and up to the vents. Behind boards it ends early, or it would show beside a narrower one. */
+    private static void addDuct(BlockAndTintGetter level, BlockPos pos, BlockState state, Ducting ducting, List<BakedQuad> quads) {
+        Set<Direction> arms = EnumSet.noneOf(Direction.class);
+        for (Direction side : Direction.values()) {
+            if (ducting.hasVent(Ducting.sideAt(state, side)) || AirDucts.leadsOn(level, pos, side)) {
+                arms.add(side);
+            }
+        }
+        Set<Direction> shortened = closedSides(state);
+        for (Direction side : arms) {
+            if (ducting.hasVent(Ducting.sideAt(state, side))) {
+                shortened.add(side);
+            }
+        }
+        new DuctMesher(metals::get, quads).duct(DuctMesher.SLIM, arms, shortened, Set.of());
     }
 
     List<BakedQuad> quads(@Nullable RenderType layer) {

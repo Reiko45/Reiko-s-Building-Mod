@@ -1,12 +1,14 @@
 package com.reiko.building.registry;
 
 import com.reiko.building.BuildingMod;
+import com.reiko.building.block.AirConditionerBlock;
 import com.reiko.building.block.AlcoveBathtubBlock;
 import com.reiko.building.block.BaseCabinetBlock;
 import com.reiko.building.block.BathtubBlock;
 import com.reiko.building.block.BreakerPanelBlock;
 import com.reiko.building.block.CasedDoorBlock;
 import com.reiko.building.block.CeilingLightBlock;
+import com.reiko.building.block.CentralFurnaceBlock;
 import com.reiko.building.block.ChimneyBlock;
 import com.reiko.building.block.ConcreteFormBlock;
 import com.reiko.building.block.DeckFrameBlock;
@@ -14,6 +16,7 @@ import com.reiko.building.block.DishwasherBlock;
 import com.reiko.building.block.DownspoutBlock;
 import com.reiko.building.block.DrivewayBlock;
 import com.reiko.building.block.DrivewaySlopeBlock;
+import com.reiko.building.block.DuctBlock;
 import com.reiko.building.block.FireplaceBlock;
 import com.reiko.building.block.FireplaceSurroundBlock;
 import com.reiko.building.block.FloorFrameBlock;
@@ -35,6 +38,7 @@ import com.reiko.building.block.RoofFrameBlock;
 import com.reiko.building.block.SinkCabinetBlock;
 import com.reiko.building.block.StairFrameBlock;
 import com.reiko.building.block.StoveBlock;
+import com.reiko.building.block.ThermostatBlock;
 import com.reiko.building.block.ToiletBlock;
 import com.reiko.building.block.TrimBlock;
 import com.reiko.building.block.WalkwayBlock;
@@ -97,6 +101,12 @@ public final class ModBlocks {
             properties -> new WaterFixtureBlock(WaterFixtureBlock.Kind.FAUCET, properties), fixture());
     public static final DeferredBlock<WaterFixtureBlock> SHOWER_HEAD = BLOCKS.registerBlock("shower_head",
             properties -> new WaterFixtureBlock(WaterFixtureBlock.Kind.SHOWER_HEAD, properties), fixture());
+
+    // Heating and cooling. The shape of a duct depends on what is around it.
+    public static final DeferredBlock<DuctBlock> DUCT = BLOCKS.registerBlock("duct", DuctBlock::new, steel().strength(1, 3).noOcclusion().dynamicShape().pushReaction(PushReaction.DESTROY));
+    public static final DeferredBlock<CentralFurnaceBlock> CENTRAL_FURNACE = BLOCKS.registerBlock("central_furnace", CentralFurnaceBlock::new, appliance());
+    public static final DeferredBlock<AirConditionerBlock> AIR_CONDITIONER = BLOCKS.registerBlock("air_conditioner", AirConditionerBlock::new, appliance());
+    public static final DeferredBlock<ThermostatBlock> THERMOSTAT = BLOCKS.registerBlock("thermostat", ThermostatBlock::new, fixture());
 
     // Cabinets
     public static final DeferredBlock<SinkCabinetBlock> BASE_CABINET = BLOCKS.registerBlock("base_cabinet", SinkCabinetBlock::new, cabinet());

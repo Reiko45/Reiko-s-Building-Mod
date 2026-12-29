@@ -64,9 +64,10 @@ public final class PipesInFrames {
         PlumbedFrameBlockEntity frame = level.getBlockEntity(pos) instanceof PlumbedFrameBlockEntity existing ? existing : null;
         boolean hasPipe = hasPipe(frame);
         if (stack.getItem() instanceof IItemPipe item && item.getDefinition().flowType == PipeApi.flowFluids) {
-            if (hasPipe) {
+            boolean hasDuct = frame != null && frame.ducting().hasDuct();
+            if (hasPipe || hasDuct) {
                 if (level.isClientSide) {
-                    player.displayClientMessage(Component.translatable("message." + BuildingMod.MODID + ".pipe_present"), true);
+                    player.displayClientMessage(Component.translatable("message." + BuildingMod.MODID + (hasPipe ? ".pipe_present" : ".duct_in_the_way")), true);
                 }
                 return InteractionResult.FAIL;
             }

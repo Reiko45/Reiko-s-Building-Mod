@@ -48,7 +48,7 @@ NeoForge mod for Minecraft 1.21.1. Houses go up in the order real ones do, and e
 1. Place **Deck Joists** against the house and use more of them on the deck. Each one carries it on the way you look. A deck low over the ground stands on concrete piers by itself, and **Lattice** used on its side closes the gap. For a high deck put **Deck Posts** below. A beam goes over any two in line.
 2. Add **Treated**, **Cedar** or **Composite Decking**. It goes right on the joists, and on Stair Stringers for outside steps.
 3. Set porch posts on the deck: a **Cedar Post**, a **Square Column** or a **Round Column**. They go to the edge or corner of the block that you click, and more of the same on top make them taller. Railings run into them.
-4. Use **Porch Rafters** on the front of the eave of your roof. The porch roof starts right below it. Use the next rafters on its lower half to add rows towards the posts, or on its side to make it wider.
+4. Use **Porch Rafters** on the eave of your roof, or on the wall behind it. The porch roof starts right in front of the eave. Sneak to put them against the wall under the eave instead. Use the next rafters on its lower half to add rows towards the posts, or on its side to make it wider.
 5. Cover it like any other roof: OSB, underlayment and shingles, metal, tile, slate or shakes, with a soffit or beadboard for the ceiling.
 
 - A porch roof rises one block over four rows, so it fits under the eaves of a house with one floor. It can also stand alone or start at a wall, where it gets metal flashing. Ridges, hips and valleys form as they do on other roofs, so a porch can wrap around a corner.

@@ -97,7 +97,7 @@ final class RoofMesher {
         liftUp = 1 / length - lowered * liftOut;
         thick = low ? length : 1.4;
         courses = low ? 1 : 1.5;
-        outside = low && !bare ? Direction.UP : null;
+        outside = low && !bare && look.low().closed() == 0 ? Direction.UP : null;
     }
 
     static Map<Direction, List<BakedQuad>> build(RoofLook look, Materials materials) {
@@ -112,6 +112,7 @@ final class RoofMesher {
             mesher.creases();
             if (look.low() != null) {
                 mesher.beams(look.low());
+                mesher.closeBelowEave(look.low());
             }
         }
         return mesher.out;
@@ -539,6 +540,71 @@ final class RoofMesher {
             Timber.beam(new Joinery(Timber.across(beam.axis()), Timber.along(beam.axis()), new Joinery.Quads()), list(null), sprite(Timber.picture(beam.wood())),
                     beam.across(), beam.from(), beam.to(), beam.bottom(), beam.top(), beam.lowEnd(), beam.highEnd());
         }
+    }
+
+    /** Boards that fill the gap between a low roof and the eave of the steep roof above it, in line with the fascia there. */
+    private void closeBelowEave(RoofLook.Low low) {
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            int bits = low.closed() >> side.get2DDataValue();
+            if ((bits & 0x11) == 0) {
+                continue;
+            }
+            double front = (bits & 0x10) != 0 ? RoofShape.EAVE_CUT - BOARD : 0;
+            // The fascia reaches a little below its block.
+            double top = (bits & 0x10) != 0 ? 16 + RoofShape.EAVE_CUT - SLAB : 16;
+            // From left to right, seen from outside.
+            double from = closedInset(low, side.getClockWise());
+            double to = 16 - closedInset(low, side.getCounterClockWise());
+            double[] breaks = {from, front, 8, 16 - front, to};
+            double last = from;
+            for (double next : breaks) {
+                if (next > last + 1e-6 && next <= to) {
+                    closingBoard(low, side, front, last, next, top);
+                    last = next;
+                }
+            }
+        }
+    }
+
+    private static double closedInset(RoofLook.Low low, Direction side) {
+        return (low.closed() >> side.get2DDataValue() & 0x10) != 0 ? RoofShape.EAVE_CUT - BOARD : 0;
+    }
+
+    private void closingBoard(RoofLook.Low low, Direction side, double front, double from, double to, double top) {
+        double[][] outer = new double[2][];
+        double[][] inner = new double[2][];
+        for (int k = 0; k < 2; k++) {
+            outer[k] = onRoof(low, side, k == 0 ? from : to, front);
+            inner[k] = onRoof(low, side, k == 0 ? from : to, front + BOARD);
+        }
+        board(outer, side, 1, top);
+        if (bare) {
+            // Seen between the rafters from below.
+            board(inner, side, -1, top);
+            Polygons.addFacing(list(null), new double[][] {outer[0], outer[1], inner[1], inner[0]}, sprite(trim), 1, 0, -1, 0);
+        }
+    }
+
+    private void board(double[][] foot, Direction side, int sign, double top) {
+        if (Math.min(foot[0][1], foot[1][1]) >= top - 1e-3) {
+            return;
+        }
+        double[][] corners = new double[4][];
+        for (int k = 0; k < 4; k++) {
+            double[] like = foot[k == 0 || k == 3 ? 0 : 1];
+            double up = k < 2 ? Math.min(top, like[1]) : top;
+            corners[k] = new double[] {like[0], up, like[2], like[3], 16 - up};
+        }
+        Polygons.addFacing(list(null), corners, sprite(trim), 1, sign * side.getStepX(), 0, sign * side.getStepZ());
+    }
+
+    /** A point on top of the framing or the decking, seen from outside: from the left, and in from a side of the block. */
+    private double[] onRoof(RoofLook.Low low, Direction side, double left, double in) {
+        Direction right = side.getCounterClockWise();
+        double x = 8 + right.getStepX() * (left - 8) + side.getStepX() * (8 - in);
+        double z = 8 + right.getStepZ() * (left - 8) + side.getStepZ() * (8 - in);
+        double height = RoofShape.height(slopes, x, z);
+        return new double[] {x, 4 * low.step() + (1 - lowered) * height - (bare ? DECK : 0), z, left, in};
     }
 
     /** Closes the side of a boxed roof from the bottom of the block up to a distance under the slope. */

@@ -63,8 +63,12 @@ record RoofLook(RoofLayer cover, SoffitLayer soffit, RoofShape shape, boolean up
     /** Metal over the joint of a low roof with a wall. */
     static final int FLASHING = 1024;
 
-    /** @param step the quarter of the block that the roof is in */
-    record Low(int step, List<Beam> beams) {
+    /**
+     * @param step   the quarter of the block that the roof is in
+     * @param closed where the gap up to an eave right above has to be closed: one bit for each side of the block, and four more for
+     *               sides where the fascia of that eave is, which is a little way in
+     */
+    record Low(int step, List<Beam> beams, int closed) {
     }
 
     /** A beam over the posts below, with its height in the block. */
@@ -75,7 +79,7 @@ record RoofLook(RoofLayer cover, SoffitLayer soffit, RoofShape shape, boolean up
     static final RoofLook ITEM = new RoofLook(RoofLayer.RAFTERS, SoffitLayer.NONE, new RoofShape(0, Base.OPEN, 1 << Direction.SOUTH.get2DDataValue(), false), false,
             at(Direction.SOUTH, RIDGE) | at(Direction.WEST, RAKE) | at(Direction.EAST, RAKE), 0, 0, 0, null);
     static final RoofLook LOW_ITEM = new RoofLook(RoofLayer.RAFTERS, SoffitLayer.NONE, new RoofShape(0, Base.OPEN, 1 << Direction.SOUTH.get2DDataValue(), false), false,
-            at(Direction.SOUTH, RIDGE) | at(Direction.WEST, RAKE) | at(Direction.EAST, RAKE), 0, 0, 0, new Low(1, List.of()));
+            at(Direction.SOUTH, RIDGE) | at(Direction.WEST, RAKE) | at(Direction.EAST, RAKE), 0, 0, 0, new Low(1, List.of(), 0));
     private static final double[] LIGHT = {1, 0.75, 0.5, 0.3};
 
     boolean has(Direction side, int what) {

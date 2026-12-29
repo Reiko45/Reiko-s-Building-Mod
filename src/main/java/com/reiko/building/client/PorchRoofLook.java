@@ -7,6 +7,7 @@ import com.reiko.building.layer.RoofLayer;
 import com.reiko.building.porch.PorchRoofs;
 import com.reiko.building.porch.Posts;
 import com.reiko.building.roof.RoofShape;
+import com.reiko.building.roof.RoofShape.Base;
 import com.reiko.building.roof.RoofShape.Edge;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -26,16 +27,39 @@ final class PorchRoofLook {
         RoofLayer cover = state.getValue(PorchRoofBlock.COVER);
         RoofShape shape = PorchRoofs.shape(level, pos, state);
         int height = PorchRoofs.height(pos, state);
+        BlockState above = level.getBlockState(pos.above());
+        RoofShape eave = RoofShape.isRoof(above) ? RoofShape.of(level, pos.above(), above) : null;
+        boolean under = eave != null && eave.base() == Base.BOXED;
+        int closed = 0;
         long sides = 0;
         for (Direction side : Direction.Plane.HORIZONTAL) {
             Edge edge = RoofShape.edge(shape.slopes(), side);
             if (edge != Edge.LOW) {
-                sides |= RoofLook.at(side, side(level, pos, state, shape, height, side, edge));
+                int look = side(level, pos, state, shape, height, side, edge);
+                // Below an eave there is no room for the flashing, and no need.
+                sides |= RoofLook.at(side, under ? look & ~RoofLook.FLASHING : look);
+            }
+            if (under && edge != Edge.HIGH) {
+                closed |= closed(level, pos, eave, side, edge);
             }
         }
         int variant = cover == RoofLayer.RAFTERS ? 0 : Math.floorMod((int) (state.getSeed(pos) >> 16), 3);
-        Low low = new Low(state.getValue(PorchRoofBlock.STEP), beams(level, pos, state, shape.slopes()));
+        Low low = new Low(state.getValue(PorchRoofBlock.STEP), beams(level, pos, state, shape.slopes()), closed);
         return new RoofLook.Placed(new RoofLook(cover, state.getValue(PorchRoofBlock.SOFFIT), shape, false, sides, 0, variant, 0, low), Collections.emptyMap());
+    }
+
+    /** Whether the gap up to the eave of a steep roof right above is open on one side, see {@link Low}. */
+    private static int closed(BlockAndTintGetter level, BlockPos pos, RoofShape eave, Direction side, Edge edge) {
+        int bit = 1 << side.get2DDataValue();
+        if ((eave.eaves() >> side.getOpposite().get2DDataValue() & 1) != 0 && RoofShape.edge(eave.slopes(), side) == Edge.LOW) {
+            return bit << 4;
+        }
+        BlockPos beside = pos.relative(side);
+        BlockState next = level.getBlockState(beside);
+        if (edge == Edge.LOW || RoofLook.isAgainst(level, beside, next, side)) {
+            return 0;
+        }
+        return PorchRoofs.isRoof(next) && RoofShape.isRoof(level.getBlockState(beside.above())) ? 0 : bit;
     }
 
     private static int side(BlockAndTintGetter level, BlockPos pos, BlockState state, RoofShape shape, int height, Direction side, Edge edge) {

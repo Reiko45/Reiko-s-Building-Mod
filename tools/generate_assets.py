@@ -1026,7 +1026,7 @@ def make_lang():
                  "deck_post": "Use it on a post to make that taller. A beam goes over any two in line under a deck",
                  "porch_post": "Use it on a post to make that taller. A beam goes over any two in line under porch rafters",
                  "porch_beam": "Goes on posts, for a porch under a steep roof",
-                 "porch_rafters.1": "A low roof that rises one block over four. Use it on the front of a roof's eave to start a porch below it",
+                 "porch_rafters.1": "A low roof that rises one block over four. Use it on the eave of a roof, or on the wall behind that, to start a porch there",
                  "porch_rafters.2": "Use it on the lower or upper half of a porch roof to add the next row there. Takes the same materials as other roofs",
                  "gutter": "Use it on a roof to hang it along the nearest eave, or on a gutter to carry on the way you look",
                  "downspout": "Use it on a gutter to start on the wall below, then on itself to lead it down. Fills a cauldron when it rains",

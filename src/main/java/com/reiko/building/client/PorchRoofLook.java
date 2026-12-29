@@ -6,6 +6,7 @@ import com.reiko.building.client.RoofLook.Low;
 import com.reiko.building.layer.RoofLayer;
 import com.reiko.building.porch.PorchRoofs;
 import com.reiko.building.porch.Posts;
+import com.reiko.building.porch.Row;
 import com.reiko.building.roof.RoofShape;
 import com.reiko.building.roof.RoofShape.Base;
 import com.reiko.building.roof.RoofShape.Edge;
@@ -26,7 +27,7 @@ final class PorchRoofLook {
     static RoofLook.Placed of(BlockAndTintGetter level, BlockPos pos, BlockState state) {
         RoofLayer cover = state.getValue(PorchRoofBlock.COVER);
         RoofShape shape = PorchRoofs.shape(level, pos, state);
-        int height = PorchRoofs.height(pos, state);
+        Row row = Row.of(pos, state);
         BlockState above = level.getBlockState(pos.above());
         RoofShape eave = RoofShape.isRoof(above) ? RoofShape.of(level, pos.above(), above) : null;
         boolean under = eave != null && eave.base() == Base.BOXED;
@@ -35,7 +36,7 @@ final class PorchRoofLook {
         for (Direction side : Direction.Plane.HORIZONTAL) {
             Edge edge = RoofShape.edge(shape.slopes(), side);
             if (edge != Edge.LOW) {
-                int look = side(level, pos, state, shape, height, side, edge);
+                int look = side(level, pos, state, shape, row, side, edge);
                 // Below an eave there is no room for the flashing, and no need.
                 sides |= RoofLook.at(side, under ? look & ~RoofLook.FLASHING : look);
             }
@@ -44,7 +45,7 @@ final class PorchRoofLook {
             }
         }
         int variant = cover == RoofLayer.RAFTERS ? 0 : Math.floorMod((int) (state.getSeed(pos) >> 16), 3);
-        Low low = new Low(state.getValue(PorchRoofBlock.STEP), beams(level, pos, state, shape.slopes()), closed);
+        Low low = new Low(row.step(), row.pitch(), beams(level, pos, state, shape.slopes()), closed);
         return new RoofLook.Placed(new RoofLook(cover, state.getValue(PorchRoofBlock.SOFFIT), shape, false, sides, 0, variant, 0, low), Collections.emptyMap());
     }
 
@@ -62,10 +63,10 @@ final class PorchRoofLook {
         return PorchRoofs.isRoof(next) && RoofShape.isRoof(level.getBlockState(beside.above())) ? 0 : bit;
     }
 
-    private static int side(BlockAndTintGetter level, BlockPos pos, BlockState state, RoofShape shape, int height, Direction side, Edge edge) {
+    private static int side(BlockAndTintGetter level, BlockPos pos, BlockState state, RoofShape shape, Row row, Direction side, Edge edge) {
         BlockPos beside = pos.relative(side);
-        BlockState neighbor = PorchRoofs.roof(level, beside, height);
-        int slopes = neighbor == null ? 0 : PorchRoofs.slopes(level, PorchRoofs.place(beside, height), neighbor);
+        BlockState neighbor = PorchRoofs.roof(level, beside, row);
+        int slopes = neighbor == null ? 0 : PorchRoofs.slopes(level, row.in(beside), neighbor);
         BlockState next = level.getBlockState(beside);
         boolean against = !PorchRoofs.isRoof(next) && RoofLook.isAgainst(level, beside, next, side);
         int flashing = state.getValue(PorchRoofBlock.COVER).stage() == 3 ? RoofLook.FLASHING : 0;
@@ -75,7 +76,7 @@ final class PorchRoofLook {
         if (neighbor != null && RoofShape.edge(slopes, side.getOpposite()) == Edge.HIGH) {
             return RoofLook.RIDGE;
         }
-        if (PorchRoofs.carriesOn(level, pos, height, side)) {
+        if (PorchRoofs.carriesOn(level, pos, row, side)) {
             return 0;
         }
         if (PorchRoofs.isUnderEave(level, pos, state, side)) {
@@ -86,11 +87,10 @@ final class PorchRoofLook {
 
     private static List<Beam> beams(BlockAndTintGetter level, BlockPos pos, BlockState state, int slopes) {
         List<Beam> beams = new ArrayList<>(2);
-        int step = state.getValue(PorchRoofBlock.STEP);
         for (Posts.Beam beam : PorchRoofs.beams(level, pos, state)) {
             double along = PorchRoofs.alongSlope(slopes, beam.axis() == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X, beam.across());
-            Timber.cross(beams, new Beam(beam.wood(), beam.axis(), beam.across().at(), beam.from(), beam.to(), Mth.clamp(PorchRoofs.beamBottom(step, along), -16, 16),
-                    PorchRoofs.beamTop(step, along), beam.from() > 0, beam.to() < 16));
+            Timber.cross(beams, new Beam(beam.wood(), beam.axis(), beam.across().at(), beam.from(), beam.to(), Mth.clamp(PorchRoofs.beamBottom(state, along), -16, 16),
+                    PorchRoofs.beamTop(state, along), beam.from() > 0, beam.to() < 16));
         }
         return List.copyOf(beams);
     }

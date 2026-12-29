@@ -3,6 +3,7 @@ package com.reiko.building.item;
 import com.reiko.building.block.PorchRoofBlock;
 import com.reiko.building.porch.Gutters;
 import com.reiko.building.porch.PorchRoofs;
+import com.reiko.building.porch.Row;
 import com.reiko.building.roof.RoofShape;
 import java.util.List;
 import javax.annotation.Nullable;
@@ -73,11 +74,11 @@ public class PorchRaftersItem extends HintedBlockItem {
     private static BlockPlaceContext nextRow(BlockPlaceContext context, BlockPos pos, Direction facing, boolean up) {
         Level level = context.getLevel();
         Direction toward = up ? facing : facing.getOpposite();
-        int height = PorchRoofs.height(pos, level.getBlockState(pos));
+        Row row = Row.of(pos, level.getBlockState(pos));
         for (int i = 0; i < REACH; i++) {
-            height += up ? 1 : -1;
-            pos = PorchRoofs.place(pos.relative(toward), height);
-            if (PorchRoofs.roof(level, pos, height) == null) {
+            row = row.up(up ? 1 : -1);
+            pos = row.in(pos.relative(toward));
+            if (PorchRoofs.roof(level, pos, row) == null) {
                 return at(context, pos, facing.getOpposite());
             }
         }

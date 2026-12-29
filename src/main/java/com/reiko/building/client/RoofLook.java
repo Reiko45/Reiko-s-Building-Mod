@@ -4,6 +4,7 @@ import com.reiko.building.block.RoofFrameBlock;
 import com.reiko.building.block.WallFrameBlock;
 import com.reiko.building.layer.RoofLayer;
 import com.reiko.building.layer.SoffitLayer;
+import com.reiko.building.porch.Pitch;
 import com.reiko.building.porch.Posts;
 import com.reiko.building.roof.RoofShape;
 import com.reiko.building.roof.RoofShape.Base;
@@ -64,11 +65,15 @@ record RoofLook(RoofLayer cover, SoffitLayer soffit, RoofShape shape, boolean up
     static final int FLASHING = 1024;
 
     /**
-     * @param step   the quarter of the block that the roof is in
+     * @param step   the part of the block that the roof is in, counted in rows
      * @param closed where the gap up to an eave right above has to be closed: one bit for each side of the block, and four more for
      *               sides where the fascia of that eave is, which is a little way in
      */
-    record Low(int step, List<Beam> beams, int closed) {
+    record Low(int step, Pitch pitch, List<Beam> beams, int closed) {
+        /** The bottom of the roof over the bottom of the block. */
+        double foot() {
+            return step * pitch.rise();
+        }
     }
 
     /** A beam over the posts below, with its height in the block. */
@@ -79,7 +84,7 @@ record RoofLook(RoofLayer cover, SoffitLayer soffit, RoofShape shape, boolean up
     static final RoofLook ITEM = new RoofLook(RoofLayer.RAFTERS, SoffitLayer.NONE, new RoofShape(0, Base.OPEN, 1 << Direction.SOUTH.get2DDataValue(), false), false,
             at(Direction.SOUTH, RIDGE) | at(Direction.WEST, RAKE) | at(Direction.EAST, RAKE), 0, 0, 0, null);
     static final RoofLook LOW_ITEM = new RoofLook(RoofLayer.RAFTERS, SoffitLayer.NONE, new RoofShape(0, Base.OPEN, 1 << Direction.SOUTH.get2DDataValue(), false), false,
-            at(Direction.SOUTH, RIDGE) | at(Direction.WEST, RAKE) | at(Direction.EAST, RAKE), 0, 0, 0, new Low(1, List.of(), 0));
+            at(Direction.SOUTH, RIDGE) | at(Direction.WEST, RAKE) | at(Direction.EAST, RAKE), 0, 0, 0, new Low(1, Pitch.STEEP, List.of(), 0));
     private static final double[] LIGHT = {1, 0.75, 0.5, 0.3};
 
     boolean has(Direction side, int what) {

@@ -37,6 +37,14 @@ public abstract class EdgeBlock extends Block {
         return state.getValue(SIDES.get(side));
     }
 
+    public static BlockState with(BlockState state, Direction side, boolean present) {
+        return state.setValue(SIDES.get(side), present);
+    }
+
+    public static boolean hasNone(BlockState state) {
+        return Direction.Plane.HORIZONTAL.stream().noneMatch(side -> has(state, side));
+    }
+
     /** Against a wall it goes on the side of that wall, otherwise on the side the player looks towards. */
     private static Direction sideFor(BlockPlaceContext context) {
         Direction face = context.getClickedFace();

@@ -64,7 +64,7 @@ public final class Gutters {
         }
         double end = shape.reach() ? -RoofShape.EAVE_REACH : RoofShape.EAVE_CUT;
         double drip = end - 1.6;
-        return new Hang(pos, 0.8 - end, low ? 4 * state.getValue(PorchRoofBlock.STEP) + drip / 4 : drip);
+        return new Hang(pos, 0.8 - end, low ? Row.foot(state) + drip * state.getValue(PorchRoofBlock.PITCH).slope() : drip);
     }
 
     /** The block beside an eave that its gutter goes in, or null if there is no eave on that side. */

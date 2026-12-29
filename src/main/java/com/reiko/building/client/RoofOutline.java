@@ -6,6 +6,7 @@ import com.reiko.building.block.PorchRoofBlock;
 import com.reiko.building.block.RoofFrameBlock;
 import com.reiko.building.client.Polygons.Facet;
 import com.reiko.building.porch.PorchRoofs;
+import com.reiko.building.porch.Row;
 import com.reiko.building.roof.RoofShape;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderType;
@@ -79,7 +80,7 @@ final class RoofOutline {
 
     /** Brings a point of a steep roof down to the slope of a porch roof. */
     private static void lower(BlockState state, double[] point, double height) {
-        point[1] += 4 * state.getValue(PorchRoofBlock.STEP) + height / PorchRoofs.ROWS - height;
+        point[1] += Row.foot(state) + height * state.getValue(PorchRoofBlock.PITCH).slope() - height;
     }
 
     private static boolean isOnRim(double[] a, double[] b) {

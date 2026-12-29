@@ -3,7 +3,6 @@ package com.reiko.building.client;
 import com.reiko.building.client.Polygons.Facet;
 import com.reiko.building.layer.RoofLayer;
 import com.reiko.building.layer.SoffitLayer;
-import com.reiko.building.porch.PorchRoofs;
 import com.reiko.building.roof.RoofShape;
 import com.reiko.building.roof.RoofShape.Base;
 import com.reiko.building.roof.RoofShape.Edge;
@@ -90,7 +89,7 @@ final class RoofMesher {
         finished = look.isFinished();
         trim = finished ? "vinyl" : "lumber";
         boolean low = look.low() != null;
-        lowered = low ? 1 - 1.0 / PorchRoofs.ROWS : 0;
+        lowered = low ? 1 - look.low().pitch().slope() : 0;
         double run = 1 - lowered;
         double length = Math.hypot(1, run);
         liftOut = run / length;
@@ -139,7 +138,7 @@ final class RoofMesher {
         double[][] moved = new double[corners.length][];
         for (int k = 0; k < corners.length; k++) {
             moved[k] = corners[k].clone();
-            moved[k][1] += 4 * look.low().step() - lowered * RoofShape.height(slopes, corners[k][0], corners[k][2]);
+            moved[k][1] += look.low().foot() - lowered * RoofShape.height(slopes, corners[k][0], corners[k][2]);
         }
         return moved;
     }
@@ -604,7 +603,7 @@ final class RoofMesher {
         double x = 8 + right.getStepX() * (left - 8) + side.getStepX() * (8 - in);
         double z = 8 + right.getStepZ() * (left - 8) + side.getStepZ() * (8 - in);
         double height = RoofShape.height(slopes, x, z);
-        return new double[] {x, 4 * low.step() + (1 - lowered) * height - (bare ? DECK : 0), z, left, in};
+        return new double[] {x, low.foot() + (1 - lowered) * height - (bare ? DECK : 0), z, left, in};
     }
 
     /** Closes the side of a boxed roof from the bottom of the block up to a distance under the slope. */

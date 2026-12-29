@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import com.reiko.building.layer.BuildLayer;
 import com.reiko.building.layer.RoofLayer;
 import com.reiko.building.layer.SoffitLayer;
+import com.reiko.building.porch.Pitch;
 import com.reiko.building.porch.PorchRoofs;
 import com.reiko.building.porch.Posts;
 import java.util.ArrayList;
@@ -30,13 +31,14 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Rafters of a low roof, which rises a quarter of a block per block. It takes the same materials as a steep one. See {@link PorchRoofs}. */
+/** Rafters of a low roof, which rises only a little from block to block. It takes the same materials as a steep one. See {@link PorchRoofs}. */
 public class PorchRoofBlock extends Block implements Assembly, BeamHolder {
     public static final MapCodec<PorchRoofBlock> CODEC = simpleCodec(PorchRoofBlock::new);
     /** The way the roof rises. */
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
-    /** Which quarter of the block the roof is in, from the bottom. */
-    public static final IntegerProperty STEP = IntegerProperty.create("step", 0, PorchRoofs.ROWS - 1);
+    public static final EnumProperty<Pitch> PITCH = EnumProperty.create("pitch", Pitch.class);
+    /** Which part of the block the roof is in, from the bottom. A steep one has only the first four. */
+    public static final IntegerProperty STEP = IntegerProperty.create("step", 0, Pitch.GENTLE.rows() - 1);
     public static final EnumProperty<RoofLayer> COVER = RoofFrameBlock.COVER;
     public static final EnumProperty<SoffitLayer> SOFFIT = RoofFrameBlock.SOFFIT;
 
@@ -46,7 +48,7 @@ public class PorchRoofBlock extends Block implements Assembly, BeamHolder {
 
     public PorchRoofBlock(BlockBehaviour.Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(STEP, 1).setValue(COVER, RoofLayer.RAFTERS).setValue(SOFFIT, SoffitLayer.NONE));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(PITCH, Pitch.STEEP).setValue(STEP, 1).setValue(COVER, RoofLayer.RAFTERS).setValue(SOFFIT, SoffitLayer.NONE));
     }
 
     @Override
@@ -56,7 +58,7 @@ public class PorchRoofBlock extends Block implements Assembly, BeamHolder {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, STEP, COVER, SOFFIT);
+        builder.add(FACING, PITCH, STEP, COVER, SOFFIT);
     }
 
     @Override
@@ -99,7 +101,7 @@ public class PorchRoofBlock extends Block implements Assembly, BeamHolder {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return PorchRoofs.steps(PorchRoofs.slopes(level, pos, state), state.getValue(STEP));
+        return PorchRoofs.steps(PorchRoofs.slopes(level, pos, state), state);
     }
 
     /** Lanterns and the like hang from it whatever its underside looks like. */

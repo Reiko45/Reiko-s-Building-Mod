@@ -980,6 +980,7 @@ def make_lang():
     layer("roof", "decking", "roof decking (OSB)")
     layer("roof", "underlayment", "roofing underlayment")
     for k, v in {"wrong_side": "That doesn't go on this side", "cavity_closed": "Both sides are closed up. Pry one open to insulate",
+                 "no_room_for_slope": "Something is in the way of the other slope",
                  "already_covered": "Already finished with %s. Use a pry bar to change it", "needs_first": "Needs %s first", "r_value": "R-%s",
                  "wall_closed": "Both sides are closed up. Pry one open to get into the wall", "cable_present": "%s already runs through here",
                  "switch_controls": "This switch now controls the %s", "no_box_here": "Boxes go on the flat side of a stud wall",
@@ -1026,8 +1027,8 @@ def make_lang():
                  "deck_post": "Use it on a post to make that taller. A beam goes over any two in line under a deck",
                  "porch_post": "Use it on a post to make that taller. A beam goes over any two in line under porch rafters",
                  "porch_beam": "Goes on posts, for a porch under a steep roof",
-                 "porch_rafters.1": "A low roof that rises one block over four. Use it on the eave of a roof, or on the wall behind that, to start a porch there",
-                 "porch_rafters.2": "Use it on the lower or upper half of a porch roof to add the next row there. Takes the same materials as other roofs",
+                 "porch_rafters.1": "A low roof that rises one block over eight. Use it on the eave of a roof, or on the wall behind that, to start a porch there",
+                 "porch_rafters.2": "Use it on the lower or upper half of a porch roof to add the next row there. A framing hammer makes the whole roof steeper or flatter",
                  "gutter": "Use it on a roof to hang it along the nearest eave, or on a gutter to carry on the way you look",
                  "downspout": "Use it on a gutter to start on the wall below, then on itself to lead it down. Fills a cauldron when it rains",
                  "bathtub": "Two blocks long. The taps go where you click, with a fluid pipe behind, below or at that end. Sneak and use it to pull the plug"}.items():

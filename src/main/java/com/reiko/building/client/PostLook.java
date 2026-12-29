@@ -7,6 +7,7 @@ import com.reiko.building.block.PostBlock;
 import com.reiko.building.porch.Beams;
 import com.reiko.building.porch.PorchRoofs;
 import com.reiko.building.porch.Posts;
+import com.reiko.building.porch.Row;
 import com.reiko.building.porch.Posts.Place;
 import com.reiko.building.roof.RoofShape;
 import java.util.List;
@@ -45,12 +46,11 @@ record PostLook(Place x, Place z, boolean foot, boolean ground, boolean head, bo
         boolean free = false;
         if (above.getBlock() instanceof PorchRoofBlock) {
             int slopes = PorchRoofs.slopes(level, over, above);
-            int step = above.getValue(PorchRoofBlock.STEP);
             // Without a beam it goes on up between the rafters.
-            top = 16 + 4 * step + RoofShape.height(slopes, x.at(), z.at()) / 4 - 3;
+            top = 16 + Row.foot(above) + RoofShape.height(slopes, x.at(), z.at()) * above.getValue(PorchRoofBlock.PITCH).slope() - 3;
             for (Posts.Beam beam : PorchRoofs.beams(level, over, above)) {
                 Direction.Axis across = beam.axis() == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X;
-                top = 16 + PorchRoofs.beamBottom(step, PorchRoofs.alongSlope(slopes, across, beam.across()));
+                top = 16 + PorchRoofs.beamBottom(above, PorchRoofs.alongSlope(slopes, across, beam.across()));
                 braces |= ways(beam.axis(), beam.from(), beam.to());
             }
         } else if (above.getBlock() instanceof PorchBeamBlock) {

@@ -25,7 +25,7 @@ NeoForge mod for Minecraft 1.21.1. Houses go up in the order real ones do, and e
 ## Tools
 
 - **Pry Bar** takes the outermost layer off and returns the material. With a side open it also takes out boxes, insulation, cables and pipes, in that order.
-- **Framing Hammer** turns a frame a quarter turn, keeping its layers.
+- **Framing Hammer** turns a frame a quarter turn, keeping its layers. On a porch roof it changes the slope.
 - **Inspection Meter** lists the layers and total R-value of a wall, floor or roof, which cables in it are live, and what its pipe carries.
 
 ## Stairs and railings
@@ -51,7 +51,7 @@ NeoForge mod for Minecraft 1.21.1. Houses go up in the order real ones do, and e
 4. Use **Porch Rafters** on the eave of your roof, or on the wall behind it. The porch roof starts right in front of the eave. Sneak to put them against the wall under the eave instead. Use the next rafters on its lower half to add rows towards the posts, or on its side to make it wider.
 5. Cover it like any other roof: OSB, underlayment and shingles, metal, tile, slate or shakes, with a soffit or beadboard for the ceiling.
 
-- A porch roof rises one block over four rows, so it fits under the eaves of a house with one floor. It can also stand alone or start at a wall, where it gets metal flashing. Ridges, hips and valleys form as they do on other roofs, so a porch can wrap around a corner.
+- A porch roof rises one block over eight rows, so it fits under the eaves of a house with one floor. Use the **Framing Hammer** on it to make the whole roof twice as steep, or flat again. Its upper end stays at the house, and the posts, gutters and downspouts below get as long as they need to be. It can also stand alone or start at a wall, where it gets metal flashing. Ridges, hips and valleys form as they do on other roofs, so a porch can wrap around a corner.
 - Posts below a porch roof get a beam between them, up to eight blocks apart, and cedar posts get braces. For posts under a steep roof lay a **Cedar Beam** or **White Beam** on top yourself.
 - Use a **Gutter** on a roof to hang it on the nearest eave, and on a gutter to carry on the way you look. It works on steep roofs and porch roofs, and turns around corners.
 - Use a **Downspout** on a gutter to start it, then on itself to lead it down. On the ground it ends in a splash block. Over a cauldron it fills it when it rains.
@@ -134,4 +134,4 @@ Walls from older worlds take cables and pipes too, once one side is pried open.
 - Cabinets, sinks, toilets and tubs are drawn from code in the same way. `CabinetLook` finds the corners and the sides that show, `CabinetModel`, `FixtureModel` and `ApplianceModel` build the quads, and `Pottery` shapes the round parts out of rings. `LightAcross` keeps the light even where the two halves of a tub meet. `StoveRenderer` draws what changes on a stove in use: burners, pans, food, knobs and the clock. `DishwasherRenderer` draws the display and what is on the racks.
 - The build downloads BuildCraft Reborn from its GitHub releases, and `runClient` includes it.
 - Roof blocks save nothing but their state as stairs, their covering and their soffit. `RoofShape` works out the slopes from the neighbours for both the game and the renderer. `RoofLook` decides which edges, boards and caps show, and `RoofMesher` builds the quads. The coverings are drawn flat in `tools/relief.py` and laid on the slopes from `models/block/roof.json`.
-- Porch roofs save the way they rise and which quarter of the block they are in. `PorchRoofs` works out the same slopes as `RoofShape`, and `RoofMesher` builds them as a steep roof and then lowers every point to the flatter slope. `Posts` finds the beams between posts, `Gutters` the eaves. A block's shape must not depend on a neighbour that asks back for its own.
+- Porch roofs save the way they rise, their `Pitch` and which part of the block they are in. `PorchRoofs` works out the same slopes as `RoofShape`, and `RoofMesher` builds them as a steep roof and then lowers every point to the flatter slope. `Posts` finds the beams between posts, `Gutters` the eaves. A block's shape must not depend on a neighbour that asks back for its own.

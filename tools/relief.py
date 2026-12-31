@@ -103,6 +103,7 @@ FINISHES = {
     "white_soffit": (.3, boards_across()),
     "wood_soffit": (.35, boards_across()),
 }
+DEEPEST = max(base for base, _ in FINISHES.values())
 # Finishes laid in courses, of which only the joints between courses are real gaps.
 COURSES = {"red_brick": BRICK, "subway_tile": SUBWAY}
 # Finishes that butt against a painted board at outside corners instead of wrapping round.
@@ -128,11 +129,11 @@ def top_strip(name, base, corner):
     return {"from": [x0, 14.75, -.25], "to": [x1, 16, base], "front": "north", "closes": "top", "faces": faces}
 
 
-def lid(x0, x1, y, base, closes):
+def lid(x0, x1, y, base, closes, sides=("up",)):
     """A level strip over the hollows of a finish, drawn only where the game finds them open."""
     v = 0 if y > 8 else 15.75
     return {"from": [x0, y, 0], "to": [x1, y, base], "front": "north", "closes": closes,
-            "faces": {"up": face("front", 16 - x1, v, 16 - x0, v + .25, cullface="north")}}
+            "faces": {side: face("front", 16 - x1, v, 16 - x0, v + .25, cullface="north") for side in sides}}
 
 
 def corner_strips(base, corner):
@@ -209,6 +210,69 @@ def corner_pieces(name, base, corner):
     return out
 
 
+def profile(boxes, way):
+    """What a panel shows at one of its ends, from the one side to the other: from, to, and the foremost box there."""
+    # For each end: which side of a box touches it, where, and which sides of the box run along it.
+    at, edge, lo, hi = {"east": (0, 0, 1, 3), "west": (2, 16, 1, 3), "up": (1, 0, 0, 2), "down": (3, 16, 0, 2)}[way]
+    boxes = [b for b in boxes if abs(b[at] - edge) < .01]
+    places = sorted({p for b in boxes for p in (b[lo], b[hi])} | {0, 16})
+    out = []
+    for start, end in zip(places, places[1:]):
+        box = min((b for b in boxes if b[lo] <= start and end <= b[hi]), key=lambda b: b[5], default=None)
+        if out and out[-1][2] == box:
+            out[-1][1] = end
+        else:
+            out.append([start, end, box])
+    return out
+
+
+def ends(name, base, corner):
+    """How a finish ends where it doesn't go on in the next block. The game picks what it needs of this at each end.
+
+    "inner": the finish runs into something that stands out in front of it, like the other wall in the corner of a
+    room. Whoever looks along a joint would look past that into the framing, so a strip closes the end.
+    "outer": it stops in the open or beside another finish, so its pieces show their ends.
+    "rim": what lies below the joints, beside another finish with deeper ones. The game leaves out the end of the
+    panel itself there, as the other panel covers it.
+    """
+    boxes = side_boxes(name, corner)
+    if corner and base:
+        boxes = [b for b in (cut(b, left=base) if corner == "a" else cut(b, right=16 - base) for b in boxes) if b]
+    out = []
+    for way in {"a": ("west", "up", "down"), "b": ("east", "up", "down")}.get(corner, ("west", "east", "up", "down")):
+        level = way in ("up", "down")
+        x0, x1 = (base if corner == "b" else 0, 16 - base if corner == "a" else 16) if level else (0, 16)
+        shown = profile(boxes, way)
+
+        def end(start, stop, front, back, closes, side=way, texture="front"):
+            """A face at this end, between two places along it and two depths."""
+            deep = min(.4, back - front)
+            if level:
+                y, v = (16, 0) if way == "up" else (0, 16 - deep)
+                low, high, uv = [16 - stop, y, front], [16 - start, y, back], (start, v, stop, v + deep)
+            else:
+                x, u = (0, 16 - deep) if way == "west" else (16, 0)
+                low, high, uv = [x, 16 - stop, front], [x, 16 - start, back], (u, start, u + deep, stop)
+            return {"from": low, "to": high, "front": "north", "closes": closes, "toward": way, "faces": {side: face(texture, *uv, cullface="north")}}
+
+        letter = {"west": "r", "east": "l", "up": "t", "down": "b"}[way]
+        for start, stop, box in shown:
+            if box and letter not in box[4]:
+                out.append(end(start, stop, box[5], base, "outer", texture=box[6]))
+        if level and corner == "a" and base:
+            # The piece at the very edge of the corner, see corner_pieces().
+            top, bottom, a, b = meeting(name, base)[0 if way == "up" else -1] if meeting(name, base) else (None,) * 4
+            if a and b and (top == 0 if way == "up" else bottom == 16) and letter not in a[4]:
+                out.append(end(b[5], base, a[5], base, "outer", texture=a[6]))
+        if base < DEEPEST:
+            # Both sides of a corner have one at the top and at the bottom, which must not lie in the same place.
+            out.append(end(16 - x1, 16 - (DEEPEST if level and corner == "b" else x0), base, DEEPEST, "rim"))
+        if not level and any(not box or box[5] > 0 for *_, box in shown) and base:
+            # Exactly at the end, or there would be a crack beside the face of the other wall. Nothing else lies there.
+            out.append(end(0, 16, 0, base, "inner", side={"west": "east", "east": "west"}[way]))
+    return out
+
+
 def panel(name, corner=None, wall=False):
     """The elements of a finished panel, 2 units thick.
 
@@ -241,7 +305,10 @@ def panel(name, corner=None, wall=False):
         across = (base if corner == "b" else 0, 16)
         out.append(lid(*across, 0, base, "bottom"))
         if name in HOLLOW_TOPPED:
-            out.append(lid(*across, 16, base, "top"))
+            # Also seen from below, right under a ceiling, where it must not lie in the plane of the ceiling.
+            out.append(lid(*across, 15.998, base, "top", ("up", "down")))
+    if wall:
+        out += ends(name, base, corner)
     if name in OPEN_TOPPED:
         out.append(top_strip(name, base, corner))
     return out
@@ -282,6 +349,8 @@ def turned(element, point, names):
     out = {"from": [round(min(p), 3) for p in zip(a, b)], "to": [round(max(p), 3) for p in zip(a, b)]}
     if "front" in element:
         out["front"] = names[element["front"]]
+    if "toward" in element:
+        out["toward"] = names[element["toward"]]
     out["faces"] = {names[side]: {**f, **({"cullface": names[f["cullface"]]} if "cullface" in f else {})} for side, f in element["faces"].items()}
     return out
 

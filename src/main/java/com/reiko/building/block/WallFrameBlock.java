@@ -2,11 +2,13 @@ package com.reiko.building.block;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.reiko.building.layer.BuildLayer;
 import com.reiko.building.layer.ExteriorLayer;
 import com.reiko.building.layer.Insulation;
 import com.reiko.building.layer.InteriorLayer;
 import java.util.List;
 import java.util.Locale;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.StringRepresentable;
@@ -167,14 +169,18 @@ public class WallFrameBlock extends CavityFrameBlock {
 
     /** Whether anything is mounted on a side of the frame. */
     public boolean covers(BlockState state, Direction side) {
-        EnumProperty<?> surface;
+        BuildLayer layer = layerOn(state, side);
+        return layer != null && layer.stage() > 0;
+    }
+
+    /** What is mounted on a side of the frame, or null for a side that meets another wall. */
+    @Nullable
+    public BuildLayer layerOn(BlockState state, Direction side) {
         Direction facing = state.getValue(FACING);
-        if (kind.isCorner()) {
-            surface = side == facing || side == facing.getClockWise() ? surfaces.get(0) : null;
-        } else {
-            surface = side == facing ? surfaces.get(0) : side == facing.getOpposite() ? surfaces.get(1) : null;
+        if (side == facing || kind.isCorner() && side == facing.getClockWise()) {
+            return Assembly.get(state, surfaces.get(0));
         }
-        return surface != null && Assembly.get(state, surface).stage() > 0;
+        return !kind.isCorner() && side == facing.getOpposite() ? Assembly.get(state, surfaces.get(1)) : null;
     }
 
     /** Only installed coverings block light and hide neighbours, so a bare frame can be seen through. */

@@ -28,6 +28,8 @@ final class MasonryMesher {
     private static final double LINTEL = FireplaceBlock.OPENING;
     /** What looks up out of a joint gets less light than the open side. */
     private static final double JOINT = 0.8;
+    /** How much light gets to the very end of a joint, between a stone and the wall beside it. */
+    private static final double RECESS = 0.55;
 
     /**
      * One brick course or stone, as places on its picture.
@@ -367,24 +369,47 @@ final class MasonryMesher {
             return cut == null ? height : cut[0] * a - cut[2];
         }
 
-        /** Closes the joints where something else begins, or the sky would show through them. */
+        /**
+         * Closes the joints where something else begins, or the sky would show through them. The strips start right on the edge, so that
+         * no crack is left, and lean a hair away from it, as the other block may have a face of its own there.
+         */
         private void ends() {
             double base = facing.base;
             if (base == 0) {
                 return;
             }
-            if (look.edge(side, MasonryLook.LEFT) == Edge.CLOSED) {
-                wall.block(to.flat(), front, Grain.ACROSS, 1, HAIR, 0, 0, HAIR, heightAt(0), base, Face.RIGHT);
+            if (look.isStopped(side, MasonryLook.LEFT)) {
+                upright(Face.RIGHT, 0, HAIR);
+                backing(0, from);
             }
-            if (look.edge(side, MasonryLook.RIGHT) == Edge.CLOSED) {
-                wall.block(to.flat(), front, Grain.ACROSS, 1, 16 - HAIR, 0, 0, 16 - HAIR, heightAt(16), base, Face.LEFT);
+            if (look.isStopped(side, MasonryLook.RIGHT)) {
+                upright(Face.LEFT, 16, 16 - HAIR);
+                backing(until, 16);
             }
-            if (look.edge(side, MasonryLook.UP) == Edge.CLOSED && height == 16 && cut == null) {
-                wall.block(to.flat(), front, Grain.ACROSS, 1, 0, 16 - HAIR, 0, 16, 16 - HAIR, base, Face.DOWN);
+            if (look.isStopped(side, MasonryLook.UP) && height == 16 && cut == null) {
+                level(Face.DOWN, 1, 16, 16 - HAIR);
             }
-            if (look.edge(side, MasonryLook.DOWN) == Edge.CLOSED) {
-                wall.block(to.flat(), front, Grain.ACROSS, JOINT, 0, HAIR, 0, 16, HAIR, base, Face.UP);
+            if (look.isStopped(side, MasonryLook.DOWN)) {
+                level(Face.UP, JOINT, 0, HAIR);
             }
+        }
+
+        private void upright(Face face, double a, double behind) {
+            double base = facing.base;
+            double top = heightAt(a);
+            wall.piece(to.flat(), front, RECESS, face, wall.at(a, 0, 0, 0, 16), wall.at(behind, 0, base, base, 16), wall.at(behind, top, base, base, 16 - top), wall.at(a, top, 0, 0, 16 - top));
+        }
+
+        /** At a corner, the ground of the joints ends where that of the other side begins. This takes it on to the edge, just behind the stones there. */
+        private void backing(double left, double right) {
+            if (right - left > 1e-3) {
+                flat(left, 0, right, height, facing.base + HAIR, left, right);
+            }
+        }
+
+        private void level(Face face, double light, double y, double behind) {
+            double base = facing.base;
+            wall.piece(to.flat(), front, light, face, wall.at(0, y, 0, 0, 0), wall.at(16, y, 0, 16, 0), wall.at(16, behind, base, 16, base), wall.at(0, behind, base, 0, base));
         }
     }
 }
